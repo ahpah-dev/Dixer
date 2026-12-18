@@ -1,0 +1,2467 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dixer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235865f2'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='800' text-anchor='middle' fill='white' font-family='Arial'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --rail:#111217;--side:#191a21;--main:#22232b;--hover:#2a2b35;--sel:#343642;--input:#30313c;--modal:#23242d;--line:#30313b;
+  --txt:#e2e3ec;--mut:#a6a8bb;--head:#fafaff;--acc:#6164eb;--acc2:#4b4ed1;--ok:#39c885;--bad:#f55863;--warn:#f0b232;--link:#65bbff;
+  --rail-w:72px;--side-w:242px;--mem-w:226px;--vh:100dvh;--msg-gap:16px;--msg-pad:2px;--av:40px;--chan-pad:8px;--fs:15px;
+  --tint:#b5acff;--outline:#ffffff14;--chip:#ffffff0b;
+}
+html[data-theme=ash]{--rail:#1e1f22;--side:#2b2d31;--main:#313338;--hover:#35373c;--sel:#404249;--input:#383a40;--modal:#313338;--line:#3f4147}
+html[data-theme=onyx]{--rail:#000;--side:#050506;--main:#0a0a0b;--hover:#151517;--sel:#1e1e21;--input:#141416;--modal:#0f0f11;--line:#1d1d20}
+html[data-theme=light]{--rail:#e3e5e8;--side:#f2f3f5;--main:#fff;--hover:#e8e9ec;--sel:#dcdee1;--input:#ebedef;--modal:#fff;--line:#e0e1e5;--txt:#313338;--mut:#5c5e66;--head:#060607;--link:#0068e0;--tint:#5548cc;--outline:#15152b1c;--chip:#29294809}
+html[data-density=compact]{--msg-gap:12px;--msg-pad:0px;--av:32px;--chan-pad:4px;--fs:14px}
+html[data-density=spacious]{--msg-gap:20px;--msg-pad:5px;--av:44px;--chan-pad:10px;--fs:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--rail);color:var(--txt);font:var(--fs)/1.4 "gg sans","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.f{fill:currentColor;stroke:none}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--sel);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+#app{display:flex;height:var(--vh);width:100%;position:relative;overflow:hidden}
+
+/* rail */
+#rail{width:var(--rail-w);background:var(--rail);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;flex:none;z-index:5;overflow-y:auto}
+.rail-btn{width:48px;height:48px;border-radius:24px;background:var(--side);color:var(--txt);display:grid;place-items:center;transition:border-radius .15s,background .15s,color .15s;position:relative;flex:none;font-weight:700;font-size:16px}
+.rail-btn:hover,.rail-btn.on{border-radius:16px;background:var(--acc);color:#fff}
+.rail-btn.add{color:var(--ok)}.rail-btn.add:hover{background:var(--ok);color:#fff}
+.rail-btn.logo{background:var(--acc);color:#fff;border-radius:16px}
+.rail-btn::before{content:"";position:absolute;left:-12px;width:4px;height:8px;background:var(--head);border-radius:0 4px 4px 0;opacity:0;transition:.15s}
+.rail-btn.on::before{height:40px;opacity:1}
+.rail-btn:hover:not(.on)::before{height:20px;opacity:1}
+.rail-sep{width:32px;height:2px;background:var(--line);border-radius:2px;flex:none}
+.rail-btn .dot{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;display:none;place-items:center;border:4px solid var(--rail);padding:0 4px;box-sizing:content-box}
+
+/* sidebar */
+#side{width:var(--side-w);background:var(--side);display:flex;flex-direction:column;flex:none;z-index:4;border-top-left-radius:12px;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+#roomhead{height:56px;padding:0 16px;display:flex;align-items:center;gap:7px;font-size:16px;font-weight:700;color:var(--head);border-bottom:1px solid var(--line);flex:none;cursor:pointer;text-align:left}
+#roomhead:hover{background:var(--hover);border-top-left-radius:12px}
+#roomhead span#roomName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.35px}
+#roomhead .i{width:16px;height:16px;color:var(--mut)}
+#quick{padding:12px 0 14px;margin:0 10px;border-bottom:1px solid var(--line)}
+.qrow{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:8px;color:var(--mut);font-weight:500}
+.qrow:hover{background:var(--hover);color:var(--txt)}
+#chans{flex:1;overflow-y:auto;padding:8px}
+.cat{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);padding:16px 8px 9px;letter-spacing:.055em}
+.cat .i{width:12px;height:12px}
+.chan{display:flex;align-items:center;gap:8px;width:100%;padding:var(--chan-pad) 8px;border-radius:8px;color:var(--mut);text-align:left;font-weight:500;margin-bottom:2px}
+.chan:hover{background:var(--hover);color:var(--txt)}
+.chan.on{background:var(--sel);color:var(--head)}
+.chan .i{width:20px;height:20px;opacity:.75}
+.chan .nm{flex:1}
+.chan .bd{background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;min-width:18px;text-align:center;display:none;font-weight:700;line-height:18px}
+.chan.unread:not(.on){color:var(--head);font-weight:600}
+.chan.unread .bd{display:block}
+#me{margin:0 8px 8px;height:52px;background:var(--rail);border-radius:10px;display:flex;align-items:center;gap:4px;padding:0 6px;flex:none;border:1px solid var(--line)}
+#me .who{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:4px;border-radius:6px;text-align:left}
+#me .who:hover{background:var(--hover)}
+#me .info{min-width:0;line-height:1.15}
+#me .info b{display:block;color:var(--head);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#me .info small{color:var(--mut);font-size:12px}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none;position:relative;user-select:none;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.avatar.lg{width:var(--av);height:var(--av);font-size:calc(var(--av)*.42)}
+.avatar .st{position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:3px solid var(--side);box-sizing:content-box}
+.ibtn{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mut);flex:none}
+.ibtn:hover{background:var(--hover);color:var(--txt)}
+
+/* main */
+#main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--main);border-top:1px solid var(--line);position:relative}
+#top{height:56px;display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid var(--line);flex:none}
+#top>.i{color:var(--mut)}
+#top b{color:var(--head);font-size:16px;letter-spacing:-.3px;font-weight:700;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+#top .topic{color:var(--mut);font-size:13px;margin-left:4px;padding-left:12px;border-left:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top .grow{flex:1}
+#netpill{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mut);padding:3px 10px;border-radius:12px;background:var(--input);flex:none}
+#netpill i{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+#netpill.on i{background:var(--ok)}
+#search{display:flex;align-items:center;flex-direction:row-reverse;background:var(--rail);border-radius:8px;padding:0 10px;height:31px;width:155px;min-width:82px;transition:width .2s;gap:4px;color:var(--mut);border:1px solid var(--outline)}
+#search:focus-within{width:240px}
+#search input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:13px}
+#search .i{width:16px;height:16px}
+#navbtn{display:none}
+#msgs{flex:1;overflow-y:auto;padding:16px 0 8px;display:flex;flex-direction:column;overscroll-behavior:contain}
+.empty{margin:auto;padding:24px;text-align:center;color:var(--mut);max-width:380px}
+.empty .big{width:68px;height:68px;border-radius:50%;background:var(--sel);display:grid;place-items:center;margin:0 auto 12px;color:var(--head)}
+.empty .big .i{width:36px;height:36px}
+.empty h2{color:var(--head);margin:0 0 6px}
+.msg{display:flex;gap:var(--msg-gap);padding:var(--msg-pad) 16px;position:relative}
+.msg.first{margin-top:var(--msg-gap)}
+.msg:hover{background:rgba(127,127,127,.06)}
+.msg .gut{width:var(--av);flex:none;font-size:10px;color:var(--mut);text-align:right;padding-top:5px;opacity:0;white-space:nowrap}
+.msg:hover .gut{opacity:1}
+.msg .body{min-width:0;flex:1}
+.msg .meta{display:flex;align-items:baseline;gap:8px}
+.msg .au{font-weight:600;overflow-wrap:anywhere;min-width:0}
+.msg .ts{font-size:12px;color:var(--mut)}
+.msg .tx{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;color:var(--txt)}
+.msg .tx a{color:var(--link)}
+.msg .tx code{background:var(--rail);padding:1px 5px;border-radius:4px;font-size:.9em}
+.msg .tx.del{color:var(--mut);font-style:italic}
+.msg mark{background:#f0b23266;color:inherit;border-radius:3px}
+.msg img.att{display:block;max-width:min(420px,100%);max-height:340px;border-radius:10px;margin-top:4px;cursor:zoom-in;background:var(--side)}
+.msg .tools{position:absolute;right:16px;top:-16px;background:var(--main);border:1px solid var(--line);border-radius:8px;display:flex;opacity:0;pointer-events:none;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.msg:hover .tools,.msg.tap .tools,.msg .tools:focus-within{opacity:1;pointer-events:auto;z-index:1}
+.msg .tools button{width:32px;height:30px;border-radius:6px;color:var(--mut);display:grid;place-items:center}
+.msg .tools button:hover{background:var(--hover);color:var(--head)}
+.msg .tools [data-del]:hover{color:var(--bad)}
+.msg.replying,.msg.jumped{background:rgba(88,101,242,.16);box-shadow:inset 3px 0 var(--acc)}
+.msg.jumped{background:rgba(88,101,242,.3)}
+.msg.has-reply>.avatar{margin-top:24px}
+.replyLink{display:flex;position:relative;align-items:center;gap:6px;height:24px;max-width:100%;font-size:13px;text-align:left;color:var(--txt)}
+.replyLink::before{content:"";position:absolute;top:11px;right:calc(100% + 5px);width:calc(var(--av)/2 + var(--msg-gap) - 6px);height:10px;border:2px solid var(--mut);border-width:2px 0 0 2px;border-radius:6px 0 0;opacity:.6}
+.replyLink .avatar.tiny{width:16px;height:16px;font-size:10px}
+.replyLink .i,#replyBar>.i{width:16px;height:16px}
+.replyLink b,.excerpt,#replyLabel>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.replyLink b{max-width:45%;flex:none}
+.replyLink:hover .excerpt{text-decoration:underline;color:var(--head)}
+.replyLink.unavailable{color:var(--mut);font-style:italic}
+#replyBar:not([hidden]){display:flex;align-items:center;gap:8px;padding:3px 6px 3px 14px;background:var(--sel);border-radius:10px 10px 0 0;font-size:13px}
+#replyBar:not([hidden])+#cbox{border-radius:0 0 10px 10px}
+#replyLabel{display:flex;flex:1;min-width:0;gap:10px}
+#replyLabel b{color:var(--head)}
+#replyLabel>span:first-child{flex:none;max-width:75%}
+#replyLabel .excerpt{color:var(--mut)}
+.day{display:flex;align-items:center;gap:8px;margin:20px 16px 4px;color:var(--mut);font-size:12px;font-weight:600}
+.day::before,.day::after{content:"";flex:1;height:1px;background:var(--line)}
+#composer{padding:0 16px 4px;flex:none;position:relative}
+#cbox{display:flex;align-items:flex-end;background:var(--input);border:1px solid var(--outline);border-radius:15px;padding:4px 8px;gap:2px}
+#cbox textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;padding:12px 6px;max-height:160px;min-height:44px;line-height:1.4}
+#cbox textarea::placeholder{color:var(--mut)}
+#cbox .ibtn{height:44px;width:38px;background:none}
+#cbox #attBtn{color:var(--mut)}
+#cbox #sendBtn{background:var(--acc);color:white;height:34px;width:36px;margin:5px 0 5px 5px;border-radius:10px}
+#cbox #sendBtn:hover{background:var(--acc2)}
+#typing{height:24px;padding:0 20px;font-size:12px;color:var(--txt);display:flex;align-items:center;gap:6px;flex:none}
+#typing .dots{display:inline-flex;gap:2px}
+#typing .dots i{width:5px;height:5px;border-radius:50%;background:var(--txt);animation:bl 1.2s infinite}
+#typing .dots i:nth-child(2){animation-delay:.2s}#typing .dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+#preview{display:none;padding:8px 16px 0}
+#preview.on{display:block}
+#preview .pv{display:inline-flex;gap:8px;align-items:flex-start;background:var(--input);border-radius:10px;padding:8px}
+#preview img{max-height:90px;border-radius:6px}
+#emoji{position:absolute;right:16px;bottom:56px;background:var(--modal);border:1px solid var(--line);border-radius:12px;padding:8px;display:none;grid-template-columns:repeat(8,1fr);gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:20;max-height:240px;overflow-y:auto;width:min(320px,calc(100% - 32px))}
+#emoji.on{display:grid}
+#emoji button{font-size:22px;border-radius:6px;height:36px}
+#emoji button:hover{background:var(--hover)}
+
+/* members */
+#mem{width:var(--mem-w);background:var(--side);flex:none;overflow-y:auto;padding:10px;z-index:4;border:1px solid var(--line);border-width:1px 0 0 1px}
+#mem .cat{padding-top:16px}
+.mrow{display:flex;gap:12px;align-items:center;padding:6px 8px;border-radius:8px}
+.mrow:hover{background:var(--hover)}
+.mrow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nomem #mem{display:none}
+
+/* modal */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(2px);display:none;place-items:center;z-index:50;padding:16px}
+#scrim.on{display:grid}
+.modal{background:var(--modal);border:1px solid var(--line);border-radius:16px;width:min(460px,100%);max-height:100%;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,.6)}
+.modal .hd{padding:28px 24px 8px;text-align:center;background:linear-gradient(180deg,rgba(114,70,210,.55),transparent);border-radius:16px 16px 0 0}
+.modal .hd .lg{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,#7b5cff,#5865f2 60%,#e056c8);display:grid;place-items:center;color:#fff;margin:0 auto 12px;box-shadow:0 6px 20px rgba(88,101,242,.5)}
+.modal .hd .lg .i{width:38px;height:38px}
+.modal h1,.modal h2{margin:0 0 4px;color:var(--head);font-size:22px}
+.modal p.sub{margin:0;color:var(--mut);font-size:14px}
+.modal .bd{padding:12px 24px 8px}
+.modal label,.modal .lab{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.modal input:not([type=file]):not([type=checkbox]),.modal select{width:100%;background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:0}
+.modal input:focus,.modal select:focus{border-color:var(--acc)}
+.modal .hint{font-size:12px;color:var(--mut);margin-top:6px}
+.modal .ft{padding:16px 24px 24px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.btn{padding:10px 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
+.btn:hover{background:var(--acc2)}
+.btn.sec{background:var(--sel);color:var(--txt)}.btn.sec:hover{background:var(--hover)}
+.btn.full{width:100%}
+.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1em}
+.seg{display:grid;gap:8px}.seg.t4{grid-template-columns:repeat(4,1fr)}.seg.t3{grid-template-columns:repeat(3,1fr)}
+.seg button{border:2px solid var(--line);border-radius:10px;padding:10px 4px;font-weight:600;font-size:13px;position:relative;background:var(--rail);color:var(--txt)}
+.seg button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.seg.t4 button{height:56px;padding:0}
+.seg button[data-th=light]{background:#fff;color:#111}.seg button[data-th=ash]{background:#313338}.seg button[data-th=dark]{background:#161618}.seg button[data-th=onyx]{background:#000}
+.seg button .nw{position:absolute;top:4px;right:4px;background:var(--acc);color:#fff;font-size:9px;border-radius:5px;padding:0 4px;font-weight:700}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;place-items:center;z-index:60}
+#lightbox.on{display:grid}#lightbox img{max-width:96vw;max-height:92vh;border-radius:8px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111214;color:#fff;padding:10px 16px;border-radius:10px;z-index:70;display:none;font-size:14px;max-width:90vw}
+
+/* mobile */
+#veil{display:none}
+@media (max-width:820px){
+  #side,#mem{position:fixed;top:0;bottom:0;transition:transform .22s ease;z-index:30}
+  #side{left:64px;width:min(260px,calc(84vw - 64px));transform:translateX(calc(-100% - 64px));border-radius:0}
+  #mem{right:0;width:min(280px,80vw);transform:translateX(102%)}
+  body.nomem #mem{display:block}
+  #rail{position:fixed;left:0;top:0;bottom:0;z-index:31;transform:translateX(-102%);transition:transform .22s ease;width:64px}
+  body.nav-open #rail,body.nav-open #side{transform:none}
+  body.mem-open #mem{transform:none}
+  #veil{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:29;opacity:0;pointer-events:none;transition:opacity .2s;display:block}
+  body.nav-open #veil,body.mem-open #veil{opacity:1;pointer-events:auto}
+  #navbtn{display:grid}
+  #top .topic,#search{display:none}
+  #main{border-top:0}
+  #composer{padding:0 8px calc(6px + env(safe-area-inset-bottom))}
+  #cbox textarea,.modal input,.modal select{font-size:16px}
+  .msg{padding:var(--msg-pad) 12px;gap:12px}
+  .msg .gut{display:none}
+  .msg .tools{right:8px}
+  .msg .tools button{width:38px;height:36px}
+  .replyLink::before{width:calc(var(--av)/2 + 6px)}
+  #top{padding-top:env(safe-area-inset-top);height:calc(48px + env(safe-area-inset-top))}
+  #me{margin-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
+
+.modal label.chk{display:flex;align-items:center;gap:8px;text-transform:none;font-size:14px;font-weight:500;color:var(--txt);margin:14px 0 4px}
+.modal input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.tag{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;line-height:14px;align-self:center;letter-spacing:.02em}
+.tag.bot{background:var(--acc);color:#fff}
+.tag.own{background:#f0b232;color:#1a1300}
+.avatar.botav{border-radius:10px;background:var(--acc)!important}
+.ibtn.sm{width:22px;height:22px;border-radius:5px}.ibtn.sm .i{width:14px;height:14px}
+.rm-sec{margin:16px 0 6px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:8px}
+.rm-sec span{flex:1}
+.rm-row{display:flex;align-items:center;gap:8px;background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.rm-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-row .nm small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis}
+.rm-row input{padding:6px 8px!important}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:6px}
+.btn.danger{background:var(--bad)}
+.rm-card{background:var(--rail);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.rm-card textarea{width:100%;background:var(--input);border:1px solid var(--line);border-radius:6px;padding:8px;outline:0;resize:vertical;min-height:60px}
+.switch{width:38px;height:22px;border-radius:11px;background:var(--sel);position:relative;flex:none;transition:.15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on{background:var(--ok)}.switch.on::after{left:19px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
+
+.rail-btn.commons{background:linear-gradient(135deg,#7b5cff,#5865f2 60%,#e056c8);color:#fff}
+.mrow[data-mute]{cursor:pointer}
+
+/* Room navigation */
+button:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
+.rail-btn .i{width:23px;height:23px}
+.rail-btn.logo{background:none;color:var(--head)}
+.rail-btn.logo .i{width:32px;height:32px}
+.rail-btn.logo:hover{background:var(--acc);color:#fff}
+.rail-btn.commons{background:linear-gradient(150deg,#927bff,#6354db 65%,#474cbd);color:white}
+.rail-btn.commons .i{width:28px;height:28px}
+#rail{padding-top:5px;gap:10px}
+#rail .rail-sep{margin-top:-4px}
+#backupBtn{margin-top:auto}
+#roomhead>.i:last-child{margin-left:auto}
+#cmBadge{display:grid;place-items:center;background:var(--acc);width:16px;height:16px;flex:none;border-radius:50%}
+#cmBadge .i{width:12px;height:12px;stroke-width:3.5;color:white}
+.qrow{padding:9px 10px;color:var(--txt);font-size:14px;gap:11px}
+.qrow .i{color:var(--mut);width:19px;height:19px}
+#botsBtn .i{color:var(--tint)}
+#toggleChannels{flex:1;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;display:flex;align-items:center;gap:6px;padding:2px 0}
+#toggleChannels:hover{color:var(--head)}
+#toggleChannels[aria-expanded=false] svg{transform:rotate(-90deg)}
+.chan{gap:10px;padding-inline:11px}
+.chan.on{background:color-mix(in srgb,var(--acc) 17%,var(--hover));font-weight:600}
+.chan.on .i{color:var(--tint);opacity:1}
+.chan .nm{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#chans{padding:9px 10px}
+#me{padding-inline:8px;height:58px;margin:8px;background:var(--hover);border:1px solid var(--outline);border-radius:14px}
+#me .who{gap:10px}
+#me .info small{font-size:11px}
+#netpill{white-space:nowrap;background:var(--chip);font-weight:500}
+#top .topic{min-width:0}
+#search:focus-within,#cbox:focus-within{border-color:color-mix(in srgb,var(--tint) 48%,transparent)}
+#mem .cat{padding-top:15px}
+#mem .cat span{letter-spacing:0}
+.mrow{padding:8px;gap:11px}
+.mrow b{font-size:14px}
+#mem .avatar,#me .avatar{width:35px;height:35px}
+.avatar .st{width:10px;height:10px;right:-2px;bottom:-2px}
+#me .st{border-color:var(--hover)}
+#composer{padding-bottom:0}
+#typing{height:21px}
+#replyBar:not([hidden]){border-radius:15px 15px 0 0}
+
+/* Channel artwork and first actions */
+.intro{margin:4px 22px 14px;flex:none;min-width:0}
+.vista{height:clamp(148px,25vh,252px);border-radius:16px;overflow:hidden;background:#5c50cd;position:relative}
+.vista svg{width:100%;height:100%;position:absolute;inset:0}
+.channelIcon{margin:-36px 0 10px 15px;display:grid;place-items:center;width:80px;height:80px;background:var(--sel);border:6px solid var(--main);color:var(--head);position:relative;border-radius:50%}
+.channelIcon .i{width:36px;height:36px;stroke-width:2.4}
+.intro h2{font-size:clamp(24px,2.2vw,34px);letter-spacing:-.04em;line-height:1.15;color:var(--head);margin:0 0 8px;overflow-wrap:anywhere}
+.intro p{color:var(--mut);margin:0 0 20px;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions button{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:9px;font-size:14px}
+.actions .i{width:18px;height:18px}
+.btn.sec:hover,.appEntry button:hover,.presets button:hover,.starters button:hover{background:var(--hover);box-shadow:inset 0 0 0 1px var(--outline)}
+.starters{border-top:1px solid var(--outline);margin-top:26px;display:flex;gap:9px;flex-wrap:wrap}
+.starters .cat{width:100%;padding:19px 0 3px}
+.starters button{display:flex;align-items:center;gap:7px;font-size:13px;padding:9px 12px;border-radius:9px;background:var(--chip);border:1px solid var(--outline)}
+.starters button span{color:var(--mut)}
+.starters button .i{color:var(--accent);width:17px;height:17px}
+.intro.compact{margin-bottom:0}
+.compact .vista{height:clamp(96px,16vh,150px)}
+.compact .channelIcon{height:61px;width:61px;border-width:5px;margin:-30px 0 6px 10px}
+.compact .channelIcon .i{width:27px;height:27px}
+.compact h2{font-size:24px}
+.compact p{font-size:14px;margin:0}
+
+/* Built-in bots, command menu and response controls */
+.orbit{--accent:#ae95ff;--face:#7559dc}
+.tally{--accent:#5dddc2;--face:#109e92}
+.nova{--accent:#ff9c92;--face:#e5657e}
+html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
+.botFace{background:linear-gradient(145deg,color-mix(in srgb,var(--face) 64%,white),var(--face) 70%)}
+.botFace svg{width:100%;height:100%}
+.appMember{width:100%;text-align:left;border-radius:8px}
+.appMember>span{min-width:0}
+.appMember .tag,.appEntry .tag{vertical-align:2px;margin-left:3px}
+.appMember small,.presets small{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:2px}
+#mBots,#mRoom{width:min(525px,100%)}
+#mBots .hd{text-align:left;background:none;border-bottom:1px solid var(--line);padding:21px 24px 16px}
+#mBots .hd .ibtn{float:right}
+#botList{padding-top:0}
+.appEntry{display:flex;gap:15px;padding:18px 0;border-bottom:1px solid var(--outline)}
+.appEntry .avatar{width:48px;height:48px}
+.appEntry b{font-size:17px;color:var(--head)}
+.appEntry p{margin:2px 0 10px;color:var(--mut);font-size:14px}
+.appEntry button{background:var(--sel);color:var(--tint);padding:6px 10px;font-weight:600}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.presets button{background:var(--input);display:flex;gap:7px;text-align:left;border-radius:10px;padding:12px;font-size:14px}
+.presets button .i{color:var(--tint)}
+#commands{position:absolute;z-index:21;bottom:calc(100% + 5px);left:16px;right:16px;background:var(--modal);border:1px solid var(--outline);box-shadow:0 10px 30px #0004;border-radius:13px;padding:8px;max-height:min(390px,calc(var(--vh) * .54));overflow:auto}
+#commands .cat{padding-top:5px}
+#commands button{display:flex;align-items:center;gap:11px;padding:8px;width:100%;text-align:left;border-radius:7px}
+#commands :is(button.active,button:hover){background:var(--sel)}
+#commands .avatar,.botTitle .avatar{width:26px;height:26px}
+#commands small{margin-left:auto;color:var(--mut)}
+#commands span{color:var(--mut);font-size:13px}
+.botResult{border-radius:5px 12px 12px 5px;background:var(--side);border-left:4px solid var(--accent);width:fit-content;max-width:100%;min-width:min(320px,100%);margin-top:8px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;overflow-wrap:anywhere}
+.botTitle{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--accent);font-size:14px}
+.botResult strong{margin:3px 0;font-size:16px;color:var(--head)}
+.pollCommand{display:inline-block;font-size:13px;font-weight:600;color:var(--tint);background:var(--chip);border-radius:5px;padding:1px 6px;margin-top:3px}
+.botResult button{border-radius:7px;text-align:left;padding:8px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 20%,transparent) var(--share,0%),transparent 0),var(--hover);display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--outline);font-size:14px}
+.botResult button .i{width:14px;height:14px;vertical-align:-2px;margin-right:5px;color:var(--accent)}
+.botResult button:is([aria-pressed=true],:enabled:hover){border-color:var(--accent)}
+.botResult button.correct{border-color:var(--ok)}
+.botResult button.wrong{border-color:var(--bad)}
+.botResult button:disabled{cursor:default}
+.botResult small{color:var(--mut);font-size:12px}
+@media (min-width:821px) and (max-width:1100px){
+  :root{--side-w:208px;--mem-w:186px;--rail-w:64px}
+  #top .topic,.starters button span{display:none}
+  #top{gap:4px;padding:0 10px}
+  #top #search{width:110px}
+  #mem{padding-inline:4px}
+  .qrow{font-size:13px}
+  #netpill{max-width:96px;overflow:hidden}
+}
+@media (max-width:820px){
+  #top{gap:5px;padding-inline:9px}
+  #top b{max-width:34%}
+  #netpill{padding-inline:7px;min-width:0;flex-shrink:1}
+  #netTxt{overflow:hidden;text-overflow:ellipsis}
+  .intro{margin:0 14px 10px}
+  .vista{height:clamp(116px,33vw,188px)}
+  .channelIcon{height:60px;width:60px;margin:-26px 0 8px 9px;border-width:5px}
+  .channelIcon .i{width:28px;height:28px}
+  .intro p{font-size:14px;margin-bottom:14px}
+  .actions .btn{padding:9px 12px;font-size:13px}
+  .starters{margin-top:20px;gap:6px}
+  .starters button{padding:8px 10px}
+  .starters button span{display:none}
+  #commands{left:8px;right:8px}
+  #cbox{padding-inline:4px;gap:0}
+  #cbox .ibtn{width:33px}
+  #cbox #sendBtn{margin-inline:2px}
+  #typing{height:calc(19px + env(safe-area-inset-bottom))}
+  .modal .ft{padding:12px 16px 16px}
+  .modal .bd{padding-inline:16px}
+  .presets{grid-template-columns:1fr}
+}
+@media (max-width:370px){
+  #netTxt,#commands small{display:none}
+  #cbox .ibtn{width:30px}
+  .actions .btn{padding-inline:8px}
+}
+
+/* Emoji reactions */
+.reactions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:5px 0 2px}
+.reactions button{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--chip);padding:2px 7px;min-height:29px;min-width:30px;border-radius:9px;border:1px solid var(--outline);font-size:16px}
+.reactions button b{font-size:12px;color:var(--txt)}
+.reactions button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 21%,transparent)}
+.reactions button:hover{border-color:var(--tint)}
+.reactions .i{width:16px;height:16px;color:var(--mut)}
+#reactPicker:not([hidden]){display:grid;position:fixed;z-index:75;width:min(330px,calc(100vw - 16px));max-height:min(316px,60vh);overflow:auto;grid-template-columns:repeat(8,1fr);gap:2px;background:var(--modal);border:1px solid var(--outline);border-radius:14px;box-shadow:0 10px 40px #0006;padding:9px}
+#reactPicker button{height:36px;font-size:21px;border-radius:7px}
+#reactPicker button:hover{background:var(--sel)}
+
+/* Direct messages */
+#inboxTop{position:relative}
+.dmBadge:not([hidden]){margin-left:auto;display:grid;place-items:center;font-size:11px;color:white;background:#d33956;border-radius:25px;min-width:18px;height:18px;padding-inline:4px;font-weight:700}
+#inboxTop .dmBadge{position:absolute;top:-4px;right:-6px}
+.member [data-direct]{margin-left:auto;width:26px;height:28px}
+.member [data-direct] .i{width:17px;height:17px}
+.member [data-direct]:hover{color:var(--tint);background:var(--sel)}
+.member[data-mute]{gap:7px}
+#mDirect:not([hidden]){display:grid;grid-template-columns:230px minmax(0,1fr);height:min(660px,calc(var(--vh) - 36px));width:min(840px,100%);position:relative;overflow:hidden;background:var(--main);grid-template-rows:minmax(0,1fr)}
+.dmList{background:var(--side);padding:16px 10px;overflow:auto;border-right:1px solid var(--line)}
+.dmList h2{font-size:17px;padding:4px 10px 16px}
+.dmList .hint{margin:8px 10px}
+#contacts .mrow{width:100%;text-align:left;padding:9px 10px;margin-bottom:3px}
+#contacts .chosen{background:var(--sel);color:var(--head)}
+#dmThread{display:flex;flex-direction:column;min-width:0}
+#dmThread header{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 14px;min-height:62px}
+#dmPerson{flex:1;min-width:0;display:flex;gap:12px;align-items:center}
+#dmPerson span{min-width:0}
+#dmPerson b,#dmPerson small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmLog{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
+#dmLog .empty{padding-top:20%}
+.dmLine{display:flex;gap:10px;padding:10px 0;align-items:flex-start}
+.dmLine>div:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.dmLine small,#dmPerson small,.dmHint{font-size:12px;color:var(--mut);font-weight:400}
+.dmHint{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--chip);border-radius:10px;margin-bottom:8px}
+.dmHint .i{width:17px;color:var(--tint)}
+.dmText{white-space:pre-wrap;overflow-wrap:anywhere}
+.dmText a{color:var(--link)}
+.dmImage{max-width:100%;max-height:280px;border-radius:9px}
+#dmCompose{padding:8px 14px 15px}
+.dmBox{display:flex;align-items:center;gap:7px;padding:8px;background:var(--input);border:1px solid var(--outline);border-radius:13px}
+#dmInput,.customRule textarea{flex:1;min-width:0;resize:vertical;color:var(--txt);background:none;border:none;outline:0;min-height:28px;max-height:110px;padding:4px}
+#dmSend{background:var(--acc);color:white}
+#dmCompose button:disabled{opacity:.4;cursor:default}
+#dmAttachment:not([hidden]){display:flex;align-items:flex-start;padding:5px}
+#dmAttachment img{max-height:86px;max-width:80%;border-radius:9px}
+#dmClose,#dmBack{display:none}
+
+/* Custom bots */
+#mCustom{width:min(500px,100%)}
+#mCustom .hd{padding-top:20px}
+.customRule{background:var(--side);border:1px solid var(--outline);border-radius:12px;padding:10px;margin:12px 0}
+.customRule>div{display:flex;align-items:center;gap:6px}
+.customRule textarea{display:block;margin-top:8px;background:var(--input);width:100%;min-height:65px;border-radius:8px;padding:10px}
+.customRule textarea:focus,.dmBox:focus-within{box-shadow:0 0 0 1px var(--tint)}
+#botList .appEntry>div:last-child{min-width:0;overflow-wrap:anywhere}
+#botList [data-trigger]{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+#botList button:disabled{opacity:.6;cursor:default}
+#mBots .ft .btn{font-size:14px;padding:9px 13px}
+@media (max-width:680px){
+  #mDirect:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  #mDirect.inThread .dmList,#mDirect:not(.inThread) #dmThread{display:none}
+  #mDirect:not(.inThread) #dmClose{display:grid;position:absolute;top:14px;right:14px}
+  #dmBack{display:grid}
+  #dmLog{padding:10px}
+  #dmCompose{padding:8px}
+  #dmInput,.customRule textarea{font-size:16px}
+  #dmPerson small{font-size:10px}
+  #top{gap:2px}
+  #top b{max-width:29%}
+  #top #netpill{margin-inline:3px}
+  #netTxt{display:none}
+  #mBots .ft .btn{font-size:13px;padding-inline:10px}
+}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#33327f"/><stop offset=".35" stop-color="#795cdf"/><stop offset=".65" stop-color="#dc87db"/><stop offset=".87" stop-color="#ffb391"/><stop offset="1" stop-color="#ffd89f"/>
+    </linearGradient>
+    <linearGradient id="moon" x2=".36" y2="1"><stop stop-color="#fff4ce"/><stop offset=".6" stop-color="#ffc394"/><stop offset="1" stop-color="#fc918f"/></linearGradient>
+    <linearGradient id="hills" x2="0" y2="1"><stop stop-color="#7658c5"/><stop offset="1" stop-color="#bf75c7"/></linearGradient>
+    <linearGradient id="shell" x2=".3" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#e4e7ff"/><stop offset="1" stop-color="#918ee5"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffc384" stop-opacity=".68"/><stop offset="1" stop-color="#ff7c94" stop-opacity="0"/></radialGradient>
+    <pattern id="stars" patternUnits="userSpaceOnUse" width="173" height="113">
+      <g fill="#fff"><circle cx="11" cy="23" r="1"/><circle cx="79" cy="56" r=".7"/><circle cx="152" cy="11" r=".9"/><circle cx="28" cy="89" r="1.4"/><circle cx="120" cy="72" r=".9"/><circle cx="104" cy="25" r="1.2"/><circle cx="50" cy="31" r=".7"/><circle cx="152" cy="89" r="1.2"/></g>
+    </pattern>
+    <path id="twinkle" d="M0-7Q1 0 6 0Q1 0 0 7Q-1 0-6 0Q-1 0 0-7" fill="#fff9d1"/>
+    <g id="fir"><path d="M0 0l-9 27 4-1-11 23 7-2-13 26 18-3v12h8V70l18 3L9 47l7 2L5 26l4 1Z"/></g>
+    <g id="grove"><use href="#fir" transform="translate(0 20)scale(.8)"/><use href="#fir" x="24"/><use href="#fir" transform="translate(41 35)scale(.65)"/><use href="#fir" x="66" y="12"/></g>
+    <symbol id="horizon" viewBox="0 0 1100 270" preserveAspectRatio="xMidYMid slice">
+      <path fill="url(#dusk)" d="M0 0h1100v270H0z"/>
+      <path fill="url(#stars)" opacity=".84" d="M0 0h1100v155H0z"/>
+      <circle cx="455" cy="161" r="218" fill="url(#glow)"/>
+      <circle cx="455" cy="161" r="72" fill="url(#moon)"/>
+      <g fill="none" stroke="#ffddbf" opacity=".68">
+        <path d="M389 135c-126 19-88 34 94 2 119-21 137-42 27-23" stroke-width="4" transform="rotate(-7 455 161)"/>
+        <path d="M385 147c-151 22-91 36 101 1 139-26 149-56 33-37" transform="rotate(-7 455 161)"/>
+      </g>
+      <use href="#twinkle" x="348" y="46"/><use href="#twinkle" x="98" y="81"/><use href="#twinkle" x="611" y="72"/><use href="#twinkle" x="888" y="51"/><use href="#twinkle" x="992" y="113"/>
+      <g fill="#f7c0ff"><path d="m151 75 107-46-101 48zM643 52l87-34-82 36z"/><circle cx="154" cy="76" r="2.6"/><circle cx="646" cy="53" r="2"/></g>
+      <g fill="#ffccd5" opacity=".47">
+        <path d="M0 128q33-18 75-10 41-36 98-12 16 7 42 7l108 8-169 3-32 7H0zM625 151l99-18q25-21 51-5l58 8 46 12zM875 102q33-11 55-9 36-28 93-9l77 2v18Z"/>
+        <path d="m236 151 64-12 51 7 49 4zm253-42 87-3 46 7z"/>
+      </g>
+      <path fill="url(#hills)" d="m0 101 103 53 57-24 115 60 80-26 100 48 93-38 26 10 82-41 76 26 69-35 32 8 53-30 57 29 87-29 70 9v149H0z"/>
+      <path fill="#7450b7" d="m0 127 128 60 124-31 91 56 61-10 94 34 120-44 50 8 88-39 16 7 122-43 64 17 142-38v166H0Z"/>
+      <path fill="#4d409c" d="M0 134q149 18 281 83l148 33 87 20H0zM465 270q175-68 218-65t101-25l316-61v151z"/>
+      <g fill="#413484">
+        <use href="#grove" transform="translate(85 97)scale(.96)"/><use href="#grove" transform="translate(166 145)scale(.63)"/><use href="#grove" transform="translate(210 166)scale(.55)"/>
+        <use href="#grove" transform="translate(655 167)scale(.58)"/><use href="#grove" transform="translate(835 121)scale(.78)"/><use href="#grove" transform="translate(900 96)"/>
+      </g>
+      <g fill="#292461">
+        <path d="M0 165q151-7 332 90l79 15H0zm543 105q99-39 220-62l127-9 115-37 95 4v104z"/>
+        <use href="#grove" transform="translate(4 43)scale(1.9)"/><use href="#grove" transform="translate(117 122)scale(1.25)"/><use href="#grove" transform="translate(195 170)scale(.85)"/>
+        <use href="#grove" transform="translate(994 43)scale(1.8)"/><use href="#grove" transform="translate(916 96)scale(1.34)"/>
+      </g>
+      <path fill="#181943" d="m0 192 171 37 102 41H0zm620 78 49-30 65-20 71-3 87 12 137-53 71-16v110Z"/>
+      <path fill="#6b4cb8" d="m669 240 65-20 71-3 87 12-119-5-60 6z"/>
+      <!-- Dixer's little stargazer -->
+      <g transform="translate(771 144) rotate(8)" stroke="#28215b" stroke-width="4" stroke-linejoin="round">
+        <path d="M0-34v-21"/><circle cy="-56" r="7" fill="#ffc487"/>
+        <rect x="-24" y="21" width="48" height="47" rx="20" fill="url(#shell)"/>
+        <path fill="#6863e7" d="M-23 35q18 9 44-1l-1 8q-25 10-43 1z"/>
+        <rect x="-40" y="56" width="23" height="30" rx="11" transform="rotate(-25 -40 56)" fill="url(#shell)"/>
+        <rect x="-7" y="58" width="23" height="30" rx="11" transform="rotate(-20 -7 58)" fill="url(#shell)"/>
+        <path d="M22 44q11 5 12 18" stroke-width="15" stroke-linecap="round" stroke="#afaefb"/>
+        <rect x="-51" y="-11" width="100" height="29" rx="10" fill="#8984ed"/>
+        <rect x="-45" y="-37" width="89" height="72" rx="28" fill="url(#shell)"/>
+        <rect x="-41" y="-24" width="71" height="48" rx="20" fill="#252256"/>
+        <path d="M-26-4v9m32-9v9" stroke="#81fffc" stroke-width="8" stroke-linecap="round"/>
+        <path d="M-15 8q5 5 10 0" fill="none" stroke="#81fffc" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-39 11h7m47 0h7" stroke="#ff9fbd" stroke-linecap="round"/>
+      </g>
+      <g fill="#111338"><use href="#grove" transform="translate(0 82)scale(2.7)"/><use href="#grove" transform="translate(1002 50)scale(2.6)"/></g>
+      <g fill="#ffde94"><circle cx="203" cy="202" r="2"/><circle cx="257" cy="224" r="2.5"/><circle cx="850" cy="192" r="2"/><circle cx="667" cy="212" r="3"/><circle cx="940" cy="166" r="2"/><circle cx="695" cy="167" r="2.2"/></g>
+    </symbol>
+  </defs>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-dm" viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 4V7a3 3 0 0 1 3-3Z"/><path d="M8 10h8m-8 4h4"/></symbol>
+  <symbol id="i-react" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M8 14q4 5 8 0M9 10h.01M15 10h.01M19 2v6m-3-3h6"/></symbol>
+  <symbol id="i-dixer" viewBox="0 0 32 32"><path d="M4 3h11a13 13 0 1 1 0 26H4l7-10H5l7-12H4zm15 4L12 16h6l-5 9a9 9 0 0 0 6-18Z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12c-7 8 3 6 10 2s12-12 4-9"/></symbol>
+  <symbol id="i-invite" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m3-14v6m-3-3h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-slash" viewBox="0 0 24 24"><path d="M15 4 9 20"/><rect x="2" y="2" width="20" height="20" rx="6"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M12 12h.1M16 16h.1" stroke-width="3"/></symbol>
+  <symbol id="i-poll" viewBox="0 0 24 24"><path d="M5 19v-7m7 7V5m7 14V9" stroke-width="4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m10 3 2.5 7L19 13l-6.5 2.5L10 22l-2.5-6.5L1 13l6.5-3ZM19 2v6m-3-3h6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pluscircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3 3 7z"/><path d="m10 13.5 5-5"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 24 24"><path d="m10 5-6 6 6 6M4 11h9a7 7 0 0 1 7 7v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2-.4-1 .2-2 1.4-2H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><path d="M7.5 11h.01M10 7.5h.01M15 8h.01" stroke-width="3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 17h5" stroke-width="2.4"/><circle cx="12" cy="3.5" r="1"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+</svg>
+
+<div id="app">
+  <nav id="rail">
+    <button class="rail-btn logo" title="Dixer" id="logoBtn"><svg class="i f"><use href="#i-dixer"/></svg></button>
+    <div class="rail-sep"></div>
+    <button class="rail-btn commons" id="commonsBtn" title="Dixer Commons — the public meet-up room"><svg class="i"><use href="#i-planet"/></svg></button>
+    <button class="rail-btn" id="roomBtn" title="Current room"><span id="roomInit">#</span><span class="dot" id="roomDot"></span></button>
+    <button class="rail-btn add" id="joinBtn" title="Join or switch room"><svg class="i"><use href="#i-plus"/></svg></button>
+    <button class="rail-btn" id="backupBtn" title="Export / Import backup"><svg class="i"><use href="#i-swap"/></svg></button>
+    <button class="rail-btn" id="themeBtn" title="Customize"><svg class="i"><use href="#i-palette"/></svg></button>
+  </nav>
+
+  <aside id="side">
+    <button id="roomhead" title="Join or switch room"><span id="roomName">Not connected</span><span id="cmBadge" title="Official room"><svg class="i"><use href="#i-check"/></svg></span><svg class="i" id="lockIc"><use href="#i-lock"/></svg><svg class="i"><use href="#i-chev"/></svg></button>
+    <div id="quick">
+      <button class="qrow" id="inboxBtn"><svg class="i"><use href="#i-dm"/></svg>Direct Messages<span class="dmBadge" hidden></span></button>
+      <button class="qrow" id="shareBtn"><svg class="i"><use href="#i-invite"/></svg>Invite People</button>
+      <button class="qrow" id="botsBtn"><svg class="i"><use href="#i-bot"/></svg>Bot Directory</button>
+      <button class="qrow" id="roomSetBtn"><svg class="i"><use href="#i-gear"/></svg><span id="roomSetTxt">Room info</span></button>
+    </div>
+    <div id="chans"></div>
+    <div id="me">
+      <button class="who" id="whoBtn">
+        <div class="avatar" id="meAv">?<span class="st"></span></div>
+        <div class="info"><b id="meName">Guest</b><small id="meSt">offline</small></div>
+      </button>
+      <button class="ibtn" id="themeBtn2" title="Customize"><svg class="i"><use href="#i-palette"/></svg></button>
+      <button class="ibtn" id="setBtn" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
+    </div>
+  </aside>
+
+  <section id="main">
+    <header id="top">
+      <button class="ibtn" id="navbtn" aria-label="Channels"><svg class="i"><use href="#i-menu"/></svg></button>
+      <svg class="i"><use href="#i-hash"/></svg><b id="chTitle">general</b>
+      <span class="topic" id="chTopic"></span>
+      <span class="grow"></span>
+      <button id="netpill"><i></i><span id="netTxt">offline</span></button>
+      <button class="ibtn" id="inboxTop" aria-label="Direct messages" title="Direct messages"><svg class="i"><use href="#i-dm"/></svg><span class="dmBadge" hidden></span></button>
+      <button class="ibtn" id="botsTop" aria-label="Bot directory" title="Bot directory"><svg class="i"><use href="#i-bot"/></svg></button>
+      <button class="ibtn" id="membtn" aria-label="Members" title="Member list"><svg class="i"><use href="#i-users"/></svg></button>
+      <label id="search"><svg class="i"><use href="#i-search"/></svg><input id="searchIn" placeholder="Search" autocomplete="off"></label>
+    </header>
+    <div id="msgs"></div>
+    <div id="preview"></div>
+    <div id="composer">
+      <div id="emoji"></div>
+      <div id="commands" hidden></div>
+      <div id="replyBar" hidden>
+        <svg class="i" aria-hidden="true"><use href="#i-reply"/></svg>
+        <div id="replyLabel" role="status"></div>
+        <button class="ibtn" id="cancelReply" aria-label="Cancel reply" title="Cancel reply (Esc)"><svg class="i"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="cbox">
+        <button class="ibtn" id="attBtn" title="Attach image"><svg class="i"><use href="#i-pluscircle"/></svg></button>
+        <textarea id="input" rows="1" placeholder="Message #general" enterkeyhint="send"></textarea>
+        <button class="ibtn" id="cmdBtn" title="Slash commands" aria-label="Slash commands"><svg class="i"><use href="#i-slash"/></svg></button>
+        <button class="ibtn" id="emojiBtn" title="Emoji"><svg class="i"><use href="#i-smile"/></svg></button>
+        <button class="ibtn" id="sendBtn" title="Send"><svg class="i"><use href="#i-send"/></svg></button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+    </div>
+    <div id="typing"></div>
+  </section>
+
+  <aside id="mem"><div class="cat">Online — <span id="memCount">1</span></div><div id="memList"></div></aside>
+  <div id="veil"></div>
+</div>
+
+<div id="scrim">
+  <div class="modal" id="mDirect" hidden role="dialog" aria-label="Direct messages">
+    <div class="dmList"><h2>Direct Messages</h2><div id="contacts"></div></div>
+    <section id="dmThread">
+      <header><button id="dmBack" class="ibtn" aria-label="Conversations"><svg class="i"><use href="#i-menu"/></svg></button><div id="dmPerson"></div><button class="ibtn" aria-label="Close" data-close><svg class="i"><use href="#i-x"/></svg></button></header>
+      <div id="dmLog"></div>
+      <div id="dmCompose" hidden>
+        <div id="dmAttachment" hidden><img alt="Attachment"><button class="ibtn" id="dmRemove" aria-label="Remove image">×</button></div>
+        <div class="dmBox">
+          <input type="file" id="dmFile" accept="image/*" hidden>
+          <button class="ibtn" id="dmAttach" aria-label="Attach image"><svg class="i"><use href="#i-pluscircle"/></svg></button>
+          <textarea rows="1" maxlength="4000" id="dmInput" placeholder="Send a direct message"></textarea>
+          <button class="ibtn" id="dmSend" aria-label="Send direct message"><svg class="i"><use href="#i-send"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <button class="ibtn" id="dmClose" data-close aria-label="Close conversations"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="modal" id="mBots" hidden>
+    <div class="hd"><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2>Bot Directory</h2><p class="sub">Choose a command to try it in chat.</p></div>
+    <div class="bd" id="botList"></div>
+    <div class="ft"><button class="btn sec" id="manageBots">Manage room bots</button><button class="btn" id="createBot">Create bot</button><button class="btn sec" data-close>Done</button></div>
+  </div>
+  <form class="modal" id="mCustom" hidden>
+    <div class="hd"><h2 id="customTitle">Create a bot</h2><p class="sub">Replies run in your browser while you're in this room.</p></div>
+    <div class="bd">
+      <label for="botName">Bot name</label><input id="botName" placeholder="Game Night" required maxlength="20">
+      <label for="botScope">Respond in</label><select id="botScope"></select>
+      <div class="lab">Triggers and replies</div>
+      <div class="hint">Use !commands, /commands or words to match. Insert {user}, {channel} or {args} in a reply.</div>
+      <div id="customRules"></div>
+      <button class="btn sec sm" type="button" id="newRule">+ Add trigger</button>
+      <div class="hint">Everyone in the room can read these rules. Keep secrets out of them.</div>
+      <div class="err" id="customError" role="alert"></div>
+    </div>
+    <div class="ft"><button class="btn sec" type="button" id="cancelBot">Cancel</button><button class="btn" type="submit" id="saveBot">Save bot</button></div>
+  </form>
+  <div class="modal" id="mJoin" hidden>
+    <div class="hd"><div class="lg"><svg class="i f"><use href="#i-bolt"/></svg></div><h1>Welcome to Dixer</h1><p class="sub">Serverless P2P chat. No accounts. Share the room name (and password) with friends.</p></div>
+    <div class="bd">
+      <label for="jName">Display name</label><input id="jName" maxlength="24" autocomplete="nickname" placeholder="Your name">
+      <label for="jRoom">Room name</label><input id="jRoom" maxlength="48" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. the-crew">
+      <label for="jPass">Room password (optional, enables AES-GCM)</label><input id="jPass" type="password" autocomplete="off" placeholder="Leave empty for an open room">
+      <label class="chk"><input type="checkbox" id="jCreate"> Create this room (I become the owner)</label>
+      <label for="jStrat">Signaling</label>
+      <select id="jStrat"><option value="auto">Auto (Nostr + BitTorrent, most reliable)</option><option value="nostr">Nostr relays only</option><option value="torrent">BitTorrent trackers</option></select>
+      <div class="hint">Peers must use the same room name, password and signaling to find each other.</div>
+      <div class="err" id="jErr"></div>
+    </div>
+    <div class="ft"><button class="btn sec" id="jCancel" hidden>Cancel</button><button class="btn sec" id="jCommons">Join Dixer Commons</button><button class="btn full" id="jGo">Join room</button></div>
+  </div>
+
+  <div class="modal" id="mTheme" hidden>
+    <div class="hd"><div class="lg"><svg class="i"><use href="#i-palette"/></svg></div><h2>Customize Your App</h2><p class="sub">Pick a theme and how much space you want. Change it any time.</p></div>
+    <div class="bd">
+      <div class="lab">Theme</div>
+      <div class="seg t4" id="thSeg"><button data-th="light" aria-label="Light"></button><button data-th="ash" aria-label="Ash"></button><button data-th="dark" aria-label="Dark"><span class="nw">NEW</span></button><button data-th="onyx" aria-label="Onyx"><span class="nw">NEW</span></button></div>
+      <div class="lab">UI Density <span style="color:var(--acc)">NEW</span></div>
+      <div class="seg t3" id="deSeg"><button data-de="compact">Compact</button><button data-de="default">Default</button><button data-de="spacious">Spacious</button></div>
+    </div>
+    <div class="ft"><button class="btn" data-close>Apply</button></div>
+  </div>
+
+  <div class="modal" id="mRoom" hidden>
+    <div class="hd"><h2 id="rmTitle">Room</h2><p class="sub" id="rmSub"></p></div>
+    <div class="bd" id="rmBody"></div>
+    <div class="ft"><button class="btn" data-close>Done</button></div>
+  </div>
+
+  <div class="modal" id="mUnlock" hidden>
+    <div class="hd"><div class="lg"><svg class="i"><use href="#i-lock"/></svg></div><h2>Unlock your account</h2><p class="sub">Enter your account password to use this device's identity.</p></div>
+    <div class="bd">
+      <label for="uPass">Account password</label><input id="uPass" type="password" autocomplete="current-password">
+      <div class="err" id="uErr"></div>
+    </div>
+    <div class="ft"><button class="btn sec" id="uReset">Forgot — reset account</button><button class="btn" id="uGo">Unlock</button></div>
+  </div>
+
+  <div class="modal" id="mBackup" hidden>
+    <div class="hd"><h2>Backup</h2><p class="sub">Export channel history, room settings and your account key. Direct messages stay on this device.</p></div>
+    <div class="bd">
+      <button class="btn full" id="bExport">Export JSON (all rooms)</button>
+      <label for="bFile">Import JSON</label><input type="file" id="bFile" accept="application/json,.json">
+      <div class="hint">Importing merges messages; existing ones and deletions are kept.</div>
+      <div class="err" id="bMsg"></div>
+    </div>
+    <div class="ft"><button class="btn sec" data-close>Close</button></div>
+  </div>
+
+  <div class="modal" id="mSet" hidden>
+    <div class="hd"><h2>Settings</h2></div>
+    <div class="bd">
+      <label for="sName">Display name</label><input id="sName" maxlength="24">
+      <div class="hint" id="sInfo"></div>
+      <div class="lab">Account</div><div id="acctBox"></div>
+    </div>
+    <div class="ft"><button class="btn sec" id="sLeave">Leave room</button><button class="btn sec" id="sWipe">Clear this room locally</button><button class="btn" id="sSave">Save</button></div>
+  </div>
+</div>
+<div id="lightbox"><img alt=""></div>
+<div id="reactPicker" role="group" aria-label="Choose a reaction" hidden></div>
+<div id="toast"></div>
+<script type="module">
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const DEFAULT_CHANNELS = [
+  {id:'general', name:'general', topic:'Hang out and chat about anything'},
+  {id:'debates', name:'debates', topic:'Respectful disagreement encouraged'},
+  {id:'media',   name:'media',   topic:'Share images and links'}
+];
+const CH_RE = /^[a-z0-9-]{1,24}$/;
+const COMMONS = {
+  room: 'dixer-commons', title: 'Dixer Commons',
+  channels: [
+    {id:'general',       name:'general',       topic:'Say hi, meet people, hang out'},
+    {id:'introductions', name:'introductions', topic:'Tell us who you are and what you are into'},
+    {id:'debates',       name:'debates',       topic:'Respectful disagreement encouraged'},
+    {id:'gaming',        name:'gaming',        topic:'Looking for a squad? Post it here'},
+    {id:'media',         name:'media',         topic:'Share images and links'},
+    {id:'help',          name:'help',          topic:'Questions about Dixer'}
+  ]
+};
+const APP_ID = 'dixer-p2p-v1';
+const LS = {get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const rid = (n=10) => hex(crypto.getRandomValues(new Uint8Array(n)));
+const b64 = u8 => { let s=''; for (let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify = s => esc(s).replace(/\bhttps?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const hue = s => { let h=0; for (const c of s) h=(h*31+c.charCodeAt(0))>>>0; return h%360; };
+const color = s => `hsl(${hue(s)} 55% 48%)`;
+const fmtTime = ts => { const d=new Date(ts), n=new Date(); const t=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); return d.toDateString()===n.toDateString()? 'Today at '+t : d.toLocaleDateString()+' '+t; };
+let toastT; const toast = m => { const t=$('#toast'); t.textContent=m; t.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',3000); };
+
+/* ---------- crypto (AES-GCM, PBKDF2) ---------- */
+// Room topic and encryption key are derived separately so the signaling topic never reveals the key.
+async function sha256hex(str){ return hex(await crypto.subtle.digest('SHA-256', enc.encode(str))); }
+async function deriveKey(room, pass){
+  if (!pass) return null;
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt: enc.encode('dixer-key:'+room), iterations: 200000, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function seal(key, obj){
+  const json = JSON.stringify(obj);
+  if (!key) return {p: json};
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(json)));
+  return {iv: b64(iv), c: b64(ct)};
+}
+async function open(key, pkt){
+  try{
+    if (!pkt || typeof pkt!=='object') return null;
+    if (!key) return pkt.p ? JSON.parse(pkt.p) : null;
+    if (!pkt.iv) return null;
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv: unb64(pkt.iv)}, key, unb64(pkt.c));
+    return JSON.parse(dec.decode(pt));
+  }catch{ return null; }
+}
+
+/* ---------- IndexedDB ---------- */
+const DB = (() => {
+  let db;
+  const init = () => new Promise((res, rej) => {
+    const r = indexedDB.open('dixer', 3);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains('messages')) { const s = d.createObjectStore('messages', {keyPath:['room','id']}); s.createIndex('byRoom', 'room'); }
+      if (!d.objectStoreNames.contains('config')) d.createObjectStore('config', {keyPath:'room'});
+      if (!d.objectStoreNames.contains('direct')) {
+        const dm = d.createObjectStore('direct', {keyPath:['room','me','peer','id']});
+        dm.createIndex('accountRoom', ['me','room']);
+      }
+    };
+    r.onsuccess = () => { db = r.result; db.onversionchange = () => db.close(); res(); };
+    r.onerror = () => rej(r.error);
+  });
+  const tx = (mode, fn, store='messages') => !db ? Promise.resolve(undefined) : new Promise((res, rej) => {
+    const t = db.transaction(store, mode); const st = t.objectStore(store);
+    let out; try { out = fn(st); } catch(e){ rej(e); return; }
+    t.oncomplete = () => res(out instanceof IDBRequest ? out.result : undefined);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+  return {
+    init,
+    room: room => tx('readonly', st => st.index('byRoom').getAll(IDBKeyRange.only(room))).then(r => r || []),
+    all: () => tx('readonly', st => st.getAll()).then(r => r || []),
+    get: (room, id) => tx('readonly', st => st.get([room, id])),
+    put: m => tx('readwrite', st => st.put(m)),
+    direct: (me,room) => tx('readonly', st => st.index('accountRoom').getAll([me,room]), 'direct').then(r => r || []),
+    saveDirect: m => tx('readwrite', st => st.put(m), 'direct'),
+    clearDirect: (me,room) => tx('readwrite', st => {
+      const cursor = st.index('accountRoom').openCursor([me,room]);
+      cursor.onsuccess = () => { const c = cursor.result; if (c) { c.delete(); c.continue(); } };
+    }, 'direct'),
+    cfgAll: () => tx('readonly', st => st.getAll(), 'config').then(r => r || []),
+    cfgGet: room => tx('readonly', st => st.get(room), 'config'),
+    cfgPut: c => tx('readwrite', st => st.put(c), 'config'),
+    putMany: arr => tx('readwrite', st => { arr.forEach(m => st.put(m)); }),
+    wipe: room => new Promise((res, rej) => {
+      const t = db.transaction('messages','readwrite'); const st = t.objectStore('messages');
+      const c = st.index('byRoom').openCursor(IDBKeyRange.only(room));
+      c.onsuccess = () => { const cur = c.result; if (cur){ cur.delete(); cur.continue(); } };
+      t.oncomplete = res; t.onerror = () => rej(t.error);
+    })
+  };
+})();
+
+/* image -> compressed jpeg data URL */
+function compressImage(file, maxDim=1280, q=0.78){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => {
+      let {width:w, height:h} = im; const k = Math.min(1, maxDim/Math.max(w,h)); w=Math.round(w*k); h=Math.round(h*k);
+      const c = document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d');
+      g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
+      URL.revokeObjectURL(url);
+      let out = c.toDataURL('image/jpeg', q);
+      if (out.length > 600000) out = c.toDataURL('image/jpeg', 0.5);
+      out.length > 690000 ? rej(new Error('Image too large')) : res(out);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Not an image')); };
+    im.src = url;
+  });
+}
+
+/* ---------- identity (ECDSA P-256 account key; uid = fingerprint of public key) ---------- */
+let ID = null; // {pk, uid, priv, jwk}
+const ECA = {name:'ECDSA', namedCurve:'P-256'}, ECS = {name:'ECDSA', hash:'SHA-256'};
+const keyCache = new Map();
+const importPub = pk => { if (!keyCache.has(pk)) keyCache.set(pk, crypto.subtle.importKey('raw', unb64(pk), ECA, false, ['verify'])); return keyCache.get(pk); };
+const uidOf = async pk => hex(await crypto.subtle.digest('SHA-256', unb64(pk))).slice(0, 16);
+const signStr = async str => b64(new Uint8Array(await crypto.subtle.sign(ECS, ID.priv, enc.encode(str))));
+async function verifyStr(pk, sig, str){
+  try { if (typeof pk !== 'string' || typeof sig !== 'string' || pk.length > 120 || sig.length > 130) return false;
+    return await crypto.subtle.verify(ECS, await importPub(pk), unb64(sig), enc.encode(str)); } catch { return false; }
+}
+async function genIdentity(){
+  const kp = await crypto.subtle.generateKey(ECA, true, ['sign', 'verify']);
+  return {pk: b64(new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey))), jwk: await crypto.subtle.exportKey('jwk', kp.privateKey)};
+}
+async function activate(rec){
+  const priv = await crypto.subtle.importKey('jwk', rec.jwk, ECA, false, ['sign']);
+  ID = {pk: rec.pk, uid: await uidOf(rec.pk), priv, jwk: rec.jwk};
+}
+async function pwKey(pass, salt){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:200000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function lockIdent(rec, pass){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, await pwKey(pass, salt), enc.encode(JSON.stringify(rec.jwk))));
+  return {pk: rec.pk, lock: {salt: b64(salt), iv: b64(iv), c: b64(c)}};
+}
+async function unlockIdent(stored, pass){
+  try {
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv: unb64(stored.lock.iv)}, await pwKey(pass, unb64(stored.lock.salt)), unb64(stored.lock.c));
+    return {pk: stored.pk, jwk: JSON.parse(dec.decode(pt))};
+  } catch { return null; }
+}
+
+/* load Trystero from a CDN, falling back to others (some networks block esm.sh) */
+function withTimeout(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+async function loadStrategy(k){
+  const urls = [`https://esm.sh/trystero@0.21.5/${k}`, `https://cdn.jsdelivr.net/npm/trystero@0.21.5/${k}/+esm`, `https://esm.run/trystero@0.21.5/${k}`];
+  let last;
+  for (const u of urls) { try { return await withTimeout(import(u), 15000); } catch(e){ last = e; console.warn('CDN failed', u, e); } }
+  throw last;
+}
+/* ---------- state ---------- */
+const S = {
+  get uid(){ return ID ? ID.uid : null; },
+  name: LS.get('dixer.name', ''),
+  ch: 'general', unread: {}, replyTo: null,
+  roomName: null, dbKey: null, key: null, strat: 'auto', hasPass: false,
+  r: null, send: null, sendHello: null, sendSync: null, sendTyping: null, sendCfg: null,
+  typers: {}, lastTyping: 0,
+  peers: new Map(),   // "kind:peerId" -> {uid, pk, name}
+  msgs: new Map(),    // id -> record
+  cfg: null,          // owner-signed room config
+  commons: false,     // built-in ownerless public room
+  muted: new Set(LS.get('dixer.mute', [])),
+  claims: new Map()   // lowercase name -> {uid, ts}  (first claimant keeps the bare name)
+};
+const peerCount = () => new Set([...S.peers.values()].map(p => p.uid)).size;
+const channels = () => S.cfg ? S.cfg.channels : DEFAULT_CHANNELS;
+const ownerUid = () => S.cfg ? S.cfg.ownerUid : null;
+const isOwner = () => !!S.cfg && !!ID && S.cfg.ownerUid === ID.uid;
+const isBanned = uid => !!S.cfg && S.cfg.banned.includes(uid);
+const onlineUids = () => new Set([ID.uid, ...[...S.peers.values()].map(p => p.uid)]);
+
+/* ---------- account ---------- */
+const identLocked = () => !!(LS.get('dixer.ident', null) || {}).lock;
+async function loadIdentity(){
+  let st = LS.get('dixer.ident', null);
+  if (!st) { st = await genIdentity(); LS.set('dixer.ident', st); }
+  if (st.lock) return 'locked';
+  await activate(st); return 'ok';
+}
+async function tryUnlock(pass){
+  const rec = await unlockIdent(LS.get('dixer.ident', null), pass);
+  if (!rec) return false; await activate(rec); return true;
+}
+async function setAccountPass(pass){
+  const rec = {pk: ID.pk, jwk: ID.jwk};
+  LS.set('dixer.ident', pass ? await lockIdent(rec, pass) : rec);
+}
+function resetIdentity(){ localStorage.removeItem('dixer.ident'); }
+
+/* ---------- display names (first claimant of a name keeps it; others get #xxxx) ---------- */
+function noteName(uid, name, ts){
+  const k = name.toLowerCase(), c = S.claims.get(k);
+  if (!c || ts < c.ts) S.claims.set(k, {uid, ts});
+}
+function dn(uid, name){
+  if (uid === ownerUid()) return name;
+  const c = S.claims.get(name.toLowerCase());
+  return c && c.uid !== uid ? `${name}#${uid.slice(0, 4)}` : name;
+}
+
+/* ---------- signed room config (owner = whoever holds the key that created the room) ---------- */
+const cfgPayloadFor = (room, c) => JSON.stringify(['c', room, c.v, c.created, c.owner, c.channels, c.bots, c.banned]);
+const cfgPayload = c => cfgPayloadFor(S.dbKey, c);
+function validCfg(c){
+  try {
+    if (!c || typeof c.v !== 'number' || typeof c.created !== 'number' || typeof c.owner !== 'string' || c.owner.length > 120 || typeof c.sig !== 'string') return false;
+    if (!Array.isArray(c.channels) || c.channels.length < 1 || c.channels.length > 20) return false;
+    if (!c.channels.every(x => x && CH_RE.test(x.id) && typeof x.name === 'string' && x.name.length <= 24 && typeof x.topic === 'string' && x.topic.length <= 120)) return false;
+    if (new Set(c.channels.map(x => x.id)).size !== c.channels.length) return false;
+    if (!Array.isArray(c.bots) || c.bots.length > 12) return false;
+    if (!c.bots.every(b => b && /^[a-z0-9]{1,12}$/.test(b.id) && typeof b.name === 'string' && b.name.length <= 20 && ['dice','greeter','responder','automod'].includes(b.type) && typeof b.on === 'boolean'
+      && (b.scope == null || (typeof b.scope === 'string' && CH_RE.test(b.scope)))
+      && (b.msg == null || (typeof b.msg === 'string' && b.msg.length <= 300))
+      && (b.rules == null || (Array.isArray(b.rules) && b.rules.length <= 30 && b.rules.every(r => r && typeof r.t === 'string' && r.t.length <= 100 && typeof r.r === 'string' && r.r.length <= 300)))
+      && (b.words == null || (Array.isArray(b.words) && b.words.length <= 50 && b.words.every(w => typeof w === 'string' && w.length <= 40))))) return false;
+    if (!Array.isArray(c.banned) || c.banned.length > 200 || !c.banned.every(u => typeof u === 'string' && /^[0-9a-f]{16}$/.test(u))) return false;
+    return true;
+  } catch { return false; }
+}
+// Same owner: higher version wins. Different owner: the older room claim wins.
+function cfgBeats(c, cur){ return !cur || (cur.owner === c.owner ? c.v > cur.v : c.created < cur.created); }
+async function acceptCfg(c){
+  if (S.commons) return false;
+  if (!validCfg(c) || !cfgBeats(c, S.cfg)) return false;
+  if (!(await verifyStr(c.owner, c.sig, cfgPayload(c)))) return false;
+  c.ownerUid = await uidOf(c.owner);
+  S.cfg = c; await DB.cfgPut({room: S.dbKey, cfg: c});
+  if (!channels().some(x => x.id === S.ch)) S.ch = channels()[0].id;
+  return true;
+}
+async function updateCfg(mut){
+  if (!isOwner()) return false;
+  const c = {v: Math.max(Date.now(), S.cfg.v + 1), created: S.cfg.created, owner: ID.pk,
+    channels: structuredClone(S.cfg.channels), bots: structuredClone(S.cfg.bots), banned: [...S.cfg.banned]};
+  mut(c); c.sig = await signStr(cfgPayload(c));
+  if (!(await acceptCfg(c))) return false;
+  await broadcast('cfg', c); return true;
+}
+async function claimRoom(){
+  if (S.commons) return;
+  const now = Date.now();
+  const c = {v: now, created: now, owner: ID.pk, channels: structuredClone(DEFAULT_CHANNELS), bots: [], banned: []};
+  c.sig = await signStr(cfgPayload(c));
+  if (await acceptCfg(c)) await broadcast('cfg', c);
+}
+
+/* ---------- messages ---------- */
+const EMOJIS = '😀 😂 🤣 😊 😍 😘 😎 🤔 😅 😭 😡 🥳 😴 🤯 🙄 😬 👍 👎 👏 🙌 🙏 💪 👀 🔥 ✨ 💯 ❤️ 💔 🎉 🎮 🍕 🍔 ☕ 🍺 🐶 🐱 🦊 🐸 🌈 ⭐ 💀 👻 🤖 👽 🚀 💡 📌 ✅ ❌ ⚡ 🎵 📷 🧠 🫡 🥲 😤 🤝 🫶 😇 🤡 💩 🎯'.split(' ');
+/* The last signed toggle per author, target and emoji wins. Input is in
+   timestamp/id order, including when older history arrives after live chat. */
+function reactionIndex(list){
+  const targets = new Map();
+  for (const m of list) {
+    if (!m.reaction || m.del) continue;
+    if (!targets.has(m.replyTo)) targets.set(m.replyTo,new Map());
+    const group = targets.get(m.replyTo);
+    if (!group.has(m.reaction)) group.set(m.reaction,new Map());
+    const people = group.get(m.reaction);
+    if (m.on) people.set(m.uid,m.name);
+    else people.delete(m.uid);
+  }
+  return targets;
+}
+const MSG_ID = /^[0-9a-f]{12}-[0-9a-z]{6,24}$/;
+function msgPayload(room, m){
+  const fields = ['m', room, m.id, m.ch, m.ts, m.name, m.text || '', m.img || '', m.bot || ''];
+  // Preserve existing signatures for ordinary messages. Bind replies to the exact target.
+  if (m.replyTo) fields.push(m.replyTo);
+  if (m.reaction) fields.push(['reaction', m.reaction, m.on]);
+  return JSON.stringify(fields);
+}
+const delPayload = (room, id, ts) => JSON.stringify(['d', room, id, ts]);
+
+function validMsg(m){
+  if (!m || typeof m !== 'object') return false;
+  if (typeof m.id !== 'string' || !MSG_ID.test(m.id) || typeof m.ch !== 'string' || !CH_RE.test(m.ch)) return false;
+  if (typeof m.uid !== 'string' || !/^[0-9a-f]{16}$/.test(m.uid) || !m.id.startsWith(m.uid.slice(0, 12) + '-')) return false;
+  if (typeof m.name !== 'string' || m.name.length > 24 || typeof m.ts !== 'number' || !isFinite(m.ts)) return false;
+  if (m.bot != null && !(typeof m.bot === 'string' && /^[a-z0-9]{1,12}$/.test(m.bot))) return false;
+  if (m.del) return typeof m.delTs === 'number' && typeof m.delPk === 'string' && typeof m.delSig === 'string';
+  if (m.replyTo != null && (typeof m.replyTo !== 'string' || !MSG_ID.test(m.replyTo) || m.replyTo === m.id)) return false;
+  if (m.reaction != null && (!m.replyTo || m.bot || m.img || m.text || !EMOJIS.includes(m.reaction) || typeof m.on !== 'boolean')) return false;
+  if (typeof m.pk !== 'string' || typeof m.sig !== 'string') return false;
+  if (m.text != null && (typeof m.text !== 'string' || m.text.length > 4000)) return false;
+  if (m.img != null && !(typeof m.img === 'string' && m.img.startsWith('data:image/') && m.img.length < 700000)) return false;
+  return true;
+}
+async function checkMsg(room, m, owner){
+  if (m.del) {
+    const du = await uidOf(m.delPk);
+    if (!(m.id.startsWith(du.slice(0, 12) + '-') || du === owner)) return false;   // only the author or the owner may delete
+    return verifyStr(m.delPk, m.delSig, delPayload(room, m.id, m.delTs));
+  }
+  if (await uidOf(m.pk) !== m.uid) return false;
+  return verifyStr(m.pk, m.sig, msgPayload(room, m));
+}
+const toRec = (room, m, old) => m.del
+  ? {room, id: m.id, ch: old?.ch || m.ch, uid: old?.uid || m.uid, pk: old?.pk || null, name: old?.name || m.name, ts: old?.ts ?? m.ts, text: '', img: null, bot: old?.bot || m.bot || null, sig: old?.sig || null, del: true, delTs: m.delTs, delPk: m.delPk, delSig: m.delSig}
+  : {room, id: m.id, ch: m.ch, uid: m.uid, pk: m.pk, name: m.name, ts: m.ts, text: m.text || '', img: m.img || null, bot: m.bot || null, replyTo: m.replyTo || null, reaction:m.reaction, on:m.reaction ? m.on : undefined, sig: m.sig, del: false, delTs: null, delPk: null, delSig: null};
+const wire = r => r.del
+  ? {id: r.id, ch: r.ch, uid: r.uid, name: r.name, ts: r.ts, bot: r.bot, del: true, delTs: r.delTs, delPk: r.delPk, delSig: r.delSig}
+  : {id: r.id, ch: r.ch, uid: r.uid, pk: r.pk, name: r.name, ts: r.ts, text: r.text, img: r.img, bot: r.bot, replyTo: r.replyTo, reaction:r.reaction, on:r.on, sig: r.sig};
+
+// Returns the new record, or false if rejected / nothing new. A tombstone always beats the live message.
+async function ingest(m){
+  if (!validMsg(m)) return false;
+  const old = S.msgs.get(m.id);
+  if (old && (old.del || !m.del)) return false;
+  if (!m.del && isBanned(m.uid)) return false;
+  const room = S.dbKey;
+  if (!(await checkMsg(room, m, ownerUid())) || S.dbKey !== room) return false;
+  const rec = toRec(S.dbKey, m, old);
+  S.msgs.set(rec.id, rec); await DB.put(rec);
+  if (!rec.del && !(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts);
+  return rec;
+}
+
+async function broadcast(type, payload, to){
+  if (!S.r) return;
+  const pkt = await seal(S.key, payload);
+  const fn = {msg: S.send, hello: S.sendHello, typing: S.sendTyping, cfg: S.sendCfg}[type] || S.sendSync;
+  try { await fn(pkt, to); } catch(e){ console.warn('send failed', e); }
+}
+
+async function makeMsg(ch, text, img, bot, replyTo, reaction, on){
+  const m = {id: ID.uid.slice(0, 12) + '-' + Date.now().toString(36) + rid(3), ch, uid: ID.uid, pk: ID.pk,
+    name: bot ? bot.name : S.name, ts: Date.now(), text: text || '', img: img || null, bot: bot ? bot.id : null};
+  if (replyTo) m.replyTo = replyTo;
+  if (reaction) Object.assign(m, {reaction, on});
+  m.sig = await signStr(msgPayload(S.dbKey, m));
+  return m;
+}
+async function sendMessage(text, img, {asBot, ch=S.ch, replyTo, stick=true}={}){
+  text = (text || '').trim();
+  if (!text && !img) return;
+  if (!S.roomName) return toast('Join a room first');
+  const rec = await ingest(await makeMsg(ch, text, img, asBot, replyTo));
+  if (!rec) return;
+  renderMsgs(stick); await broadcast('msg', wire(rec));
+  if (!asBot) botHook(rec);
+}
+async function postBot(bot, ch, text, replyTo){ if (isOwner()) await sendMessage(text, null, {asBot:bot, ch, replyTo, stick:isNearBottom()}); }
+
+const canDelete = m => !!m && !m.del && (m.uid === ID.uid || isOwner());
+async function deleteMessage(id){
+  const m = S.msgs.get(id); if (!canDelete(m)) return;
+  const delTs = Date.now();
+  const rec = await ingest({...wire(m), del: true, delTs, delPk: ID.pk, delSig: await signStr(delPayload(S.dbKey, id, delTs))});
+  if (rec) { renderMsgs(); await broadcast('msg', wire(rec)); }
+}
+
+function historyPacket(){
+  const all = [...S.msgs.values()].sort((a, b) => b.ts - a.ts || (a.id > b.id ? -1 : 1));
+  const reactions = new Set();
+  const out = []; let bytes = 0; const BUDGET = S.commons ? 400_000 : 3_000_000; const CAP = S.commons ? 100 : 400; const perCh = {};
+  for (const m of all){
+    if (!m.del){
+      if (m.reaction) {
+        const key = [m.ch,m.replyTo,m.uid,m.reaction].join(':');
+        if (reactions.has(key) || reactions.size >= 600) continue;
+        reactions.add(key);
+      } else {
+        perCh[m.ch] = (perCh[m.ch] || 0) + 1;
+        if (perCh[m.ch] > CAP || (S.commons && m.img)) continue;
+      }
+      const sz = (m.text?.length || 0) + (m.img?.length || 0) + (m.replyTo?.length || 0) + 310;
+      if (bytes + sz > BUDGET) continue; bytes += sz;
+    }
+    out.push(wire(m));
+  }
+  return {msgs: out};
+}
+
+/* ---------- presence ---------- */
+async function presence(){
+  const ts = Date.now();
+  const dm = await dmOffer();
+  return {uid: ID.uid, pk: ID.pk, name: S.name, ts, dm, sig: await signStr(JSON.stringify(['h', S.dbKey, S.name, ts]))};
+}
+async function checkHello(p){
+  return !!p && typeof p.uid === 'string' && typeof p.pk === 'string' && typeof p.name === 'string' && p.name.length <= 24 && typeof p.ts === 'number'
+    && await uidOf(p.pk) === p.uid && await verifyStr(p.pk, p.sig, JSON.stringify(['h', S.dbKey, p.name, p.ts]));
+}
+/* One ephemeral ECDH key pair per room visit. Bind each public key to the
+   existing account signature before enabling the peer's direct route. */
+const DM_EC = {name:'ECDH',namedCurve:'P-256'};
+let direct = null;
+
+async function startDirect(){
+  const room = S.dbKey, me = S.uid;
+  const identity = await crypto.subtle.generateKey(DM_EC, false, ['deriveBits']);
+  const pub = b64(new Uint8Array(await crypto.subtle.exportKey('raw',identity.publicKey)));
+  const proof = await signStr(JSON.stringify(['dm1',room,me,pub]));
+  const records = await DB.direct(me,room);
+  if (room !== S.dbKey) return;
+  direct = {room,me,identity,offer:{pub,proof},selected:null,threads:new Map(),drafts:new Map()};
+  for (const m of records) dmThread(m.peer).set(m.id,m);
+  renderInbox();
+}
+function dmOffer(){ return direct?.offer; }
+function dmThread(uid){
+  if (!direct.threads.has(uid)) direct.threads.set(uid,new Map());
+  return direct.threads.get(uid);
+}
+
+async function peerKey(session,p){
+  try {
+    if (!session || !p.dm || typeof p.dm.pub !== 'string' || p.dm.pub.length > 100 || p.uid === session.me) return null;
+    const {pub,proof} = p.dm;
+    if (!(await verifyStr(p.pk,proof,JSON.stringify(['dm1',session.room,p.uid,pub])))) return null;
+    const key = await crypto.subtle.importKey('raw',unb64(pub),DM_EC,false,[]);
+    const bits = await crypto.subtle.deriveBits({name:'ECDH',public:key},session.identity.privateKey,256);
+    const secret = await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
+    const info = enc.encode('dixer-dm-v1:'+ [session.me,p.uid].sort().join(':'));
+    return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:enc.encode(session.room),info},
+      secret,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  } catch { return null; }
+}
+
+function dmRoutes(uid){
+  if (S.muted.has(uid) || isBanned(uid)) return [];
+  return [...S.peers.values()].filter(p => p.uid === uid && p.directKey && p.sendDirect);
+}
+function storeDirect(m){
+  dmThread(m.peer).set(m.id,m);
+  DB.saveDirect(m).catch(() => toast('Unable to save direct messages on this device.'));
+}
+async function sendDirect(uid,content){
+  const session = direct, paths = dmRoutes(uid);
+  if (!session || !paths.length) { toast('You both need to be online to send a DM.'); return false; }
+  const m = {...content,id:rid(16),uid:S.uid,name:S.name,ts:Date.now(),to:uid};
+  const packets = await Promise.all(paths.map(p => seal(p.directKey,m)));
+  if (session !== direct || !paths.some(p => dmRoutes(uid).includes(p))) return false;
+  storeDirect({...m,room:session.room,me:S.uid,peer:uid,peerName:paths[0].name,delivered:false});
+  renderInbox(true);
+  const sent = await Promise.allSettled(paths.map(async (p,i) => {
+    if (!dmRoutes(uid).includes(p)) throw Error('Peer disconnected');
+    await p.sendDirect(packets[i]);
+  }));
+  if (sent.every(r => r.status === 'rejected')) { toast('DM could not be delivered.'); return false; }
+  return true;
+}
+
+async function receiveDirect(packet,route){
+  const session = direct, p = S.peers.get(route);
+  if (!session || !p?.directKey || !dmRoutes(p.uid).includes(p)) return;
+  const m = await open(p.directKey,packet);
+  if (session !== direct || !m || m.uid !== p.uid || m.to !== session.me || !dmRoutes(p.uid).includes(p)) return;
+  const thread = dmThread(p.uid);
+  if (m.ack) {
+    const prev = thread.get(m.ack);
+    if (prev?.uid === session.me && !prev.delivered) { storeDirect({...prev,delivered:true}); renderInbox(); }
+    return;
+  }
+  if (typeof m.id !== 'string' || !/^[0-9a-f]{32}$/.test(m.id) || !Number.isSafeInteger(m.ts)) return;
+  if (m.reaction != null) {
+    if (!EMOJIS.includes(m.reaction) || typeof m.on !== 'boolean' || typeof m.replyTo !== 'string' ||
+        !/^[0-9a-f]{32}$/.test(m.replyTo) || m.text || m.img) return;
+  } else if (typeof m.text !== 'string' || m.text.length > 4000 || (!m.text.trim() && !m.img) ||
+      (m.img != null && (typeof m.img !== 'string' || m.img.length > 700000 || !m.img.startsWith('data:image/jpeg;base64,')))) return;
+  if (!thread.has(m.id)) {
+    storeDirect({room:session.room,me:session.me,peer:p.uid,peerName:p.name,uid:p.uid,name:p.name,id:m.id,
+      text:m.text || '',img:m.img || null,ts:m.ts,read:inboxOpen() && session.selected === p.uid,
+      reaction:m.reaction,replyTo:m.reaction ? m.replyTo : null,on:m.on});
+    renderInbox(true);
+  }
+  const ack = await seal(p.directKey,{uid:session.me,to:p.uid,ack:m.id});
+  if (direct === session) await p.sendDirect(ack);
+}
+/* ---------- network ---------- */
+const RELAYS = ['wss://nos.lol','wss://relay.damus.io','wss://relay.primal.net','wss://relay.snort.social','wss://nostr.mom','wss://offchain.pub','wss://nostr.oxtr.dev','wss://relay.nostrplebs.com','wss://relay.orangepill.dev','wss://nostr.wine'];
+const TRACKERS = ['wss://tracker.openwebtorrent.com','wss://tracker.webtorrent.dev'];
+const RTC = {iceServers: [{urls: ['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478','stun:global.stun.twilio.com:3478']}]};
+
+async function connect({name, room, pass, strat, create}){
+  await leaveRoom(true);
+  S.last = {name, room, pass, strat, create};
+  S.name = name; LS.set('dixer.name', name);
+  S.commons = room === COMMONS.room && !pass;
+  if (S.commons) create = false;
+  S.roomName = room; S.strat = strat; S.hasPass = !!pass;
+  S.key = await deriveKey(room, pass);
+  const topic = await sha256hex('dixer-topic:' + room + ':' + (pass || ''));
+  S.dbKey = topic.slice(0, 20);
+  const rooms = LS.get('dixer.rooms', {}); rooms[S.dbKey] = room; LS.set('dixer.rooms', rooms);
+  LS.set('dixer.last', {room, strat, hasPass: !!pass});
+
+  const rc = S.commons ? null : await DB.cfgGet(S.dbKey); S.cfg = rc ? rc.cfg : null;
+  if (S.commons) S.cfg = {v: 0, created: 0, owner: null, ownerUid: null, channels: COMMONS.channels, bots: [], banned: [], static: true};
+  S.msgs = new Map((await DB.room(S.dbKey)).filter(m => m.sig || m.delSig).map(m => [m.id, m]));
+  await startDirect();
+  S.claims = new Map();
+  for (const m of [...S.msgs.values()].sort((a, b) => a.ts - b.ts)) if (!m.del && !(m.bot && m.uid === ownerUid())) noteName(m.uid, m.name, m.ts);
+  S.unread = {}; S.ch = channels()[0].id;
+  renderAll();
+
+  const kinds = strat === 'auto' ? ['nostr', 'torrent'] : [strat];
+  const joined = [];
+  await Promise.all(kinds.map(async k => {
+    try {
+      const mod = await loadStrategy(k);
+      const cfg = k === 'nostr' ? {appId: APP_ID, relayUrls: RELAYS, relayRedundancy: 6, rtcConfig: RTC} : {appId: APP_ID, trackerUrls: TRACKERS, rtcConfig: RTC};
+      const r = mod.joinRoom(cfg, topic);
+      joined.push({k, r, a: {dm: r.makeAction('dm'), msg: r.makeAction('msg'), hello: r.makeAction('hello'), sync: r.makeAction('sync'), typing: r.makeAction('typing'), cfg: r.makeAction('cfg')}});
+    } catch(e){ console.error(k, e); S.netErr = String(e && e.message || e).slice(0, 60); }
+  }));
+  if (!joined.length) { S.r = null; setNet(false, 'Connection failed — tap to retry'); toast('Could not start P2P (' + (S.netErr || 'unknown') + '). Check your connection and tap the status pill.'); return; }
+  S.netErr = null;
+  S.r = {leave: () => Promise.all(joined.map(j => j.r.leave()))};
+  const fan = name => async (pkt, to) => {
+    for (const j of joined) {
+      if (to === undefined) j.a[name][0](pkt);
+      else if (to.startsWith(j.k + ':')) j.a[name][0](pkt, to.slice(j.k.length + 1));
+    }
+  };
+  S.send = fan('msg'); S.sendHello = fan('hello'); S.sendSync = fan('sync'); S.sendTyping = fan('typing'); S.sendCfg = fan('cfg'); S.typers = {};
+
+  for (const j of joined) {
+    const cid = id => j.k + ':' + id;
+    const session = direct;
+    j.a.dm[1]((packet,id) => {
+      if (direct === session) receiveDirect(packet,cid(id)).catch(() => {});
+    });
+    j.r.onPeerJoin(async id => {
+      setNet(true);
+      await broadcast('hello', await presence(), cid(id));
+      if (S.cfg) await broadcast('cfg', S.cfg, cid(id));
+      await broadcast('sync', historyPacket(), cid(id));
+    });
+    j.r.onPeerLeave(id => { if (session !== direct) return; S.peers.delete(cid(id)); renderMembers(); renderInbox(); setNet(true); });
+    j.a.typing[1](async pkt => {
+      const p = await open(S.key, pkt);
+      if (!p || typeof p.uid !== 'string' || typeof p.name !== 'string' || p.uid === S.uid) return;
+      S.typers[p.uid] = {name: p.name.slice(0, 24), ch: p.ch, until: Date.now() + 4500}; renderTyping();
+    });
+    j.a.hello[1](async (pkt, id) => {
+      const p = await open(S.key, pkt);
+      if (!(await checkHello(p))) return;
+      const directKey = await peerKey(session,p);
+      if (session !== direct) return;
+      const fresh = ![...S.peers.values()].some(x => x.uid === p.uid);
+      S.peers.set(cid(id), {uid: p.uid, pk: p.pk, name: p.name, directKey, sendDirect: pkt => j.a.dm[0](pkt,id)});
+      renderInbox();
+      noteName(p.uid, p.name, Date.now());
+      renderMembers(); renderMsgs(); setNet(true);
+      if (fresh) botPeerJoin(p);
+    });
+    j.a.cfg[1](async pkt => {
+      const c = await open(S.key, pkt);
+      if (c && await acceptCfg(c)) { renderAll(); }
+    });
+    j.a.msg[1](async pkt => {
+      const p = await open(S.key, pkt);
+      const rec = p && await ingest(p);
+      if (!rec) return;
+      if (S.typers[rec.uid]) { delete S.typers[rec.uid]; renderTyping(); }
+      if (!rec.del && !rec.reaction && rec.ch !== S.ch && rec.uid !== S.uid && channels().some(c => c.id === rec.ch)) { S.unread[rec.ch] = (S.unread[rec.ch] || 0) + 1; renderChannels(); }
+      renderMsgs(isNearBottom());
+      if (!rec.del && Date.now() - rec.ts < 60000) botHook(rec);
+    });
+    j.a.sync[1](async pkt => {
+      const p = await open(S.key, pkt);
+      if (!p || !Array.isArray(p.msgs)) return;
+      let n = 0;
+      for (const m of p.msgs.slice(0, 5000)) {
+        const rec = await ingest(m);
+        if (rec) { n++; if (!rec.del && !rec.reaction && rec.ch !== S.ch && rec.uid !== S.uid && channels().some(c => c.id === rec.ch)) S.unread[rec.ch] = (S.unread[rec.ch] || 0) + 1; }
+      }
+      if (n) { renderChannels(); renderMsgs(isNearBottom()); }
+    });
+  }
+  if (create) {
+    if (!S.cfg) await claimRoom();
+    else if (!isOwner()) toast('This room already has an owner — joined as a member.');
+  }
+  setNet(true); renderAll();
+}
+
+async function leaveRoom(silent){
+  setReply(null);
+  closeDirect();
+  direct = null;
+  if (S.r) { try { await S.r.leave(); } catch{} }
+  S.r = S.send = S.sendHello = S.sendSync = S.sendTyping = S.sendCfg = null; S.typers = {};
+  S.peers.clear(); S.msgs = new Map(); S.claims = new Map(); S.cfg = null; S.commons = false; S.roomName = null; S.dbKey = null; S.key = null;
+  if (!silent) { LS.set('dixer.last', null); renderAll(); }
+}
+
+function renameSelf(n){
+  S.name = n; LS.set('dixer.name', n);
+  if (S.r) presence().then(p => broadcast('hello', p));
+  renderMembers(); renderChrome();
+}
+
+function notifyTyping(){
+  if (!S.r || Date.now() - S.lastTyping < 2500) return;
+  S.lastTyping = Date.now(); broadcast('typing', {uid: S.uid, name: S.name, ch: S.ch});
+}
+
+/* ---------- backup (messages + room configs + your account key) ---------- */
+async function exportAll(){
+  const messages = await DB.all();
+  const configs = await DB.cfgAll();
+  const data = {app: 'dixer', version: 2, exported: new Date().toISOString(), rooms: LS.get('dixer.rooms', {}), configs, messages, ident: LS.get('dixer.ident', null)};
+  const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `dixer-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return messages.length;
+}
+
+async function importAll(file){
+  const data = JSON.parse(await file.text());
+  if (!data || data.app !== 'dixer' || !Array.isArray(data.messages)) throw new Error('Not a Dixer backup');
+  const rooms = LS.get('dixer.rooms', {});
+  for (const [k, v] of Object.entries(data.rooms || {})) if (typeof k === 'string' && typeof v === 'string' && k.length <= 40) rooms[k] = v.slice(0, 48);
+  LS.set('dixer.rooms', rooms);
+  // configs first (verified), so owner deletions in the message list can be checked
+  const have = new Map((await DB.cfgAll()).map(r => [r.room, r.cfg]));
+  for (const r of data.configs || []) {
+    const c = r && r.cfg; if (!r || typeof r.room !== 'string' || !validCfg(c)) continue;
+    if (!cfgBeats(c, have.get(r.room)) || !(await verifyStr(c.owner, c.sig, cfgPayloadFor(r.room, c)))) continue;
+    c.ownerUid = await uidOf(c.owner); have.set(r.room, c); await DB.cfgPut({room: r.room, cfg: c});
+    if (r.room === S.dbKey) { S.cfg = c; }
+  }
+  let added = 0; const batch = [];
+  for (const m of data.messages) {
+    if (typeof m.room !== 'string' || m.room.length > 40 || !validMsg(m)) continue;
+    const old = await DB.get(m.room, m.id);
+    if (old && (old.del || !m.del)) continue;
+    const owner = have.get(m.room)?.ownerUid;
+    if (!(await checkMsg(m.room, m, owner))) continue;
+    const rec = toRec(m.room, m, old); batch.push(rec); added++;
+    if (m.room === S.dbKey) { S.msgs.set(rec.id, rec); if (!rec.del && !(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts); }
+  }
+  if (batch.length) await DB.putMany(batch);
+  renderAll();
+  if (S.r && added) broadcast('sync', historyPacket());
+  return {added, ident: data.ident || null};
+}
+/* ---------- rendering ---------- */
+const msgsEl = $('#msgs');
+const isNearBottom = () => msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 120;
+const ico = (n, cls='') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
+const nameColor = uid => `hsl(${hue(uid)} 80% ${document.documentElement.dataset.theme==='light' ? 38 : 68}%)`;
+const avatarHtml = (name, uid, cls='', st=false) =>
+  `<div class="avatar ${cls}" style="background:${color(uid)}">${esc((name||'?')[0].toUpperCase())}${st?'<span class="st"></span>':''}</div>`;
+
+function renderChrome(){
+  $('#roomName').textContent = S.commons ? COMMONS.title : (S.roomName || 'Not connected');
+  $('#roomInit').textContent = S.roomName ? (S.commons ? '' : S.roomName[0].toUpperCase()) : '#';
+  $('#commonsBtn').classList.toggle('on', S.commons);
+  $('#roomBtn').style.display = S.roomName && !S.commons ? '' : 'none';
+  $('#roomBtn').classList.toggle('on', !!S.roomName && !S.commons);
+  $('#lockIc').innerHTML = `<use href="#i-${S.commons ? 'users' : S.hasPass ? 'lock' : 'unlock'}"/>`;
+  $('#lockIc').style.display = S.roomName && !S.commons ? '' : 'none';
+  $('#lockIc').parentElement.title = 'Join or switch room';
+  $('#meName').textContent = S.name || 'Guest';
+  $('#meAv').innerHTML = esc((S.name || '?')[0].toUpperCase()) + '<span class="st"></span>';
+  $('#meAv').style.background = ID ? color(ID.uid) : '#555';
+  const ch = channels().find(c => c.id === S.ch) || channels()[0];
+  $('#chTitle').textContent = ch.name; $('#chTopic').textContent = ch.topic;
+  $('#input').placeholder = 'Message #' + ch.name;
+  $('#roomSetTxt').textContent = isOwner() ? 'Room Settings' : 'Room Info';
+  $('#cmBadge').style.display = S.commons ? '' : 'none';
+}
+
+let collapsed = false;
+function renderChannels(){
+  $('#chans').innerHTML = `<div class="cat"><button id="toggleChannels" aria-expanded="${!collapsed}">${ico('chev')}Text Channels</button>${isOwner() ? `<button class="ibtn sm" id="addCh" title="Create channel">${ico('plus')}</button>` : ''}</div>` + channels().map(c => {
+    const u = S.unread[c.id] || 0;
+    if (collapsed && !u && c.id !== S.ch) return '';
+    return `<button class="chan ${c.id===S.ch?'on':''} ${u?'unread':''}" data-ch="${c.id}">${ico(c.id==='media'?'img':'hash')}<span class="nm">${esc(c.name)}</span><span class="bd">${u>99?'99+':u}</span></button>`;
+  }).join('');
+  const total = Object.entries(S.unread).filter(([k])=>k!==S.ch).reduce((a,[,v])=>a+v,0);
+  const d = $('#roomDot'); d.style.display = total ? 'grid' : 'none'; d.textContent = total > 9 ? '9+' : total;
+  document.title = (total ? `(${total}) ` : '') + 'Dixer';
+}
+
+function channelWelcome(name, compact=false){
+  const topic = channels().find(c => c.id === S.ch)?.topic;
+  return `<div class="intro${compact ? ' compact' : ''}">
+    <div class="vista"><svg aria-hidden="true"><use href="#horizon"/></svg></div>
+    <div class="channelIcon">${ico(S.ch === 'media' ? 'img' : 'hash')}</div>
+    <h2>Welcome to #${esc(name)}!</h2>
+    <p>${esc(topic ? topic + (/[.!?]$/.test(topic) ? '' : '.') : 'This is the start of the #' + name + ' channel.')}</p>
+    ${compact ? '' : `<div class="actions"><button class="btn" data-invite>${ico('invite')}Invite People</button><button class="btn sec" data-directory>${ico('bot')}Explore Bots</button></div>
+    <div class="starters"><div class="cat">Try a command</div>${['roll','poll','trivia'].map(cmd => {
+      const c = COMMANDS.find(x => x.cmd === cmd);
+      return `<button class="${c.app}" data-command="${cmd}">${ico(APPS[c.app].icon)}<b>/${cmd}</b><span>${c.hint}</span></button>`;
+    }).join('')}</div>`}
+  </div>`;
+}
+
+function dayLabel(ts){
+  const d = new Date(ts), n = new Date(); const y = new Date(n - 864e5);
+  return d.toDateString()===n.toDateString() ? 'Today' : d.toDateString()===y.toDateString() ? 'Yesterday' : d.toLocaleDateString([], {month:'long', day:'numeric', year:'numeric'});
+}
+
+const botOk = m => !!m.bot && m.uid === ownerUid();
+const messageAuthor = m => botOk(m) ? m.name : dn(m.uid, m.name);
+const visibleHere = m => m && m.ch === S.ch && !isBanned(m.uid) && !S.muted.has(m.uid);
+const excerpt = m => m.text.trim().replace(/\s+/g, ' ').slice(0, 160) || (m.img ? 'Image' : 'Message');
+
+function replyPreview(id){
+  const m = S.msgs.get(id);
+  if (!visibleHere(m) || m.del) {
+    return `<div class="replyLink unavailable">${visibleHere(m) ? 'Original message deleted' : 'Original message unavailable'}</div>`;
+  }
+  const author = messageAuthor(m);
+  return `<button class="replyLink" data-jump="${id}" title="Jump to original message">
+    ${avatarHtml(author, m.uid + (m.bot || ''), 'tiny')}
+    <b style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(author)}</b>${tagsFor(m)}
+    ${m.img ? ico('img') : ''}<span class="excerpt">${esc(excerpt(m))}</span></button>`;
+}
+
+function setReply(id){
+  const m = S.msgs.get(id);
+  const target = visibleHere(m) && !m.del ? m : null;
+  if (!target && !S.replyTo) return;
+  msgsEl.querySelector('.replying')?.classList.remove('replying');
+  if (target) msgsEl.querySelector(`[data-id="${id}"]`)?.classList.add('replying');
+  S.replyTo = target?.id || null;
+  $('#replyBar').hidden = !target;
+  $('#replyLabel').innerHTML = target
+    ? `<span>Replying to <b>${esc(messageAuthor(target))}</b></span><span class="excerpt">${esc(excerpt(target))}</span>`
+    : '';
+}
+
+function jumpToMessage(id){
+  if ($('#searchIn').value) { $('#searchIn').value = ''; renderMsgs(); }
+  const row = msgsEl.querySelector(`[data-id="${id}"]`);
+  if (!row) return toast('Original message unavailable');
+  row.scrollIntoView({block:'center'});
+  row.classList.add('jumped');
+  setTimeout(() => row.classList.remove('jumped'), 1600);
+}
+function tagsFor(m){
+  if (botOk(m)) return '<span class="tag bot">BOT</span>';
+  if (m.uid === ownerUid()) return '<span class="tag own" title="Room owner">OWNER</span>';
+  return '';
+}
+function renderMsgs(stick){
+  // Peer joins and history sync can repaint between tapping a row and choosing Reply.
+  const tapped = msgsEl.querySelector('.msg.tap')?.dataset.id;
+  const target = S.msgs.get(S.replyTo);
+  if (S.replyTo && (!visibleHere(target) || target.del)) setReply(null);
+  const q = $('#searchIn').value.trim().toLowerCase();
+  const keep = msgsEl.scrollHeight - msgsEl.scrollTop;
+  if (!S.roomName) { msgsEl.innerHTML = `<div class="empty"><div class="big">${ico('bolt','f')}</div><h2>Welcome to Dixer</h2>Join a room to start chatting peer-to-peer.</div>`; return; }
+  const chn = (channels().find(c => c.id === S.ch) || channels()[0]).name;
+  let list = [...S.msgs.values()].filter(visibleHere).sort((a,b) => a.ts - b.ts || (a.id<b.id?-1:1));
+  const reactions = reactionIndex(list);
+  list = list.filter(m => !m.reaction);
+  const commands = channelCommands(list);
+  list = list.filter(m => !isPollVote(m));
+  if (q) list = list.filter(m => !m.del && m.text && m.text.toLowerCase().includes(q));
+  if (!list.length) {
+    msgsEl.innerHTML = q ? `<div class="empty"><div class="big">${ico('search')}</div><h2>No results</h2>Nothing in #${esc(chn)} matches “${esc(q)}”.</div>` : channelWelcome(chn);
+    return;
+  }
+  const hl = t => { if (!q) return linkify(t); const e = esc(t); const eq = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return e.replace(new RegExp(eq, 'gi'), x => `<mark>${x}</mark>`); };
+  let html = q ? '' : channelWelcome(chn, true), prev = null;
+  for (const m of list) {
+    const newDay = !prev || new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString();
+    if (newDay) html += `<div class="day">${dayLabel(m.ts)}</div>`;
+    // An image opens the lightbox. Keep a tappable header for its message actions.
+    const command = commands.get(m.id);
+    const first = newDay || command || commands.has(prev.id) || m.replyTo || (m.img && !m.text) || prev.uid !== m.uid || prev.bot !== m.bot || m.ts - prev.ts > 5*60*1000 || !!q;
+    let body = m.del ? `<div class="tx del">This message was deleted.</div>`
+      : (m.text ? `<div class="tx">${hl(m.text)}</div>` : '') + (m.img ? `<img class="att" src="${esc(m.img)}" alt="image">` : '');
+    if (command) {
+      if (command.cmd === 'poll' && !m.img && !q) body = '<span class="pollCommand">/poll</span>';
+      body += botResult(m, command);
+    }
+    if (!m.del) body += reactionBar(m.id,reactions);
+    const tools = m.del ? '' : `<div class="tools">
+      <button data-react="${m.id}" title="Add reaction" aria-label="Add reaction">${ico('react')}</button>
+      <button data-reply="${m.id}" title="Reply" aria-label="Reply">${ico('reply')}</button>
+      ${canDelete(m) ? `<button data-del="${m.id}" title="Delete for everyone">${ico('trash')}</button>` : ''}</div>`;
+    const shown = messageAuthor(m);
+    const selected = (S.replyTo === m.id ? ' replying' : '') + (tapped === m.id && !m.del ? ' tap' : '');
+    html += first
+      ? `<div class="msg first${selected}${m.replyTo ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''))}<div class="body">${m.replyTo ? replyPreview(m.replyTo) : ''}<div class="meta"><span class="au" style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</span>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
+      : `<div class="msg${selected}" data-id="${m.id}"><div class="gut">${new Date(m.ts).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</div><div class="body">${body}</div>${tools}</div>`;
+    prev = m;
+  }
+  msgsEl.innerHTML = html;
+  if (stick || q) msgsEl.scrollTop = msgsEl.scrollHeight; else msgsEl.scrollTop = msgsEl.scrollHeight - keep;
+}
+
+function renderMembers(){
+  if (!ID) return;
+  const seen = new Map(); seen.set(S.uid, {name: S.name || 'Guest', uid: S.uid, me: true});
+  for (const p of S.peers.values()) if (!seen.has(p.uid)) seen.set(p.uid, p);
+  const rows = [...seen.values()].filter(p => !isBanned(p.uid)).sort((a, b) => (b.uid === ownerUid()) - (a.uid === ownerUid()));
+  $('#memCount').textContent = rows.length;
+  let html = rows.map(p => `<div class="mrow member" ${p.me ? '' : `data-mute="${p.uid}" title="Click to mute"`}>${avatarHtml(dn(p.uid, p.name), p.uid, '', true)}<b style="color:${nameColor(p.uid)}">${esc(dn(p.uid, p.name))}${p.me ? ' (you)' : ''}${S.muted.has(p.uid) ? ' · muted' : ''}</b>${p.uid === ownerUid() ? '<span class="tag own">OWNER</span>' : ''}${p.me ? '' : `<button class="ibtn" data-direct="${p.uid}" title="Message ${esc(p.name)}" aria-label="Message ${esc(p.name)}">${ico('dm')}</button>`}</div>`).join('');
+  const bots = (S.cfg && onlineUids().has(ownerUid())) ? S.cfg.bots.filter(b => b.on) : [];
+  if (bots.length) html += `<div class="cat">Bots — ${bots.length}</div>` + bots.map(b => `<div class="mrow">${avatarHtml(b.name, ownerUid() + b.id, 'botav', true)}<b>${esc(b.name)}</b><span class="tag bot">BOT</span></div>`).join('');
+  $('#memList').innerHTML = html + botMembers();
+}
+
+function renderTyping(){
+  const now = Date.now(); const names = [];
+  for (const [uid, t] of Object.entries(S.typers)) { if (t.until < now) delete S.typers[uid]; else if (t.ch === S.ch) names.push(t.name); }
+  const txt = names.length === 0 ? '' : names.length === 1 ? `<b>${esc(names[0])}</b> is typing…` : names.length === 2 ? `<b>${esc(names[0])}</b> and <b>${esc(names[1])}</b> are typing…` : 'Several people are typing…';
+  $('#typing').innerHTML = txt ? `<span class="dots"><i></i><i></i><i></i></span><span>${txt}</span>` : '';
+}
+setInterval(renderTyping, 1000);
+
+function setNet(ok, msg){
+  const n = peerCount();
+  $('#netpill').classList.toggle('on', n > 0);
+  $('#netTxt').textContent = msg || (!S.roomName ? 'not in a room' : n ? `${n} peer${n>1?'s':''}` : 'searching…');
+  $('#meSt').textContent = !S.roomName || ok === false ? 'Offline' : !S.r ? 'Connecting' : n ? 'Connected' : 'Online';
+}
+
+function renderAll(){ renderInbox(); renderChrome(); renderChannels(); renderMsgs(true); renderMembers(); renderTyping(); setNet(); }
+
+/* ---------- theme & density ---------- */
+function applyLook(){
+  const t = LS.get('dixer.theme', 'dark'), d = LS.get('dixer.density', 'default');
+  document.documentElement.dataset.theme = t; document.documentElement.dataset.density = d;
+  document.querySelectorAll('[data-th]').forEach(b => b.classList.toggle('on', b.dataset.th === t));
+  document.querySelectorAll('[data-de]').forEach(b => b.classList.toggle('on', b.dataset.de === d));
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--rail').trim();
+  if (S.roomName) { renderMsgs(); renderMembers(); }
+}
+$('#thSeg').onclick = e => { const b = e.target.closest('[data-th]'); if (b) { LS.set('dixer.theme', b.dataset.th); applyLook(); } };
+$('#deSeg').onclick = e => { const b = e.target.closest('[data-de]'); if (b) { LS.set('dixer.density', b.dataset.de); applyLook(); } };
+
+/* ---------- modals ---------- */
+const scrim = $('#scrim');
+function showModal(id){ document.querySelectorAll('.modal').forEach(m => m.hidden = m.id !== id); scrim.classList.add('on'); closeDrawers(); }
+function hideModal(){ if (inboxOpen()) closeDirect(); scrim.classList.remove('on'); }
+function openJoin(){
+  const last = LS.get('dixer.last', null) || {};
+  $('#jName').value = S.name || ''; $('#jRoom').value = S.roomName || last.room || ''; $('#jPass').value = '';
+  $('#jStrat').value = S.roomName ? S.strat : (last.strat || 'auto'); $('#jErr').textContent = '';
+  $('#jCancel').hidden = !S.roomName; $('#jCreate').checked = false;
+  showModal('mJoin');
+  setTimeout(() => (!$('#jName').value ? $('#jName') : !$('#jRoom').value ? $('#jRoom') : $('#jPass')).focus(), 50);
+}
+const openBackup = () => { $('#bMsg').textContent = ''; $('#bFile').value = ''; showModal('mBackup'); };
+const openTheme = () => { applyLook(); showModal('mTheme'); };
+scrim.addEventListener('mousedown', e => { if (e.target === scrim && S.roomName) hideModal(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) hideModal(); });
+$('#jCancel').onclick = hideModal;
+
+$('#jGo').onclick = async () => {
+  const name = $('#jName').value.trim(), room = $('#jRoom').value.trim().toLowerCase().replace(/\s+/g, '-');
+  if (!name) return $('#jErr').textContent = 'Pick a display name.';
+  if (!room) return $('#jErr').textContent = 'Enter a room name.';
+  if (!crypto.subtle) return $('#jErr').textContent = 'Encryption needs HTTPS or localhost.';
+  $('#jGo').disabled = true; $('#jGo').textContent = 'Connecting…';
+  try { await connect({name, room, pass: $('#jPass').value, strat: $('#jStrat').value, create: $('#jCreate').checked}); hideModal(); }
+  catch(e){ console.error(e); $('#jErr').textContent = 'Failed: ' + e.message; }
+  $('#jGo').disabled = false; $('#jGo').textContent = 'Join room';
+};
+['jName','jRoom','jPass'].forEach(id => $('#'+id).addEventListener('keydown', e => { if (e.key === 'Enter') $('#jGo').click(); }));
+
+$('#joinBtn').onclick = $('#roomBtn').onclick = $('#roomhead').onclick = openJoin;
+$('#logoBtn').onclick = () => toast('Dixer — serverless P2P chat');
+$('#backupBtn').onclick = openBackup;
+$('#themeBtn').onclick = $('#themeBtn2').onclick = openTheme;
+$('#shareBtn').onclick = async () => {
+  if (!S.roomName) return toast('Join a room first');
+  const t = `Join me on Dixer\nRoom: ${S.roomName}\nPassword: ${S.hasPass ? '(ask me)' : 'none'}\nSignaling: ${S.strat}`;
+  try { await navigator.clipboard.writeText(t); toast('Invite info copied'); } catch { toast(t); }
+};
+$('#bExport').onclick = async () => {
+  if (!identLocked() && !confirm('This backup includes your account key. Anyone with the file can act as you (and own your rooms). Set an account password in Settings first to encrypt it.\n\nExport anyway?')) return; const n = await exportAll(); $('#bMsg').style.color = 'var(--ok)'; $('#bMsg').textContent = `Exported ${n} messages.`; };
+$('#bFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const {added, ident} = await importAll(f); $('#bMsg').style.color = 'var(--ok)'; $('#bMsg').textContent = `Imported ${added} new/updated messages.`;
+    if (ident && ident.pk && ident.pk !== ID.pk && confirm('This backup contains a different account (including any rooms it owns). Switch this device to that account?\n\nYour current account will be lost unless you exported it.')) { LS.set('dixer.ident', ident); location.reload(); }
+  }
+  catch(err){ $('#bMsg').style.color = 'var(--bad)'; $('#bMsg').textContent = 'Import failed: ' + err.message; }
+};
+$('#setBtn').onclick = $('#whoBtn').onclick = () => {
+  $('#sName').value = S.name;
+  $('#sInfo').textContent = S.roomName ? `Room: ${S.roomName} · ${S.hasPass ? 'AES-GCM encrypted' : 'unencrypted'} · ${S.strat}` : 'Not in a room.';
+  showModal('mSet');
+};
+$('#sSave').onclick = () => { const n = $('#sName').value.trim(); if (n) renameSelf(n); hideModal(); };
+$('#sLeave').onclick = async () => { await leaveRoom(); openJoin(); };
+$('#sWipe').onclick = async () => {
+  if (!S.dbKey || !confirm('Delete channel messages and DMs for this room from this device? Peers keep their copies.')) return;
+  await DB.clearDirect(S.uid,S.dbKey); direct?.threads.clear(); renderInbox();
+  await DB.wipe(S.dbKey); S.msgs = new Map(); renderMsgs(true); hideModal();
+};
+
+/* ---------- drawers (mobile) / member list (desktop) ---------- */
+function closeDrawers(){ document.body.classList.remove('nav-open', 'mem-open'); }
+$('#navbtn').onclick = () => { document.body.classList.toggle('nav-open'); document.body.classList.remove('mem-open'); };
+$('#membtn').onclick = () => {
+  if (innerWidth <= 820) { document.body.classList.toggle('mem-open'); document.body.classList.remove('nav-open'); }
+  else document.body.classList.toggle('nomem');
+};
+$('#veil').onclick = closeDrawers;
+(() => {  // edge swipes: from left edge opens channels, from right edge opens members; swipe back closes
+  let x0, y0, t0;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (x0 == null || innerWidth > 820) return; const t = e.changedTouches[0]; const dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - t0 < 600 && !scrim.classList.contains('on')) {
+      const b = document.body;
+      if (dx > 0) { if (b.classList.contains('mem-open')) b.classList.remove('mem-open'); else if (x0 < 40) b.classList.add('nav-open'); }
+      else { if (b.classList.contains('nav-open')) b.classList.remove('nav-open'); else if (x0 > innerWidth - 40) b.classList.add('mem-open'); }
+    }
+    x0 = null;
+  }, {passive:true});
+})();
+function fitVH(){ document.documentElement.style.setProperty('--vh', (window.visualViewport ? visualViewport.height : innerHeight) + 'px'); window.scrollTo(0,0); }
+if (window.visualViewport) { visualViewport.addEventListener('resize', fitVH); visualViewport.addEventListener('scroll', fitVH); }
+addEventListener('resize', fitVH); fitVH();
+
+$('#memList').addEventListener('click', e => {
+  const dm = e.target.closest('[data-direct]');
+  if (dm) return openInbox(dm.dataset.direct);
+  const r = e.target.closest('[data-mute]'); if (!r) return; const u = r.dataset.mute;
+  if (S.muted.has(u)) { S.muted.delete(u); toast('Unmuted'); }
+  else if (confirm('Mute this person on this device? You will no longer see their messages.')) { S.muted.add(u); toast('Muted — you can unmute from the member list'); }
+  LS.set('dixer.mute', [...S.muted]); renderInbox(); renderMsgs(); renderMembers();
+});
+$('#commonsBtn').onclick = async () => {
+  if (S.commons) return closeDrawers();
+  try { await connect({name: S.name || guestName(), room: COMMONS.room, pass: '', strat: 'auto'}); closeDrawers(); } catch(e){ console.error(e); toast('Could not join Dixer Commons'); }
+};
+$('#jCommons').onclick = async () => {
+  const name = $('#jName').value.trim() || S.name || guestName();
+  try { await connect({name, room: COMMONS.room, pass: '', strat: 'auto'}); hideModal(); } catch(e){ console.error(e); $('#jErr').textContent = 'Failed: ' + e.message; }
+};
+const guestName = () => 'Guest' + String(Math.floor(Math.random() * 9000) + 1000);
+
+/* ---------- channels / messages / composer ---------- */
+$('#chans').addEventListener('click', e => {
+  if (e.target.closest('#toggleChannels')) { collapsed = !collapsed; return renderChannels(); }
+  const b = e.target.closest('[data-ch]'); if (!b) return;
+  S.ch = b.dataset.ch; S.unread[S.ch] = 0; $('#searchIn').value = ''; renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
+});
+$('#searchIn').addEventListener('input', () => renderMsgs(true));
+msgsEl.addEventListener('click', e => {
+  if (e.target.closest('.botResult,[data-react],[data-emoji]')) return;
+  const jump = e.target.closest('[data-jump]');
+  if (jump) return jumpToMessage(jump.dataset.jump);
+  const reply = e.target.closest('[data-reply]');
+  if (reply) {
+    const stick = isNearBottom();
+    reply.closest('.msg').classList.remove('tap');
+    setReply(reply.dataset.reply);
+    input.focus();
+    if (stick) msgsEl.scrollTop = msgsEl.scrollHeight;
+    return;
+  }
+  const del = e.target.closest('[data-del]');
+  if (del) { if (confirm('Delete this message for everyone?')) deleteMessage(del.dataset.del); return; }
+  const img = e.target.closest('img.att');
+  if (img) { $('#lightbox img').src = img.src; $('#lightbox').classList.add('on'); return; }
+  const row = e.target.closest('.msg'); document.querySelectorAll('.msg.tap').forEach(x => x !== row && x.classList.remove('tap'));
+  if (row) row.classList.toggle('tap');
+});
+$('#lightbox').onclick = () => $('#lightbox').classList.remove('on');
+
+const input = $('#input'); let pendingImg = null;
+$('#cancelReply').onclick = () => { setReply(null); input.focus(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#reactPicker').hidden && S.replyTo && !scrim.classList.contains('on') && !$('#lightbox').classList.contains('on')) {
+    $('#cancelReply').click();
+  }
+});
+const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 160) + 'px'; };
+input.addEventListener('input', () => { grow(); if (input.value) notifyTyping(); });
+async function submit(){
+  const t = input.value; if (!t.trim() && !pendingImg) return;
+  const command = parseCommand(t.trim());
+  if (command?.error) return toast(command.error);
+  if (/^\/vote [1-6]$/.test(t.trim()) && !pendingImg) return toast('Select an option on the poll to vote.');
+  if (t.trim() === '/help') { input.value = ''; grow(); picker.hidden = true; return directory(); }
+  picker.hidden = true;
+  if (t.trim().length > 4000) return toast('Messages can be up to 4,000 characters');
+  const img = pendingImg, replyTo = S.replyTo;
+  input.value = ''; grow(); clearPreview(); setReply(null);
+  if (replyTo) $('#searchIn').value = '';
+  await sendMessage(t, img, {replyTo});
+}
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && innerWidth > 820) { e.preventDefault(); submit(); } });
+$('#sendBtn').onclick = () => { submit(); input.focus(); };
+$('#attBtn').onclick = () => $('#file').click();
+async function takeImage(f){
+  try { pendingImg = await compressImage(f); $('#preview').innerHTML = `<div class="pv"><img src="${pendingImg}" alt=""><button class="ibtn" id="pvx" title="Remove">${ico('x')}</button></div>`; $('#preview').classList.add('on'); $('#pvx').onclick = clearPreview; }
+  catch(err){ toast(err.message); }
+}
+$('#file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) takeImage(f); };
+function clearPreview(){ pendingImg = null; $('#preview').classList.remove('on'); $('#preview').innerHTML = ''; }
+input.addEventListener('paste', e => {
+  const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (!f) return;
+  e.preventDefault(); takeImage(f);
+});
+
+/* emoji picker */
+$('#emoji').innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join('');
+$('#emojiBtn').onclick = e => { e.stopPropagation(); $('#emoji').classList.toggle('on'); };
+$('#emoji').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = input.selectionStart ?? input.value.length, t = input.selectionEnd ?? s;
+  input.value = input.value.slice(0, s) + b.textContent + input.value.slice(t); input.selectionStart = input.selectionEnd = s + b.textContent.length;
+  grow(); if (innerWidth > 820) input.focus();
+};
+document.addEventListener('click', e => { if (!e.target.closest('#emoji,#emojiBtn')) $('#emoji').classList.remove('on'); });
+
+
+/* reconnect: tap the pill, or automatically when the phone wakes / regains network */
+async function reconnect(){
+  if (!S.last || !ID) return;
+  const l = S.last; setNet(true, 'reconnecting…');
+  try { await connect({...l, create: false}); } catch(e){ console.error(e); setNet(false, 'Connection failed — tap to retry'); }
+}
+$('#netpill').onclick = () => { if (S.roomName && (!S.r || peerCount() === 0)) reconnect(); };
+$('#netpill').style.cursor = 'pointer';
+addEventListener('online', () => { if (S.roomName && !S.r) reconnect(); });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (S.roomName && (!S.r || (peerCount() === 0 && Date.now() - hiddenAt > 20000))) reconnect();   // iOS freezes sockets in the background
+});
+/* ---------- bots (run in the owner's browser while the owner is online) ---------- */
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const BALL = ['It is certain.','Without a doubt.','Yes, definitely.','Most likely.','Signs point to yes.','Ask again later.','Cannot predict now.','Don\'t count on it.','My reply is no.','Very doubtful.'];
+const seenBot = new Set();
+function fillT(t,rec){
+  const vars = {user:dn(rec.uid,rec.name), channel:channels().find(c => c.id === rec.ch)?.name || rec.ch,
+    args:(rec.text || '').trim().replace(/^\S+\s*/, '').slice(0,500)};
+  return t.replace(/\{(user|channel|args)\}/g, (_,key) => vars[key]).slice(0,4000);
+}
+
+function botHook(rec){
+  if (!isOwner() || rec.del || rec.bot || !rec.text || seenBot.has(rec.id)) return;
+  seenBot.add(rec.id);
+  for (const b of S.cfg.bots.filter(b => b.on)) { try { runBot(b, rec); } catch(e){ console.warn('bot', e); } }
+}
+
+function runBot(b, rec){
+  if (b.scope && b.scope !== rec.ch) return;
+  const text = rec.text.trim(), low = text.toLowerCase(), say = t => postBot(b, rec.ch, t, b.type === 'automod' ? null : rec.id);
+  if (b.type === 'dice') {
+    const [cmd, ...rest] = low.split(/\s+/), arg = text.split(/\s+/).slice(1).join(' ');
+    if (cmd === '!roll') {
+      const m = /^(\d{1,2})?d(\d{1,4})$/.exec(rest[0] || 'd6');
+      if (!m) return say('Usage: !roll 2d6');
+      const n = Math.min(+(m[1] || 1), 20), sides = Math.max(2, +m[2]);
+      const rolls = Array.from({length: n}, () => rnd(sides) + 1);
+      say(`🎲 ${dn(rec.uid, rec.name)} rolled ${n}d${sides}: [${rolls.join(', ')}] = ${rolls.reduce((a, c) => a + c, 0)}`);
+    } else if (cmd === '!coin') say(`🪙 ${rnd(2) ? 'Heads' : 'Tails'}`);
+    else if (cmd === '!8ball') say(arg ? `🎱 ${BALL[rnd(BALL.length)]}` : 'Ask me a question: !8ball will I win?');
+    else if (cmd === '!choose') { const o = arg.split(/[|,]/).map(x => x.trim()).filter(Boolean); say(o.length > 1 ? `🤔 I choose: ${o[rnd(o.length)]}` : 'Usage: !choose pizza | tacos | sushi'); }
+    else if (cmd === '!help') say('Commands: !roll 2d6 · !coin · !8ball <question> · !choose a | b | c' + (S.cfg.bots.some(x => x.on && x.type === 'responder') ? ' · plus custom commands' : ''));
+  } else if (b.type === 'responder') {
+    const first = low.split(/\s+/)[0];
+    const r = (b.rules || []).find(r => { const t = r.t.trim().toLowerCase(); return t && (/^[!\/]/.test(t) ? first === t : low.includes(t)); });
+    if (r) say(fillT(r.r, rec));
+  } else if (b.type === 'automod') {
+    if (rec.uid === ID.uid) return;
+    const hit = (b.words || []).find(w => w && low.includes(w.toLowerCase()));
+    if (hit) { deleteMessage(rec.id).then(() => say(`🛡 ${dn(rec.uid, rec.name)}, your message was removed (blocked word).`)); }
+  }
+}
+
+function botPeerJoin(p){
+  if (!isOwner() || p.uid === ID.uid) return;
+  const greeters = S.cfg.bots.filter(b => b.on && b.type === 'greeter'); if (!greeters.length) return;
+  const key = 'dixer.greeted.' + S.dbKey, done = LS.get(key, []);
+  if (done.includes(p.uid)) return;
+  LS.set(key, [...done, p.uid].slice(-500));
+  setTimeout(() => {
+    if (key !== 'dixer.greeted.' + S.dbKey || !isOwner()) return;
+    const ch = channels()[0].id;
+    for (const b of greeters) postBot(b, ch, fillT(b.msg || 'Welcome {user}! 👋', {uid: p.uid, name: p.name, ch}));
+  }, 2500);
+}
+
+/* ---------- room settings ---------- */
+const slug = n => n.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+const BOT_PRESETS = {
+  dice:      {name: 'DiceBot',  msg: null},
+  greeter:   {name: 'Greeter',  msg: 'Welcome {user}! 👋 Say hi and check the channels on the left.'},
+  responder: {name: 'HelperBot', rules: [{t: '!rules', r: 'Be kind. No spam. Have fun.'}]},
+  automod:   {name: 'AutoMod',  words: []}
+};
+const BOT_INFO = {dice: '!roll 2d6 · !coin · !8ball · !choose a | b · !help', greeter: 'Greets people the first time they show up.', responder: 'Replies to commands (!word) or words you choose. Use {user} for the name.', automod: 'Deletes messages containing blocked words.'};
+
+function openRoom(){ renderRoom(); showModal('mRoom'); }
+function nameOfUid(uid){ for (const m of S.msgs.values()) if (m.uid === uid && !m.bot) return m.name; for (const p of S.peers.values()) if (p.uid === uid) return p.name; return 'unknown'; }
+
+function renderRoom(){
+  const el = $('#rmBody'); const owner = isOwner();
+  $('#rmTitle').textContent = S.roomName ? '# ' + S.roomName : 'Room';
+  if (!S.roomName) { $('#rmSub').textContent = 'Not connected.'; el.innerHTML = ''; return; }
+  const ou = ownerUid();
+  if (S.commons) { $('#rmTitle').textContent = COMMONS.title; $('#rmSub').textContent = 'Official public room'; el.innerHTML = `<div class="rm-row"><div class="nm">Open to everyone — not encrypted<small>No owner, no moderators · ${peerCount()} peer(s) connected</small></div></div><div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div><div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('') + `<div class="hint">To moderate your own space, create a room with the + button.</div>`; return; }
+  $('#rmSub').textContent = owner ? 'You own this room.' : ou ? `Owner: ${nameOfUid(ou)} (${ou.slice(0, 8)}…)` : 'This room has no owner yet.';
+  let h = `<div class="rm-row"><div class="nm">${S.hasPass ? 'Encrypted (AES-GCM)' : 'Open room — not encrypted'}<small>Signaling: ${esc(S.strat)} · ${peerCount()} peer(s) online</small></div></div>
+    <div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div>`;
+  if (!S.cfg) h += `<div class="rm-card">Nobody has claimed this room. Claim it to add channels, bots and moderate. If someone else already owns it, the older claim wins.<div style="margin-top:8px"><button class="btn sm" data-act="claim">Claim ownership</button></div></div>`;
+  if (!owner) {
+    h += `<div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('');
+    if (S.cfg && S.cfg.bots.length) h += `<div class="rm-sec"><span>Bots</span></div>` + S.cfg.bots.map(b => `<div class="rm-row"><div class="nm">${esc(b.name)} <span class="tag bot">BOT</span><small>${esc(BOT_INFO[b.type])} ${b.on ? '' : '(off)'}</small></div></div>`).join('') + `<div class="hint">Bots only respond while the owner is online.</div>`;
+    el.innerHTML = h; return;
+  }
+  h += `<div class="rm-sec"><span>Channels</span><button class="btn sm" data-act="addch">+ Add</button></div>`;
+  h += S.cfg.channels.map(c => `<div class="rm-row"><span style="color:var(--mut)">#</span><input data-chname="${c.id}" value="${esc(c.name)}" maxlength="24" style="max-width:110px"><input data-chtopic="${c.id}" value="${esc(c.topic)}" maxlength="120" placeholder="Topic" style="flex:1;min-width:0"><button class="ibtn" data-act="delch" data-id="${c.id}" title="Delete channel">${ico('trash')}</button></div>`).join('');
+  h += `<div class="hint">Deleting a channel hides it for everyone; its messages stay in people's backups.</div>`;
+  h += `<div class="rm-sec" id="botSettings"><span>Room bots</span><button class="btn sm" data-edit-bot="">Create bot</button></div>`;
+  h += S.cfg.bots.map(b => {
+    let body = `<div class="hint" style="margin:4px 0 0">${esc(BOT_INFO[b.type])}</div>`;
+    if (b.type === 'greeter') body += `<textarea data-botmsg="${b.id}" maxlength="300">${esc(b.msg || '')}</textarea>`;
+    if (b.type === 'automod') body += `<textarea data-botwords="${b.id}" placeholder="Blocked words, comma separated">${esc((b.words || []).join(', '))}</textarea>`;
+    if (b.type === 'responder' && b.custom) body = `<div class="hint">${b.rules?.length || 0} triggers · ${b.scope ? '#'+esc(b.scope) : 'All channels'}</div><button class="btn sec sm" style="margin-top:8px" data-edit-bot="${b.id}">Edit triggers</button>`;
+    else if (b.type === 'responder') body += (b.rules || []).map((r, i) => `<div class="rm-row" style="margin-top:6px"><input data-rt="${b.id}:${i}" value="${esc(r.t)}" placeholder="!command or word" style="max-width:120px"><input data-rr="${b.id}:${i}" value="${esc(r.r)}" placeholder="Reply" maxlength="300" style="flex:1;min-width:0"><button class="ibtn" data-act="delrule" data-id="${b.id}" data-i="${i}">${ico('x')}</button></div>`).join('') + `<button class="btn sec sm" style="margin-top:6px" data-act="addrule" data-id="${b.id}">+ Rule</button>`;
+    return `<div class="rm-card"><div style="display:flex;align-items:center;gap:8px">${avatarHtml(b.name, ownerUid() + b.id, 'botav')}<input data-botname="${b.id}" value="${esc(b.name)}" maxlength="20" style="flex:1;min-width:0"><span class="switch ${b.on ? 'on' : ''}" data-act="togbot" data-id="${b.id}" role="switch" aria-checked="${b.on}"></span><button class="ibtn" data-act="delbot" data-id="${b.id}" title="Remove bot">${ico('trash')}</button></div>${body}</div>`;
+  }).join('');
+  h += `<div class="presets">` + Object.entries(BOT_PRESETS).map(([t,p]) => `<button data-act="addbot" data-type="${t}">${ico('plus')}<span><b>${p.name}</b><small>${BOT_INFO[t]}</small></span></button>`).join('') + `</div><div class="hint">Room bots run in your browser while you're online in this room.</div>`;
+  h += `<div class="rm-sec"><span>Moderation</span></div>`;
+  const online = [...new Map([...S.peers.values()].map(p => [p.uid, p])).values()].filter(p => !isBanned(p.uid));
+  h += online.length ? online.map(p => `<div class="rm-row"><div class="nm">${esc(dn(p.uid, p.name))}<small class="mono">${p.uid}</small></div><button class="btn danger sm" data-act="ban" data-id="${p.uid}">Ban</button></div>`).join('') : `<div class="hint">No one else is online right now.</div>`;
+  h += S.cfg.banned.map(u => `<div class="rm-row"><div class="nm">Banned: ${esc(nameOfUid(u))}<small class="mono">${u}</small></div><button class="btn sec sm" data-act="unban" data-id="${u}">Unban</button></div>`).join('');
+  h += `<div class="hint">You can also delete anyone's message with the trash icon on it. Banned accounts' messages are hidden and ignored.</div>`;
+  el.innerHTML = h;
+}
+
+const afterCfg = ok => { if (ok) { renderAll(); renderRoom(); } else toast('Could not save (only the room owner can edit)'); };
+const botOf = (c, id) => c.bots.find(b => b.id === id);
+$('#roomSetBtn').onclick = openRoom;
+$('#chans').addEventListener('click', e => { if (e.target.closest('#addCh')) { e.stopPropagation(); addChannelPrompt(); } }, true);
+async function addChannelPrompt(){
+  const n = (prompt('New channel name') || '').trim(); if (!n) return;
+  const id = slug(n); if (!id) return toast('Use letters or numbers');
+  if (channels().some(c => c.id === id)) return toast('That channel exists');
+  afterCfg(await updateCfg(c => { if (c.channels.length < 20) c.channels.push({id, name: n.slice(0, 24), topic: ''}); }));
+}
+
+$('#rmBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const {act, id, type} = b.dataset, i = +b.dataset.i;
+  if (act === 'claim') { await claimRoom(); return afterCfg(isOwner()); }
+  if (act === 'addch') return addChannelPrompt();
+  if (act === 'addbot' && S.cfg.bots.length >= 12) return toast('This room already has 12 bots.');
+  if (act === 'delch') { if (S.cfg.channels.length < 2) return toast('Keep at least one channel'); if (!confirm('Delete this channel for everyone?')) return; return afterCfg(await updateCfg(c => { c.channels = c.channels.filter(x => x.id !== id); })); }
+  if (act === 'addbot') return afterCfg(await updateCfg(c => {
+    const p = BOT_PRESETS[type]; if (c.bots.length >= 12) return;
+    const bot = {id: 'b' + rid(4), name: p.name, type, on: true}; if (p.msg) bot.msg = p.msg; if (p.rules) bot.rules = structuredClone(p.rules); if (p.words) bot.words = [];
+    c.bots.push(bot); }));
+  if (act === 'delbot') return afterCfg(await updateCfg(c => { c.bots = c.bots.filter(x => x.id !== id); }));
+  if (act === 'togbot') return afterCfg(await updateCfg(c => { const x = botOf(c, id); if (x) x.on = !x.on; }));
+  if (act === 'addrule') return afterCfg(await updateCfg(c => { const x = botOf(c, id); if (x && x.rules.length < 30) x.rules.push({t: '!new', r: 'Reply text'}); }));
+  if (act === 'delrule') return afterCfg(await updateCfg(c => { const x = botOf(c, id); if (x) x.rules.splice(i, 1); }));
+  if (act === 'ban') { if (!confirm('Ban this account from the room?')) return; return afterCfg(await updateCfg(c => { if (!c.banned.includes(id) && id !== ID.uid) c.banned.push(id); })); }
+  if (act === 'unban') return afterCfg(await updateCfg(c => { c.banned = c.banned.filter(u => u !== id); }));
+});
+$('#rmBody').addEventListener('change', async e => {
+  const t = e.target, d = t.dataset; if (!isOwner()) return;
+  let ok;
+  if (d.chname != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 24); });
+  else if (d.chtopic != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chtopic); if (x) x.topic = t.value.trim().slice(0, 120); });
+  else if (d.botname != null) ok = await updateCfg(c => { const x = botOf(c, d.botname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 20); });
+  else if (d.botmsg != null) ok = await updateCfg(c => { const x = botOf(c, d.botmsg); if (x) x.msg = t.value.slice(0, 300); });
+  else if (d.botwords != null) ok = await updateCfg(c => { const x = botOf(c, d.botwords); if (x) x.words = t.value.split(',').map(w => w.trim().slice(0, 40)).filter(Boolean).slice(0, 50); });
+  else if (d.rt != null || d.rr != null) { const [bid, k] = (d.rt ?? d.rr).split(':'); ok = await updateCfg(c => { const x = botOf(c, bid), r = x && x.rules[+k]; if (r) { if (d.rt != null) r.t = t.value.trim().slice(0, 100); else r.r = t.value.slice(0, 300); } }); }
+  else return;
+  afterCfg(ok);
+});
+
+/* ---------- account password / unlock ---------- */
+function renderAcct(){
+  const lk = identLocked();
+  $('#acctBox').innerHTML = `<div class="hint" style="margin:0 0 6px">Your account is a key stored on this device. It proves your messages are yours, so nobody can post as you or take over your rooms.</div>
+    <div class="mono" style="margin-bottom:8px">ID: ${ID.uid}</div>
+    <input id="aPass" type="password" autocomplete="new-password" placeholder="${lk ? 'New account password' : 'Set an account password (optional)'}">
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm" id="aSet">${lk ? 'Change password' : 'Set password'}</button>${lk ? '<button class="btn sec sm" id="aClear">Remove password</button>' : ''}</div>
+    <div class="hint">${lk ? '🔒 Password-protected: needed each time you open Dixer on this device.' : 'No password: anyone who can open this browser profile can use your account.'}</div>`;
+  $('#aSet').onclick = async () => { const p = $('#aPass').value; if (p.length < 6) return toast('Use at least 6 characters'); await setAccountPass(p); toast('Account password saved'); renderAcct(); };
+  const c = $('#aClear'); if (c) c.onclick = async () => { await setAccountPass(''); toast('Password removed'); renderAcct(); };
+}
+$('#setBtn').addEventListener('click', () => { if (ID) renderAcct(); });
+$('#whoBtn').addEventListener('click', () => { if (ID) renderAcct(); });
+
+function askUnlock(){
+  return new Promise(res => {
+    $('#uErr').textContent = ''; $('#uPass').value = ''; showModal('mUnlock'); setTimeout(() => $('#uPass').focus(), 50);
+    const go = async () => { $('#uGo').disabled = true; const ok = await tryUnlock($('#uPass').value); $('#uGo').disabled = false;
+      if (ok) { hideModal(); res(); } else $('#uErr').textContent = 'Wrong password.'; };
+    $('#uGo').onclick = go; $('#uPass').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('#uReset').onclick = () => { if (confirm('Reset creates a brand-new account. You will lose access to rooms you own and your old identity. Continue?')) { resetIdentity(); location.reload(); } };
+  });
+}
+// Every peer derives the same bot result from the sender's signed command.
+// No bot account, extra network call, or duplicate reply when peers reconnect.
+const APPS = {
+  orbit: {name:'Orbit', about:'Dice and decisions', icon:'dice'},
+  tally: {name:'Tally', about:'Live channel polls', icon:'poll'},
+  nova: {name:'Nova', about:'Quick trivia games', icon:'spark'}
+};
+const COMMANDS = [
+  {cmd:'roll', app:'orbit', hint:'Roll dice', example:'2d6'},
+  {cmd:'poll', app:'tally', hint:'Start a poll', example:'Game night? | Friday | Saturday'},
+  {cmd:'trivia', app:'nova', hint:'Ask a trivia question'},
+  {cmd:'coin', app:'orbit', hint:'Flip a coin'},
+  {cmd:'choose', app:'orbit', hint:'Pick one option', example:'pizza | tacos'},
+  {cmd:'8ball', app:'orbit', hint:'Ask the magic 8 ball', example:'Will we win?'}
+];
+// Keep the order stable so old trivia messages still show the same question.
+const QUIZ = [
+  ['Which planet has the shortest day?', 'Jupiter', 'Mars', 'Mercury', 0],
+  ['How many hearts does an octopus have?', 'One', 'Two', 'Three', 2],
+  ['What is the largest ocean on Earth?', 'Indian', 'Pacific', 'Atlantic', 1],
+  ['Which element has the symbol W?', 'Tin', 'Tungsten', 'Zinc', 1],
+  ['Which animal is the fastest on land?', 'Cheetah', 'Lion', 'Pronghorn', 0],
+  ['What is the capital of Canada?', 'Toronto', 'Montreal', 'Ottawa', 2],
+  ['How many bits are in a byte?', '4', '8', '16', 1],
+  ['Which instrument usually has 88 keys?', 'Piano', 'Violin', 'Clarinet', 0],
+  ['What is the smallest prime number?', '0', '1', '2', 2],
+  ['Which planet is home to Olympus Mons?', 'Venus', 'Mars', 'Saturn', 1],
+  ['How many sides does a dodecagon have?', '12', '10', '20', 0],
+  ['What is the most abundant gas in Earth’s atmosphere?', 'Oxygen', 'Hydrogen', 'Nitrogen', 2]
+];
+
+function parseCommand(text){
+  if (!text.startsWith('/')) return null;
+  const word = text.split(/\s/, 1)[0].slice(1).toLowerCase();
+  const spec = COMMANDS.find(c => c.cmd === word);
+  if (!spec) return null;
+  const arg = text.slice(word.length + 1).trim();
+  const result = {...spec, arg};
+  if (word === 'poll' || word === 'choose') {
+    const options = arg.split('|').map(x => x.trim());
+    if (word === 'poll') result.question = options.shift();
+    if (options.length < 2 || options.length > 6 || options.some(x => !x || x.length > 80)
+        || new Set(options.map(x => x.toLowerCase())).size !== options.length
+        || (word === 'poll' && (!result.question || result.question.length > 180))) {
+      result.error = `Use /${word} ${spec.example} with 2–6 distinct options (80 characters each).`;
+    }
+    result.options = options;
+  } else if (word === 'roll') {
+    const match = /^(\d{1,2})?d(\d{1,4})$/i.exec(arg || 'd6');
+    result.count = Number(match?.[1] ?? 1);
+    result.sides = Number(match?.[2]);
+    if (!match || result.count < 1 || result.count > 20 || result.sides < 2)
+      result.error = 'Try /roll 2d6. Roll 1–20 dice with 2–9999 sides.';
+  } else if (!spec.example && arg) result.error = `Use /${word} on its own.`;
+  else if (word === '8ball' && !arg) result.error = 'Ask a question after /8ball.';
+  return result;
+}
+
+function orbitAnswer(m, command){
+  // The random suffix comes from crypto.getRandomValues when the message is made.
+  // This is for casual games. The sender controls their message ID.
+  let seed = 0;
+  for (const c of m.id) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) >>> 0;
+  const pick = n => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return Math.floor(seed * n / 4294967296);
+  };
+  const {cmd, options, count, sides} = command;
+  if (cmd === 'coin') return pick(2) ? 'Heads' : 'Tails';
+  if (cmd === 'choose') return options[pick(options.length)];
+  if (cmd === '8ball') return BALL[pick(BALL.length)];
+  if (cmd === 'trivia') return QUIZ[pick(QUIZ.length)];
+  const rolls = Array.from({length:count}, () => pick(sides) + 1);
+  return `${count}d${sides}  →  ${rolls.join(' + ')}${count > 1 ? ' = ' + rolls.reduce((a,b) => a+b, 0) : ''}`;
+}
+
+// Votes are ordinary signed replies. Resolve them from the full, sorted channel
+// before applying search. A member's latest non-deleted vote counts once.
+function channelCommands(list){
+  const results = new Map();
+  for (const m of list) {
+    if (m.del || m.bot) continue;
+    const command = parseCommand(m.text);
+    if (!command || command.error) continue;
+    if (command.cmd === 'poll') command.votes = new Map();
+    results.set(m.id, command);
+  }
+  for (const m of list) {
+    if (!isPollVote(m)) continue;
+    const poll = results.get(m.replyTo);
+    if (!poll?.votes) continue;
+    const index = Number(m.text.slice(-1)) - 1;
+    if (index < poll.options.length) poll.votes.set(m.uid, {id:m.id,index});
+  }
+  return results;
+}
+
+function isPollVote(m){
+  // Don't surface orphaned votes as messages when their poll is deleted or muted.
+  return !m.del && !m.bot && !m.img && !!m.replyTo && /^\/vote [1-6]$/.test(m.text);
+}
+/* Built-in apps and slash commands */
+const botFace = (key, online=false) => {
+  const faces = {
+    orbit:'<path d="M8 13h24v15a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6Z"/><path d="M19 14V8" stroke="white" stroke-width="2.5"/><circle cx="19" cy="7" r="3"/><rect x="11" y="17" width="18" height="11" rx="5" fill="#302664"/><path d="M16 21v3m8-3v3" stroke="#98fff5" stroke-width="2.7" stroke-linecap="round"/>',
+    tally:'<path d="M7 8l8 5h10l8-5v17c0 12-26 12-26 0Z"/><path d="M13 22l4-2m6 0 4 2m-9 4q2 3 4 0" fill="none" stroke="#0f5351" stroke-width="2.4" stroke-linecap="round"/>',
+    nova:'<path d="m20 4 5 9 11 3-7 8 1 11-10-5-10 5 1-11-7-8 11-3Z"/><path d="M16 19v3m8-3v3" stroke="#642d4d" stroke-width="2.8" stroke-linecap="round"/>'
+  };
+  return `<div class="avatar botFace ${key}"><svg viewBox="0 0 40 40" fill="white" aria-hidden="true">${faces[key]}</svg>${online ? '<span class="st"></span>' : ''}</div>`;
+};
+
+function directory(key){
+  const entries = Object.entries(APPS).filter(([k]) => !key || key === k);
+  $('#botList').innerHTML = entries.map(([k, app]) =>
+    `<section class="appEntry">${botFace(k)}<div><b>${app.name}</b> <span class="tag bot">BOT</span><p>${app.about}</p>
+      <div class="actions">${COMMANDS.filter(c => c.app === k).map(c =>
+        `<button data-command="${c.cmd}" title="${c.hint}">/${c.cmd}</button>`).join('')}</div></div></section>`
+  ).join('') + `<p class="hint">Built-in bots run on each device. Your commands and poll votes are shared with the channel.</p>`;
+  renderCustomDirectory(key);
+  $('#manageBots').textContent = S.commons ? 'Create a room with bots' : isOwner() ? 'Manage room bots' : 'Room settings';
+  showModal('mBots');
+}
+
+$('#botsBtn').onclick = $('#botsTop').onclick = () => directory();
+$('#manageBots').onclick = () => {
+  if (S.commons) {
+    openJoin(); $('#jRoom').value = ''; $('#jCreate').checked = true; $('#jRoom').focus();
+  } else {
+    openRoom();
+    $('#botSettings')?.scrollIntoView({block:'start'});
+  }
+};
+
+function botMembers(){
+  return `<div class="cat">Built-in bots — <span>${Object.keys(APPS).length}</span></div>` + Object.entries(APPS).map(([k, app]) =>
+    `<button class="mrow appMember" data-app="${k}">${botFace(k,true)}<span><b>${app.name}</b> <span class="tag bot">BOT</span><small>${app.about}</small></span></button>`
+  ).join('');
+}
+$('#memList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-app]');
+  if (btn) directory(btn.dataset.app);
+});
+
+const quizPicks = new Map();
+function botResult(m, command){
+  const {app,cmd,question,options,votes} = command;
+  let output;
+  if (cmd === 'poll') {
+    const counts = options.map(() => 0);
+    for (const v of votes.values()) counts[v.index]++;
+    const current = votes.get(S.uid);
+    output = `<strong>${esc(question)}</strong>` + options.map((o,i) => {
+      const selected = current?.index === i;
+      return `<button data-vote="${i}" aria-pressed="${selected}" style="--share:${100*counts[i]/(votes.size || 1)}%">
+        <span>${selected ? ico('check') : ''}${esc(o)}</span><b>${counts[i]}</b></button>`;
+    }).join('') + `<small>${votes.size} vote${votes.size === 1 ? '' : 's'} · Public votes · Choose one</small>`;
+  } else if (cmd === 'trivia') {
+    const quiz = orbitAnswer(m, command), picked = quizPicks.get(m.id);
+    output = `<strong>${quiz[0]}</strong>` + quiz.slice(1,4).map((o,i) =>
+      `<button data-answer="${i}" ${picked == null ? '' : 'disabled'} class="${picked == null ? '' : i === quiz[4] ? 'correct' : picked === i ? 'wrong' : ''}">${o}</button>`
+    ).join('') + `<small>${picked == null ? 'Only you can see your answer.' : picked === quiz[4] ? 'Correct!' : 'The answer is ' + quiz[1+quiz[4]] + '.'}</small>`;
+  } else output = `<strong>${esc(orbitAnswer(m, command))}</strong>`;
+  return `<div class="botResult ${app}"><div class="botTitle">${botFace(app)}${APPS[app].name} <span class="tag bot">BOT</span></div>${output}</div>`;
+}
+
+let voting = false;
+msgsEl.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-vote],[data-answer]');
+  if (!btn || !S.roomName) return;
+  const row = btn.closest('.msg'), m = S.msgs.get(row.dataset.id);
+  if (!visibleHere(m) || m.del) return;
+  if (btn.dataset.answer != null) {
+    quizPicks.set(m.id, +btn.dataset.answer);
+    row.querySelector('.botResult').outerHTML = botResult(m, parseCommand(m.text));
+    return;
+  }
+  if (voting || btn.getAttribute('aria-pressed') === 'true') return;
+  voting = true;
+  try { await sendMessage('/vote ' + (+btn.dataset.vote + 1), null, {replyTo:m.id, stick:false}); }
+  finally { voting = false; }
+});
+
+const picker = $('#commands');
+let choices = [], active = 0;
+function selectCommand(i){
+  active = (i + choices.length) % choices.length;
+  picker.querySelectorAll('button').forEach((btn,n) => btn.classList.toggle('active', n === active));
+  picker.querySelector('.active')?.scrollIntoView({block:'nearest'});
+}
+function showCommands(all=false){
+  const prefix = input.value.toLowerCase();
+  if (!all && !/^\/\w*$/.test(prefix)) { picker.hidden = true; return; }
+  choices = COMMANDS.filter(c => all || ('/'+c.cmd).startsWith(prefix));
+  picker.hidden = !choices.length;
+  if (picker.hidden) return;
+  $('#emoji').classList.remove('on');
+  picker.innerHTML = '<div class="cat">Bot commands</div>' + choices.map(c =>
+    `<button data-command="${c.cmd}">${botFace(c.app)}<b>/${c.cmd}</b><span>${c.hint}</span><small>${APPS[c.app].name}</small></button>`
+  ).join('');
+  selectCommand(0);
+}
+function insertCommand(cmd){
+  const spec = COMMANDS.find(c => c.cmd === cmd);
+  if (!spec) return;
+  hideModal(); closeDrawers(); picker.hidden = true;
+  const draft = input.value.replace(/^\/\w*\s*/, '');
+  if (draft && !spec.example) {
+    input.focus();
+    return toast('Send or clear your draft before using /' + cmd);
+  }
+  const arg = draft || spec.example || '';
+  const prefix = '/' + cmd;
+  input.value = prefix + (arg ? ' ' + arg : '');
+  input.focus(); grow();
+  input.setSelectionRange(!draft && arg ? prefix.length + 1 : input.value.length, input.value.length);
+}
+$('#cmdBtn').onclick = () => { if (picker.hidden) showCommands(true); else picker.hidden = true; };
+input.addEventListener('input', () => showCommands());
+input.addEventListener('keydown', e => {
+  if (picker.hidden || e.isComposing || e.shiftKey) return;
+  if (!['ArrowDown','ArrowUp','Escape','Enter','Tab'].includes(e.key)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.key === 'Escape') picker.hidden = true;
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') selectCommand(active + (e.key === 'ArrowUp' ? -1 : 1));
+  else if (e.key === 'Enter' && input.value.toLowerCase() === '/' + choices[active].cmd && !parseCommand(input.value).error) {
+    if (innerWidth > 820) submit(); else insertCommand(choices[active].cmd);
+  } else insertCommand(choices[active].cmd);
+}, true);
+document.addEventListener('click', e => {
+  const cmd = e.target.closest('[data-command]');
+  if (cmd) insertCommand(cmd.dataset.command);
+  if (!e.target.closest('#cmdBtn,#commands,#input')) picker.hidden = true;
+  if (e.target.closest('[data-directory]')) directory();
+  if (e.target.closest('[data-invite]')) $('#shareBtn').click();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('#mBots').hidden && scrim.classList.contains('on')) hideModal();
+});
+function reactionBar(id,targets){
+  const buttons = [];
+  for (const [emoji,people] of targets.get(id) || []) {
+    if (!people.size) continue;
+    const names = [...people].map(([uid,name]) => uid === S.uid ? 'You' : dn(uid,name)).join(', ');
+    buttons.push(`<button data-emoji="${emoji}" data-for="${id}" aria-pressed="${people.has(S.uid)}" title="${esc(names)}">${emoji} <b>${people.size}</b></button>`);
+  }
+  return buttons.length ? `<div class="reactions">${buttons.join('')}<button data-react="${id}" aria-label="Add reaction">${ico('react')}</button></div>` : '';
+}
+
+const reactPicker = $('#reactPicker');
+let reacting = null;
+function hideReactions(){ reacting = null; reactPicker.hidden = true; }
+function showReactions(btn,peer){
+  const id = btn.dataset.react;
+  reacting = {id,peer,room:S.dbKey};
+  const quick = ['👍','❤️','😂','🔥','🎉','👀','😭','👏'];
+  reactPicker.innerHTML = [...new Set([...quick,...EMOJIS])].filter(x => EMOJIS.includes(x))
+    .map(x => `<button data-pick="${x}">${x}</button>`).join('');
+  reactPicker.hidden = false;
+  const anchor = btn.getBoundingClientRect(), box = reactPicker.getBoundingClientRect();
+  const x = Math.max(8,Math.min(anchor.right-box.width,innerWidth-box.width-8));
+  const y = anchor.top > box.height+14 ? anchor.top-box.height-6 : Math.min(anchor.bottom+6,innerHeight-box.height-8);
+  reactPicker.style.left = x+'px'; reactPicker.style.top = Math.max(8,y)+'px';
+  reactPicker.scrollTop = 0;
+  reactPicker.querySelector('button').focus({preventScroll:true});
+}
+
+const chronological = (a,b) => a.ts-b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+async function toggleReaction({id,peer,room},emoji){
+  if (room !== S.dbKey || !EMOJIS.includes(emoji)) return;
+  if (peer && (!inboxOpen() || direct.selected !== peer)) return;
+  const messages = peer ? dmThread(peer) : S.msgs;
+  const target = messages.get(id);
+  if (!target || target.del || target.reaction || (!peer && !visibleHere(target))) return;
+  const last = [...messages.values()].filter(m => m.uid === S.uid && m.ch === target.ch &&
+    m.replyTo === id && m.reaction === emoji && !m.del).sort(chronological).at(-1);
+  const on = !last?.on;
+  if (peer) return sendDirect(peer,{reaction:emoji,on,replyTo:id});
+  const m = await makeMsg(target.ch,'',null,null,id,emoji,on);
+  if (room !== S.dbKey) return;
+  const rec = await ingest(m);
+  if (rec && room === S.dbKey) { renderMsgs(isNearBottom()); await broadcast('msg',wire(rec)); }
+}
+
+document.addEventListener('click',e => {
+  const btn = e.target.closest('[data-react],[data-emoji],[data-pick]');
+  const choice = reacting;
+  hideReactions();
+  if (!btn) return;
+  const peer = btn.closest('#dmLog') ? direct?.selected : null;
+  if (btn.dataset.react) return showReactions(btn,peer);
+  if (btn.dataset.emoji) return toggleReaction({id:btn.dataset.for,peer,room:S.dbKey},btn.dataset.emoji);
+  if (choice) toggleReaction(choice,btn.dataset.pick);
+});
+document.addEventListener('keydown',e => {
+  if (e.key !== 'Escape') return;
+  if (reacting) hideReactions();
+  else if (inboxOpen()) hideModal();
+});
+addEventListener('resize',hideReactions);
+for (const el of [msgsEl,$('#dmLog')]) el.addEventListener('scroll',hideReactions);
+
+/* Direct conversations have their own composer. Drafts and private attachment
+   previews never enter the channel composer, even when a peer disconnects. */
+const dmInput = $('#dmInput'), dmLog = $('#dmLog');
+const inboxOpen = () => !$('#mDirect').hidden && scrim.classList.contains('on');
+function closeDirect(){
+  hideReactions();
+  if (inboxOpen()) scrim.classList.remove('on');
+  $('#mDirect').hidden = true;
+  $('#contacts').replaceChildren(); dmLog.replaceChildren(); $('#dmPerson').replaceChildren();
+  dmInput.value = ''; $('#dmAttachment img').removeAttribute('src');
+  if (direct) direct.selected = null;
+  renderInbox();
+}
+function openInbox(uid){
+  if (!direct) return toast('Connect to a room first.');
+  if (uid && (S.muted.has(uid) || isBanned(uid))) return toast('This member is unavailable.');
+  direct.selected = uid || null;
+  showModal('mDirect');
+  renderInbox(true);
+  if (uid && innerWidth > 820 && !dmInput.disabled) dmInput.focus();
+}
+function contactList(){
+  const contacts = new Map();
+  for (const [uid,thread] of direct.threads) {
+    const latest = [...thread.values()].sort(chronological).at(-1);
+    if (latest) contacts.set(uid,{uid,name:latest.peerName,ts:latest.ts});
+  }
+  for (const p of S.peers.values()) {
+    if (p.uid !== S.uid) contacts.set(p.uid,{uid:p.uid,name:p.name,ts:contacts.get(p.uid)?.ts || 0});
+  }
+  return [...contacts.values()].filter(p => !isBanned(p.uid) && !S.muted.has(p.uid)).sort((a,b) => b.ts-a.ts);
+}
+function renderInbox(stick=false){
+  const contacts = direct ? contactList() : [];
+  let count = 0;
+  for (const p of contacts) {
+    p.unread = 0;
+    for (const m of direct.threads.get(p.uid)?.values() || []) {
+      if (m.uid !== p.uid || m.read) continue;
+      if (direct.selected === p.uid && inboxOpen()) storeDirect({...m,read:true});
+      else { p.unread++; count++; }
+    }
+  }
+  document.querySelectorAll('.dmBadge').forEach(b => { b.hidden = !count; b.textContent = count > 99 ? '99+' : count; });
+  if (!direct || !inboxOpen()) return;
+  const peer = contacts.find(p => p.uid === direct.selected);
+  $('#mDirect').classList.toggle('inThread',!!peer);
+  $('#contacts').innerHTML = contacts.map(p => `<button data-peer="${p.uid}" class="mrow ${p===peer?'chosen':''}">
+    ${avatarHtml(p.name,p.uid,'',!!dmRoutes(p.uid).length)}<b>${esc(dn(p.uid,p.name))}</b>${p.unread ? `<span class="dmBadge">${p.unread}</span>` : ''}</button>`).join('')
+    || '<p class="hint">People will appear here when they connect to this room.</p>';
+  $('#dmCompose').hidden = !peer;
+  if (!peer) {
+    $('#dmPerson').textContent = 'Private chat';
+    dmLog.innerHTML = `<div class="empty"><div class="big">${ico('dm')}</div><h2>Direct messages</h2>Choose someone in this room. Both people must be online to send messages.</div>`;
+    return;
+  }
+  const uid = peer.uid, online = !!dmRoutes(uid).length;
+  const draft = direct.drafts.get(uid) || {text:'',img:null};
+  direct.drafts.set(uid,draft);
+  if (dmInput.value !== draft.text) dmInput.value = draft.text;
+  dmInput.disabled = $('#dmSend').disabled = $('#dmAttach').disabled = !online;
+  dmInput.placeholder = online ? 'Message @'+dn(uid,peer.name) : 'Unavailable · both people must be online';
+  $('#dmAttachment').hidden = !draft.img;
+  if (draft.img) $('#dmAttachment img').src = draft.img;
+  else $('#dmAttachment img').removeAttribute('src');
+  $('#dmPerson').innerHTML = `${avatarHtml(peer.name,uid,'',online)}<span><b>${esc(dn(uid,peer.name))}</b><small>${online ? 'Online' : 'Unavailable'} · ${uid}</small></span>`;
+  const messages = [...dmThread(uid).values()].sort(chronological);
+  const targets = reactionIndex(messages);
+  const atBottom = dmLog.scrollHeight-dmLog.scrollTop-dmLog.clientHeight < 60;
+  dmLog.innerHTML = `<div class="dmHint">${ico('lock')}<span>Encrypted between you two. History stays on each device and is excluded from room backups.</span></div>` +
+    messages.filter(m => !m.reaction).map(m => `<div class="dmLine">
+      ${avatarHtml(m.name,m.uid)}<div><b style="color:${nameColor(m.uid)}">${esc(m.name)}</b> <small>${fmtTime(m.ts)}${m.uid === S.uid ? m.delivered ? ' · Delivered' : ' · Unconfirmed' : ''}</small>
+      <div class="dmText">${linkify(m.text)}</div>${m.img ? `<img class="dmImage" alt="Direct attachment" src="${esc(m.img)}">` : ''}
+      ${reactionBar(m.id,targets)}</div><button class="ibtn" data-react="${m.id}" aria-label="Add reaction">${ico('react')}</button></div>`).join('');
+  if (stick || atBottom) dmLog.scrollTop = dmLog.scrollHeight;
+}
+
+$('#inboxBtn').onclick = $('#inboxTop').onclick = $('#dmBack').onclick = () => openInbox();
+$('#contacts').onclick = e => { const b = e.target.closest('[data-peer]'); if (b) openInbox(b.dataset.peer); };
+dmInput.oninput = () => { direct.drafts.get(direct.selected).text = dmInput.value; };
+$('#dmAttach').onclick = () => $('#dmFile').click();
+$('#dmFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file || !direct?.selected) return;
+  const draft = direct.drafts.get(direct.selected);
+  try { draft.img = await compressImage(file); renderInbox(); } catch(err){ toast(err.message); }
+};
+$('#dmRemove').onclick = () => { direct.drafts.get(direct.selected).img = null; renderInbox(); };
+async function submitDM(){
+  if (!direct?.selected || dmInput.disabled) return;
+  const uid = direct.selected, draft = direct.drafts.get(uid);
+  const text = draft.text.trim(), img = draft.img;
+  if ((!text && !img) || draft.sending) return;
+  draft.sending = true;
+  try {
+    if (await sendDirect(uid,{text,img})) {
+      if (draft.text.trim() === text) draft.text = '';
+      if (draft.img === img) draft.img = null;
+      renderInbox(true);
+    }
+  } catch { toast('Direct message failed. Check the connection.'); }
+  finally { draft.sending = false; }
+}
+dmInput.onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && innerWidth > 820) { e.preventDefault(); submitDM(); }
+};
+$('#dmSend').onclick = () => { submitDM(); dmInput.focus(); };
+/* Custom bots share the signed responder configuration, with no executable
+   code or remote integrations. Only the owner processes incoming triggers. */
+function renderCustomDirectory(single){
+  $('#createBot').hidden = !isOwner();
+  if (single || !S.cfg) return;
+  const roomBots = S.cfg.bots.filter(b => b.type === 'responder');
+  if (!roomBots.length) return;
+  $('#botList').insertAdjacentHTML('beforeend',`<div class="cat">Custom room bots</div>` + roomBots.map(b => {
+    const scope = b.scope ? '#' + esc(b.scope) : 'All channels';
+    const status = !b.on ? 'Off' : onlineUids().has(ownerUid()) ? 'Online' : 'Owner offline';
+    return `<section class="appEntry">${avatarHtml(b.name,ownerUid()+b.id,'botav')}<div>
+      <b>${esc(b.name)}</b> <span class="tag bot">BOT</span><p>${status} · ${scope}</p>
+      <div class="actions">${(b.rules || []).map(r => `<button data-trigger="${esc(r.t)}" ${!b.on || (b.scope && b.scope !== S.ch) ? 'disabled':''}>${esc(r.t)}</button>`).join('')}
+      ${isOwner() ? `<button data-edit-bot="${b.id}">Edit</button>` : ''}</div></div></section>`;
+  }).join(''));
+}
+let editingBot = null;
+function addRule(trigger='',reply=''){
+  const row = document.createElement('div'); row.className = 'customRule';
+  row.innerHTML = `<div><input required aria-label="Trigger" maxlength="100" placeholder="!hello" value="${esc(trigger)}"><button class="ibtn" type="button" aria-label="Remove trigger">${ico('trash')}</button></div>
+    <textarea required aria-label="Reply text" placeholder="Hey {user}, welcome to #{channel}!" maxlength="300">${esc(reply)}</textarea>`;
+  row.querySelector('button').onclick = () => {
+    if ($('#customRules').childElementCount === 1) return toast('Keep at least one trigger.');
+    row.remove();
+  };
+  $('#customRules').append(row);
+  return row;
+}
+function editCustom(id){
+  if (!isOwner()) return;
+  const b = id ? botOf(S.cfg,id) : null;
+  editingBot = {id,room:S.dbKey};
+  $('#customTitle').textContent = b ? 'Edit bot' : 'Create a bot';
+  $('#botName').value = b?.name || '';
+  $('#botScope').innerHTML = '<option value="">All channels</option>' + channels().map(c =>
+    `<option value="${c.id}">#${esc(c.name)}</option>`).join('');
+  if (b?.scope) $('#botScope').value = b.scope;
+  $('#customError').textContent = '';
+  $('#customRules').replaceChildren();
+  if (b?.rules?.length) b.rules.forEach(r => addRule(r.t,r.r)); else addRule();
+  showModal('mCustom'); $('#botName').focus();
+}
+$('#createBot').onclick = () => editCustom('');
+$('#cancelBot').onclick = () => directory();
+$('#newRule').onclick = () => {
+  if ($('#customRules').childElementCount >= 30) return toast('A bot can have up to 30 triggers.');
+  addRule().querySelector('input').focus();
+};
+document.addEventListener('click',e => {
+  const edit = e.target.closest('[data-edit-bot]');
+  if (edit) editCustom(edit.dataset.editBot);
+  const launch = e.target.closest('[data-trigger]');
+  if (launch) {
+    if (input.value.trim()) return toast('Send or clear your draft first.');
+    hideModal(); input.value = launch.dataset.trigger + ' '; grow(); input.focus();
+  }
+});
+$('#mCustom').onsubmit = async e => {
+  e.preventDefault();
+  if (!isOwner() || editingBot.room !== S.dbKey) return;
+  const name = $('#botName').value.trim(), scope = $('#botScope').value;
+  const rules = [...document.querySelectorAll('.customRule')].map(row =>
+    ({t:row.querySelector('input').value.trim(),r:row.querySelector('textarea').value.trim()}));
+  const fail = msg => { $('#customError').textContent = msg; };
+  const id = editingBot.id;
+  if (!id && S.cfg.bots.length >= 12) return fail('Room limit reached. Remove a bot before adding another.');
+  if (id && !botOf(S.cfg,id)) return fail('This bot was removed.');
+  if (!name || !rules.length || rules.some(r => !r.t || !r.r)) return fail('Enter a name and complete each rule.');
+  if (rules.some(r => /^[!/]/.test(r.t) && !/^[!/][\w-]+$/.test(r.t))) return fail('Commands must be one word, like !hello.');
+  if (rules.some(r => /^\/(help|vote)$/i.test(r.t) || parseCommand(r.t))) return fail('Choose a command that is not already built in.');
+  if (new Set(rules.map(r => r.t.toLowerCase())).size !== rules.length) return fail('Each trigger must be different.');
+  $('#saveBot').disabled = true;
+  try {
+    const ok = await updateCfg(c => {
+      const b = id ? botOf(c,id) : {id:'b'+rid(4),type:'responder',on:true};
+      Object.assign(b,{name,rules,custom:true});
+      if (scope) b.scope = scope; else delete b.scope;
+      if (!id) c.bots.push(b);
+    });
+    if (!ok) return fail('Could not save your bot.');
+    renderAll(); directory(); toast(name + ' saved');
+  } catch { fail('Could not save your bot.'); }
+  finally { $('#saveBot').disabled = false; }
+};
+/* ---------- boot ---------- */
+(async function boot(){
+  applyLook(); renderAll();
+  if (!crypto.subtle) { toast('Dixer needs HTTPS or localhost for encryption.'); return; }
+  try { await withTimeout(DB.init(), 4000); } catch(e){ toast('Storage unavailable (private mode?) — history will not be saved'); console.error(e); }
+  try { if (await loadIdentity() === 'locked') await askUnlock(); }
+  catch(e){ console.error(e); toast('Could not load your account key'); return; }
+  renderAll();
+  const last = LS.get('dixer.last', null);
+  const first = !S.name;
+  if (first) { S.name = guestName(); LS.set('dixer.name', S.name); }
+  let target = {room: COMMONS.room, strat: 'auto'};
+  if (last && !last.hasPass && !first) target = {room: last.room, strat: last.strat || 'auto'};
+  else if (last && last.hasPass) { openJoin(); return; }
+  try {
+    await connect({name: S.name, room: target.room, pass: '', strat: target.strat, create: false});
+    if (first) toast(`You're in Dixer Commons as ${S.name} — change your name in Settings`);
+    return;
+  } catch(e){ console.error(e); }
+  openJoin();
+})();
+</script></body></html>

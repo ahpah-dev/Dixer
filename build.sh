@@ -1,0 +1,28 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+set -- src/app1.js src/app2.js src/direct.js src/app2b.js src/app3.js src/app4.js src/commands.js src/bots.js src/social.js src/custom.js src/app5.js
+cat "$@" | node --input-type=module --check
+{
+cat <<'H'
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Dixer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235865f2'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='800' text-anchor='middle' fill='white' font-family='Arial'%3ED%3C/text%3E%3C/svg%3E">
+<style>
+H
+cat src/style.css
+echo '</style></head><body>'
+cat src/sky.html src/body.html
+echo '<script type="module">'
+cat "$@"
+echo '</script></body></html>'
+} > Dixer.html
+echo built-ok

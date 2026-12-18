@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.env
+.env.*
+*.log
+dixer-backup*.json
+.DS_Store
+Thumbs.db
