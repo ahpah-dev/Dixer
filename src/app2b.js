@@ -13,6 +13,7 @@ async function connect({name, room, pass, strat, create}){
   S.key = await deriveKey(room, pass);
   const topic = await sha256hex('dixer-topic:' + room + ':' + (pass || ''));
   S.dbKey = topic.slice(0, 20);
+  loadProfiles();
   const rooms = LS.get('dixer.rooms', {}); rooms[S.dbKey] = room; LS.set('dixer.rooms', rooms);
   LS.set('dixer.last', {room, strat, hasPass: !!pass});
 
@@ -53,12 +54,23 @@ async function connect({name, room, pass, strat, create}){
       if (direct === session) receiveDirect(packet,cid(id)).catch(() => {});
     });
     j.r.onPeerJoin(async id => {
+      if (session !== direct) return;
       setNet(true);
-      await broadcast('hello', await presence(), cid(id));
+      const hello = await presence();
+      if (session !== direct) return;
+      await broadcast('hello',hello,cid(id));
+      if (session !== direct) return;
       if (S.cfg) await broadcast('cfg', S.cfg, cid(id));
+      if (session !== direct) return;
       await broadcast('sync', historyPacket(), cid(id));
     });
-    j.r.onPeerLeave(id => { if (session !== direct) return; S.peers.delete(cid(id)); renderMembers(); renderInbox(); setNet(true); });
+    j.r.onPeerLeave(id => {
+      if (session !== direct) return;
+      const p = S.peers.get(cid(id));
+      S.peers.delete(cid(id));
+      if (p && !onlineUids().has(p.uid)) rememberProfile(p);
+      renderMembers(); renderInbox(); setNet(true);
+    });
     j.a.typing[1](async pkt => {
       const p = await open(S.key, pkt);
       if (!p || typeof p.uid !== 'string' || typeof p.name !== 'string' || p.uid === S.uid) return;
@@ -70,7 +82,8 @@ async function connect({name, room, pass, strat, create}){
       const directKey = await peerKey(session,p);
       if (session !== direct) return;
       const fresh = ![...S.peers.values()].some(x => x.uid === p.uid);
-      S.peers.set(cid(id), {uid: p.uid, pk: p.pk, name: p.name, directKey, sendDirect: pkt => j.a.dm[0](pkt,id)});
+      S.peers.set(cid(id), {uid: p.uid, pk: p.pk, name: p.name, bio:p.bio, directKey, sendDirect: pkt => j.a.dm[0](pkt,id)});
+      rememberProfile(p);
       renderInbox();
       noteName(p.uid, p.name, Date.now());
       renderMembers(); renderMsgs(); setNet(true);
@@ -78,7 +91,7 @@ async function connect({name, room, pass, strat, create}){
     });
     j.a.cfg[1](async pkt => {
       const c = await open(S.key, pkt);
-      if (c && await acceptCfg(c)) { renderAll(); }
+      if (session === direct && c && await acceptCfg(c)) renderAll(isNearBottom());
     });
     j.a.msg[1](async pkt => {
       const p = await open(S.key, pkt);
@@ -86,7 +99,7 @@ async function connect({name, room, pass, strat, create}){
       if (!rec) return;
       if (S.typers[rec.uid]) { delete S.typers[rec.uid]; renderTyping(); }
       if (updateUnread(rec)) renderChannels();
-      renderMsgs(isNearBottom());
+      if (rec.ch === S.ch) renderMsgs(isNearBottom());
       if (!rec.del && Date.now() - rec.ts < 60000) botHook(rec);
     });
     j.a.sync[1](async pkt => {
@@ -94,7 +107,8 @@ async function connect({name, room, pass, strat, create}){
       if (!p || !Array.isArray(p.msgs)) return;
       let n = 0;
       for (const m of p.msgs.slice(0, 5000)) {
-        const rec = await ingest(m);
+        if (session !== direct) return;
+        const rec = await ingest(m,true);
         if (rec) { n++; updateUnread(rec); }
       }
       if (n) { renderChannels(); renderMsgs(isNearBottom()); }
@@ -108,6 +122,8 @@ async function connect({name, room, pass, strat, create}){
 }
 
 async function leaveRoom(silent){
+  rememberOnline();
+  S.people.clear(); S.bio = '';
   setReply(null);
   closeDirect();
   S.unread.clear();
@@ -120,8 +136,10 @@ async function leaveRoom(silent){
 
 function renameSelf(n){
   S.name = n; LS.set('dixer.name', n);
-  if (S.r) presence().then(p => broadcast('hello', p));
-  renderMembers(); renderChrome();
+  if (S.last) S.last.name = n;
+  const session = direct;
+  if (S.r) presence().then(p => { if (session === direct) broadcast('hello', p); });
+  renderMembers(); renderChrome(); renderMsgs(isNearBottom());
 }
 
 function notifyTyping(){

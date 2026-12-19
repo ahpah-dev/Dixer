@@ -63,27 +63,49 @@ const BOT_PRESETS = {
 };
 const BOT_INFO = {dice: '!roll 2d6 · !coin · !8ball · !choose a | b · !help', greeter: 'Greets people the first time they show up.', responder: 'Replies to commands (!word) or words you choose. Use {user} for the name.', automod: 'Deletes messages containing blocked words.'};
 
-function openRoom(){ renderRoom(); showModal('mRoom'); }
-function nameOfUid(uid){ for (const m of S.msgs.values()) if (m.uid === uid && !m.bot) return m.name; for (const p of S.peers.values()) if (p.uid === uid) return p.name; return 'unknown'; }
+let roomTab = 'overview';
+function openRoom(tab='overview'){
+  roomTab = tab;
+  renderRoom(); showModal('mRoom');
+}
+function showRoomTab(tab){
+  roomTab = tab;
+  $('#rmTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.tab === tab)));
+  $('#rmBody').querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
+  $('#rmBody').scrollTop = 0;
+}
+$('#rmTabs').onclick = e => { if (e.target.dataset.tab) showRoomTab(e.target.dataset.tab); };
+function nameOfUid(uid){
+  if (uid === S.uid) return S.name;
+  for (const p of S.peers.values()) if (p.uid === uid) return p.name;
+  if (S.people.has(uid)) return S.people.get(uid).name;
+  for (const m of S.msgs.values()) if (m.uid === uid && !m.bot) return m.name;
+  return 'Unknown member';
+}
 
 function renderRoom(){
   const el = $('#rmBody'); const owner = isOwner();
-  $('#rmTitle').textContent = S.roomName ? '# ' + S.roomName : 'Room';
+  $('#rmTabs').innerHTML = '';
+  $('#rmTitle').textContent = S.roomName || 'Room';
   if (!S.roomName) { $('#rmSub').textContent = 'Not connected.'; el.innerHTML = ''; return; }
   const ou = ownerUid();
-  if (S.commons) { $('#rmTitle').textContent = COMMONS.title; $('#rmSub').textContent = 'Official public room'; el.innerHTML = `<div class="rm-row"><div class="nm">Open to everyone — not encrypted<small>No owner, no moderators · ${peerCount()} peer(s) connected</small></div></div><div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div><div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('') + `<div class="hint">To moderate your own space, create a room with the + button.</div>`; return; }
+  if (S.commons) { $('#rmTitle').textContent = COMMONS.title; $('#rmSub').textContent = 'Official public room'; el.innerHTML = `<div class="rm-row"><div class="nm">Public room · No password<small>No owner, no moderators · ${peerCount()} peer(s) connected</small></div></div><div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div><div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('') + `<div class="hint">To moderate your own space, create a room with the + button.</div>`; return; }
   $('#rmSub').textContent = owner ? 'You own this room.' : ou ? `Owner: ${nameOfUid(ou)} (${ou.slice(0, 8)}…)` : 'This room has no owner yet.';
-  let h = `<div class="rm-row"><div class="nm">${S.hasPass ? 'Encrypted (AES-GCM)' : 'Open room — not encrypted'}<small>Signaling: ${esc(S.strat)} · ${peerCount()} peer(s) online</small></div></div>
+  let h = `<div class="rm-row"><div class="nm">${S.hasPass ? 'Encrypted (AES-GCM)' : 'Open room · No password'}<small>Signaling: ${esc(S.strat)} · ${peerCount()} peer(s) online</small></div></div>
     <div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div>`;
-  if (!S.cfg) h += `<div class="rm-card">Nobody has claimed this room. Claim it to add channels, bots and moderate. If someone else already owns it, the older claim wins.<div style="margin-top:8px"><button class="btn sm" data-act="claim">Claim ownership</button></div></div>`;
+  if (!S.cfg) h += `<div class="rm-card">Claim this room to manage roles, channels and bots. If someone else already owns it, the older claim wins.<div style="margin-top:8px"><button class="btn sm" data-act="claim">Claim ownership</button></div></div>`;
   if (!owner) {
     h += `<div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('');
     if (S.cfg && S.cfg.bots.length) h += `<div class="rm-sec"><span>Bots</span></div>` + S.cfg.bots.map(b => `<div class="rm-row"><div class="nm">${esc(b.name)} <span class="tag bot">BOT</span><small>${esc(BOT_INFO[b.type])} ${b.on ? '' : '(off)'}</small></div></div>`).join('') + `<div class="hint">Bots only respond while the owner is online.</div>`;
     el.innerHTML = h; return;
   }
+  $('#rmTabs').innerHTML = ['Overview','Roles','Bots','Members'].map(t =>
+    `<button data-tab="${t.toLowerCase()}">${t}</button>`).join('');
+  h = '<section data-panel="overview">' + h;
   h += `<div class="rm-sec"><span>Channels</span><button class="btn sm" data-act="addch">+ Add</button></div>`;
   h += S.cfg.channels.map(c => `<div class="rm-row"><span style="color:var(--mut)">#</span><input data-chname="${c.id}" value="${esc(c.name)}" maxlength="24" style="max-width:110px"><input data-chtopic="${c.id}" value="${esc(c.topic)}" maxlength="120" placeholder="Topic" style="flex:1;min-width:0"><button class="ibtn" data-act="delch" data-id="${c.id}" title="Delete channel">${ico('trash')}</button></div>`).join('');
   h += `<div class="hint">Deleting a channel hides it for everyone; its messages stay in people's backups.</div>`;
+  h += `</section><section data-panel="roles">${rolePanel()}</section><section data-panel="bots">`;
   h += `<div class="rm-sec" id="botSettings"><span>Room bots</span><button class="btn sm" data-edit-bot="">Create bot</button></div>`;
   h += S.cfg.bots.map(b => {
     let body = `<div class="hint" style="margin:4px 0 0">${esc(BOT_INFO[b.type])}</div>`;
@@ -94,17 +116,18 @@ function renderRoom(){
     return `<div class="rm-card"><div style="display:flex;align-items:center;gap:8px">${avatarHtml(b.name, ownerUid() + b.id, 'botav')}<input data-botname="${b.id}" value="${esc(b.name)}" maxlength="20" style="flex:1;min-width:0"><span class="switch ${b.on ? 'on' : ''}" data-act="togbot" data-id="${b.id}" role="switch" aria-checked="${b.on}"></span><button class="ibtn" data-act="delbot" data-id="${b.id}" title="Remove bot">${ico('trash')}</button></div>${body}</div>`;
   }).join('');
   h += `<div class="presets">` + Object.entries(BOT_PRESETS).map(([t,p]) => `<button data-act="addbot" data-type="${t}">${ico('plus')}<span><b>${p.name}</b><small>${BOT_INFO[t]}</small></span></button>`).join('') + `</div><div class="hint">Room bots run in your browser while you're online in this room.</div>`;
-  h += `<div class="rm-sec"><span>Moderation</span></div>`;
-  const online = [...new Map([...S.peers.values()].map(p => [p.uid, p])).values()].filter(p => !isBanned(p.uid));
-  h += online.length ? online.map(p => `<div class="rm-row"><div class="nm">${esc(dn(p.uid, p.name))}<small class="mono">${p.uid}</small></div><button class="btn danger sm" data-act="ban" data-id="${p.uid}">Ban</button></div>`).join('') : `<div class="hint">No one else is online right now.</div>`;
+  h += `</section><section data-panel="members"><div class="rm-sec"><span>Members</span></div>`;
+  h += knownMembers().filter(p => !isBanned(p.uid)).map(p =>
+    `<button class="memberSetting" data-profile="${p.uid}">${avatarHtml(p.name,p.uid)}<span>${esc(dn(p.uid,p.name))}<small>${p.uid === ownerUid() ? 'Owner' : assignedRoles(p.uid).map(r=>esc(r.name)).join(' · ') || 'Member'}</small></span>${ico('chev')}</button>`).join('');
   h += S.cfg.banned.map(u => `<div class="rm-row"><div class="nm">Banned: ${esc(nameOfUid(u))}<small class="mono">${u}</small></div><button class="btn sec sm" data-act="unban" data-id="${u}">Unban</button></div>`).join('');
   h += `<div class="hint">You can also delete anyone's message with the trash icon on it. Banned accounts' messages are hidden and ignored.</div>`;
-  el.innerHTML = h;
+  el.innerHTML = h + '</section>';
+  showRoomTab(roomTab);
 }
 
 const afterCfg = ok => { if (ok) { renderAll(); renderRoom(); } else toast('Could not save (only the room owner can edit)'); };
 const botOf = (c, id) => c.bots.find(b => b.id === id);
-$('#roomSetBtn').onclick = openRoom;
+$('#roomSetBtn').onclick = () => openRoom();
 $('#chans').addEventListener('click', e => { if (e.target.closest('#addCh')) { e.stopPropagation(); addChannelPrompt(); } }, true);
 async function addChannelPrompt(){
   const n = (prompt('New channel name') || '').trim(); if (!n) return;
@@ -156,7 +179,7 @@ function renderAcct(){
   const c = $('#aClear'); if (c) c.onclick = async () => { await setAccountPass(''); toast('Password removed'); renderAcct(); };
 }
 $('#setBtn').addEventListener('click', () => { if (ID) renderAcct(); });
-$('#whoBtn').addEventListener('click', () => { if (ID) renderAcct(); });
+
 
 function askUnlock(){
   return new Promise(res => {

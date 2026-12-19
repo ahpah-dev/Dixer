@@ -10,6 +10,16 @@ Dixer is a peer-to-peer chat app for the browser. Join Dixer Commons, or use **+
 - Open **Direct Messages** or choose the message icon next to a member. Both people need to be online in the same room. You can send text, images, and reactions. *Delivered* means the recipient's browser acknowledged the message.
 - Type `/` for built-in commands. Try `/roll 2d6`, `/coin`, `/choose red | blue`, `/8ball Will it rain?`, `/poll Meet when? | Friday | Saturday` or `/trivia`. Poll votes are visible to room participants. Trivia answers stay local.
 
+## Profiles and roles
+
+Select a name or avatar in chat, a DM or the member list to see a profile. Edit your **About me** in Settings. Your bio is shared with people in the current room. Your display name applies across rooms. **Last online** shows when this browser last saw someone connected to this room. It can be unknown if you only have their messages.
+
+In a room you own, open **Room Settings → Roles**. Choose **Create role**, pick a color, set permissions and select members. You can also assign roles under **Manage roles** on a profile. Move roles up or down to set priority. The highest role determines the name color. You can group members separately in the member list.
+
+Everyone starts with **@everyone** permissions. Other roles add permissions. For example, turn off **Send messages** for @everyone, then enable it for a Speaker role. Room permissions cover posts, attachments, reactions, polls and moderation. DMs are separate. Dixer Commons has no owner or custom roles.
+
+The owner signs role changes. Moderators can delete posts or ban members below their highest role while the owner is connected to approve actions automatically. Rules rely on participating browsers running updated code. Refresh older tabs before using roles. These controls cannot prevent modified clients from retaining content.
+
 ## Make a bot
 
 In a room you own, open **Bot Directory → Create bot**. Choose all channels or a single channel, give the bot a name and add triggers. Each trigger can be a keyword, a phrase or a command beginning with `!` or `/`. The first matching rule replies.
@@ -23,7 +33,8 @@ Edit rules in the directory. Use **Room Settings** to disable or remove bots, co
 - The static site loads [Trystero](https://github.com/dmotz/trystero) at runtime. Nostr relays and BitTorrent trackers help browsers find peers. STUN helps establish WebRTC connections. Signaling and network services can observe connection metadata. Direct connections can reveal network addresses to peers.
 - Channel messages travel over WebRTC. Peers exchange recent signed history when joining. History availability and poll totals depend on which messages a device has received. Open rooms are public to anyone who joins. Password rooms also use a shared AES-GCM key derived from the room name and password.
 - Direct messages use a separate targeted connection action. Each room visit generates a temporary P-256 ECDH key pair. Account signatures authenticate the key offers. HKDF derives an AES-GCM key for each pair of accounts. Compare account IDs through a trusted channel when identity matters. Display names alone do not prove identity.
-- DMs have no offline queue. Their history stays in a separate IndexedDB store for the local account and room. It is excluded from room sync and JSON backups. The browser stores history in plaintext on the device. Use **Settings → Clear this room locally** to remove the local copies, including DMs. Other participants keep their copies.
+- DMs have no offline queue. Their history stays in a separate IndexedDB store for the local account and room. It is excluded from room sync and JSON backups. The browser stores history in plaintext on the device. Use **Settings → Room and local data → Clear local history** to clear channel messages, DMs and remembered members on this device. Other participants keep their copies.
+- The browser remembers up to 250 recent profiles and their last connection times per account and room. Last-seen times stay on this device. Role assignments are part of the room settings shared with members and included in backups.
 - The browser stores the account key locally. An optional account password protects this key. Keep exported backups private because they include account data. A hosted web app depends on the code delivered by its host and runtime dependencies.
 
 ## Build and test

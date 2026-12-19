@@ -2,9 +2,17 @@
 const msgsEl = $('#msgs');
 const isNearBottom = () => msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 120;
 const ico = (n, cls='') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
-const nameColor = uid => `hsl(${hue(uid)} 80% ${document.documentElement.dataset.theme==='light' ? 38 : 68}%)`;
-const avatarHtml = (name, uid, cls='', st=false) =>
-  `<div class="avatar ${cls}" style="background:${color(uid)}">${esc((name||'?')[0].toUpperCase())}${st?'<span class="st"></span>':''}</div>`;
+function nameColor(uid){
+  const light = document.documentElement.dataset.theme === 'light';
+  const color = assignedRoles(uid)[0]?.color;
+  if (!color) return `hsl(${hue(uid)} 80% ${light ? 38 : 68}%)`;
+  // Keep even very dark or pale custom colors legible in both themes.
+  return `oklch(from ${color} ${light ? 'min(l, .51)' : 'max(l, .74)'} c h)`;
+}
+const avatarHtml = (name, uid, cls='', st=false, profile=false) => {
+  const tag = profile ? 'button' : 'div';
+  return `<${tag} ${profile ? `data-profile="${uid}" aria-label="View profile of ${esc(name)}"` : ''} class="avatar ${cls}" style="background:${color(uid)}">${esc((name||'?')[0].toUpperCase())}${st?'<span class="st"></span>':''}</${tag}>`;
+};
 
 function renderChrome(){
   $('#roomName').textContent = S.commons ? COMMONS.title : (S.roomName || 'Not connected');
@@ -20,7 +28,10 @@ function renderChrome(){
   $('#meAv').style.background = ID ? color(ID.uid) : '#555';
   const ch = channels().find(c => c.id === S.ch) || channels()[0];
   $('#chTitle').textContent = ch.name; $('#chTopic').textContent = ch.topic;
-  $('#input').placeholder = 'Message #' + ch.name;
+  const writable = allowed(S.uid,'send');
+  $('#input').placeholder = writable ? 'Message #' + ch.name : 'Read-only channel';
+  for (const btn of $('#cbox').querySelectorAll('button,textarea')) btn.disabled = !writable;
+  $('#attBtn').disabled = !writable || !allowed(S.uid,'attach');
   $('#roomSetTxt').textContent = isOwner() ? 'Room Settings' : 'Room Info';
   $('#cmBadge').style.display = S.commons ? '' : 'none';
 }
@@ -108,7 +119,8 @@ function renderMsgs(stick){
   // Peer joins and history sync can repaint between tapping a row and choosing Reply.
   const tapped = msgsEl.querySelector('.msg.tap')?.dataset.id;
   const target = S.msgs.get(S.replyTo);
-  if (S.replyTo && !visibleHere(target)) setReply(null);
+  const canReply = allowed(S.uid,'send'), canReact = allowed(S.uid,'react');
+  if (S.replyTo && (!canReply || !visibleHere(target))) setReply(null);
   const q = $('#searchIn').value.trim().toLowerCase();
   const keep = msgsEl.scrollHeight - msgsEl.scrollTop;
   if (!S.roomName) { msgsEl.innerHTML = `<div class="empty"><div class="big">${ico('bolt','f')}</div><h2>Welcome to Dixer</h2>Join a room to start chatting peer-to-peer.</div>`; return; }
@@ -137,15 +149,15 @@ function renderMsgs(stick){
       if (command.cmd === 'poll' && !m.img && !q) body = '<span class="pollCommand">/poll</span>';
       body += botResult(m, command);
     }
-    body += reactionBar(m.id,reactions);
-    const tools = `<div class="tools">
-      <button data-react="${m.id}" title="Add reaction" aria-label="Add reaction">${ico('react')}</button>
-      <button data-reply="${m.id}" title="Reply" aria-label="Reply">${ico('reply')}</button>
-      ${canDelete(m) ? `<button data-del="${m.id}" title="Delete for everyone">${ico('trash')}</button>` : ''}</div>`;
+    body += reactionBar(m.id,reactions,canReact);
+    const actions = (canReact ? `<button data-react="${m.id}" title="Add reaction" aria-label="Add reaction">${ico('react')}</button>` : '') +
+      (canReply ? `<button data-reply="${m.id}" title="Reply" aria-label="Reply">${ico('reply')}</button>` : '') +
+      (canDelete(m) ? `<button data-del="${m.id}" title="Delete for everyone">${ico('trash')}</button>` : '');
+    const tools = actions ? `<div class="tools">${actions}</div>` : '';
     const shown = messageAuthor(m);
     const selected = (S.replyTo === m.id ? ' replying' : '') + (tapped === m.id ? ' tap' : '');
     html += first
-      ? `<div class="msg first${selected}${preview ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''))}<div class="body">${preview}<div class="meta"><span class="au" style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</span>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
+      ? `<div class="msg first${selected}${preview ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''),false,!botOk(m))}<div class="body">${preview}<div class="meta"><button class="au" ${botOk(m) ? 'disabled' : `data-profile="${m.uid}"`} style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</button>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
       : `<div class="msg${selected}" data-id="${m.id}"><div class="gut">${new Date(m.ts).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</div><div class="body">${body}</div>${tools}</div>`;
     prev = m;
   }
@@ -155,14 +167,17 @@ function renderMsgs(stick){
 
 function renderMembers(){
   if (!ID) return;
-  const seen = new Map(); seen.set(S.uid, {name: S.name || 'Guest', uid: S.uid, me: true});
-  for (const p of S.peers.values()) if (!seen.has(p.uid)) seen.set(p.uid, p);
-  const rows = [...seen.values()].filter(p => !isBanned(p.uid)).sort((a, b) => (b.uid === ownerUid()) - (a.uid === ownerUid()));
+  const online = onlineUids();
+  const all = knownMembers().filter(p => !isBanned(p.uid));
+  const rows = all.filter(p => online.has(p.uid));
   $('#memCount').textContent = rows.length;
-  let html = rows.map(p => `<div class="mrow member" ${p.me ? '' : `data-mute="${p.uid}" title="Click to mute"`}>${avatarHtml(dn(p.uid, p.name), p.uid, '', true)}<b style="color:${nameColor(p.uid)}">${esc(dn(p.uid, p.name))}${p.me ? ' (you)' : ''}${S.muted.has(p.uid) ? ' · muted' : ''}</b>${p.uid === ownerUid() ? '<span class="tag own">OWNER</span>' : ''}${p.me ? '' : `<button class="ibtn" data-direct="${p.uid}" title="Message ${esc(p.name)}" aria-label="Message ${esc(p.name)}">${ico('dm')}</button>`}</div>`).join('');
+  let html = memberGroups(rows);
   const bots = (S.cfg && onlineUids().has(ownerUid())) ? S.cfg.bots.filter(b => b.on) : [];
   if (bots.length) html += `<div class="cat">Bots — ${bots.length}</div>` + bots.map(b => `<div class="mrow">${avatarHtml(b.name, ownerUid() + b.id, 'botav', true)}<b>${esc(b.name)}</b><span class="tag bot">BOT</span></div>`).join('');
-  $('#memList').innerHTML = html + botMembers();
+  const offline = all.filter(p => !online.has(p.uid));
+  $('#memList').innerHTML = html + botMembers() + (offline.length ?
+    `<div class="cat">Offline — ${offline.length}</div>${offline.map(p=>memberRow(p,false)).join('')}` : '');
+  refreshProfile();
 }
 
 function renderTyping(){
@@ -180,7 +195,7 @@ function setNet(ok, msg){
   $('#meSt').textContent = !S.roomName || ok === false ? 'Offline' : !S.r ? 'Connecting' : n ? 'Connected' : 'Online';
 }
 
-function renderAll(){ renderInbox(); renderChrome(); renderChannels(); renderMsgs(true); renderMembers(); renderTyping(); setNet(); }
+function renderAll(stick=true){ renderInbox(); renderChrome(); renderChannels(); renderMsgs(stick); renderMembers(); renderTyping(); setNet(); }
 
 /* ---------- theme & density ---------- */
 function applyLook(){
@@ -196,21 +211,30 @@ $('#deSeg').onclick = e => { const b = e.target.closest('[data-de]'); if (b) { L
 
 /* ---------- modals ---------- */
 const scrim = $('#scrim');
-function showModal(id){ document.querySelectorAll('.modal').forEach(m => m.hidden = m.id !== id); scrim.classList.add('on'); closeDrawers(); }
+function showModal(id){
+  document.querySelectorAll('.modal').forEach(m => m.hidden = m.id !== id);
+  scrim.classList.add('on'); closeDrawers();
+  const panel = $('#'+id);
+  panel.scrollTop = 0;
+  const body = panel.querySelector('.bd');
+  if (body) body.scrollTop = 0;
+}
 function hideModal(){ if (inboxOpen()) closeDirect(); scrim.classList.remove('on'); }
 function openJoin(){
   const last = LS.get('dixer.last', null) || {};
   $('#jName').value = S.name || ''; $('#jRoom').value = S.roomName || last.room || ''; $('#jPass').value = '';
   $('#jStrat').value = S.roomName ? S.strat : (last.strat || 'auto'); $('#jErr').textContent = '';
   $('#jCancel').hidden = !S.roomName; $('#jCreate').checked = false;
+  $('#jCreate').onchange();
   showModal('mJoin');
-  setTimeout(() => (!$('#jName').value ? $('#jName') : !$('#jRoom').value ? $('#jRoom') : $('#jPass')).focus(), 50);
+  if (innerWidth > 820) setTimeout(() => (!$('#jName').value ? $('#jName') : !$('#jRoom').value ? $('#jRoom') : $('#jPass')).focus(), 50);
 }
 const openBackup = () => { $('#bMsg').textContent = ''; $('#bFile').value = ''; showModal('mBackup'); };
 const openTheme = () => { applyLook(); showModal('mTheme'); };
 scrim.addEventListener('mousedown', e => { if (e.target === scrim && S.roomName) hideModal(); });
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) hideModal(); });
 $('#jCancel').onclick = hideModal;
+$('#jCreate').onchange = () => $('#jGo').textContent = $('#jCreate').checked ? 'Create room' : 'Join room';
 
 $('#jGo').onclick = async () => {
   const name = $('#jName').value.trim(), room = $('#jRoom').value.trim().toLowerCase().replace(/\s+/g, '-');
@@ -243,17 +267,24 @@ $('#bFile').onchange = async e => {
   }
   catch(err){ $('#bMsg').style.color = 'var(--bad)'; $('#bMsg').textContent = 'Import failed: ' + err.message; }
 };
-$('#setBtn').onclick = $('#whoBtn').onclick = () => {
+$('#whoBtn').onclick = () => { if (ID) openProfile(S.uid); };
+$('#setBtn').onclick = () => {
   $('#sName').value = S.name;
-  $('#sInfo').textContent = S.roomName ? `Room: ${S.roomName} · ${S.hasPass ? 'AES-GCM encrypted' : 'unencrypted'} · ${S.strat}` : 'Not in a room.';
+  $('#sBio').value = S.bio;
+  $('#sBio').oninput = () => $('#bioCount').textContent = $('#sBio').value.length + '/240';
+  $('#sBio').oninput();
+  $('#sInfo').textContent = S.commons ? COMMONS.title : (S.roomName || 'Not in a room');
   showModal('mSet');
 };
-$('#sSave').onclick = () => { const n = $('#sName').value.trim(); if (n) renameSelf(n); hideModal(); };
+$('#sSave').onclick = () => { const n = $('#sName').value.trim(); if (!n) return toast('Enter a display name.');
+  S.bio = $('#sBio').value.trim(); LS.set(profileKey('bio'),S.bio);
+  renameSelf(n); hideModal(); };
 $('#sLeave').onclick = async () => { await leaveRoom(); openJoin(); };
 $('#sWipe').onclick = async () => {
-  if (!S.dbKey || !confirm('Delete channel messages and DMs for this room from this device? Peers keep their copies.')) return;
+  if (!S.dbKey || !confirm('Clear messages, DMs and remembered members for this room on this device? Peers keep their copies.')) return;
   await DB.clearDirect(S.uid,S.dbKey); direct?.threads.clear(); renderInbox();
-  await DB.wipe(S.dbKey); S.msgs = new Map(); S.unread.clear(); renderChannels(); renderMsgs(true); hideModal();
+  S.people.clear(); savePeople();
+  await DB.wipe(S.dbKey); S.msgs = new Map(); S.unread.clear(); renderAll(); hideModal();
 };
 
 /* ---------- drawers (mobile) / member list (desktop) ---------- */
@@ -264,6 +295,18 @@ $('#membtn').onclick = () => {
   else document.body.classList.toggle('nomem');
 };
 $('#veil').onclick = closeDrawers;
+$('#closePeople').onclick = closeDrawers;
+function closeSearch(){
+  $('#top').classList.remove('searching');
+  if ($('#searchIn').value) { $('#searchIn').value=''; renderMsgs(true); }
+  $('#searchIn').blur();
+}
+$('#mobileSearch').onclick = () => { $('#top').classList.add('searching'); $('#searchIn').focus(); };
+$('#endSearch').onclick = closeSearch;
+$('#searchIn').onkeydown = e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSearch(); }
+  else if (e.key === 'Enter') e.target.blur();
+};
 (() => {  // edge swipes: from left edge opens channels, from right edge opens members; swipe back closes
   let x0, y0, t0;
   document.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, {passive:true});
@@ -277,17 +320,27 @@ $('#veil').onclick = closeDrawers;
     x0 = null;
   }, {passive:true});
 })();
-function fitVH(){ document.documentElement.style.setProperty('--vh', (window.visualViewport ? visualViewport.height : innerHeight) + 'px'); window.scrollTo(0,0); }
+let sizing = false;
+function fitVH(){
+  if (sizing || window.visualViewport?.scale > 1) return;
+  sizing = true;
+  const stick = isNearBottom();
+  requestAnimationFrame(()=>{
+    sizing = false;
+    const height = Math.round(window.visualViewport?.height || innerHeight);
+    document.documentElement.style.setProperty('--vh',height+'px');
+    if (stick) msgsEl.scrollTop = msgsEl.scrollHeight;
+    if (document.activeElement === $('#dmInput')) $('#dmLog').scrollTop = $('#dmLog').scrollHeight;
+    if (window.scrollY) window.scrollTo(0,0);
+  });
+}
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitVH); visualViewport.addEventListener('scroll', fitVH); }
 addEventListener('resize', fitVH); fitVH();
 
 $('#memList').addEventListener('click', e => {
   const dm = e.target.closest('[data-direct]');
   if (dm) return openInbox(dm.dataset.direct);
-  const r = e.target.closest('[data-mute]'); if (!r) return; const u = r.dataset.mute;
-  if (S.muted.has(u)) { S.muted.delete(u); toast('Unmuted'); }
-  else if (confirm('Mute this person on this device? You will no longer see their messages.')) { S.muted.add(u); toast('Muted — you can unmute from the member list'); }
-  LS.set('dixer.mute', [...S.muted]); renderInbox(); renderMsgs(); renderMembers();
+
 });
 $('#commonsBtn').onclick = async () => {
   if (S.commons) return closeDrawers();
@@ -303,11 +356,11 @@ const guestName = () => 'Guest' + String(Math.floor(Math.random() * 9000) + 1000
 $('#chans').addEventListener('click', e => {
   if (e.target.closest('#toggleChannels')) { collapsed = !collapsed; return renderChannels(); }
   const b = e.target.closest('[data-ch]'); if (!b) return;
-  S.ch = b.dataset.ch; S.unread.delete(S.ch); $('#searchIn').value = ''; renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
+  S.ch = b.dataset.ch; S.unread.delete(S.ch); $('#searchIn').value = ''; closeSearch(); renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
 });
 $('#searchIn').addEventListener('input', () => renderMsgs(true));
 msgsEl.addEventListener('click', e => {
-  if (e.target.closest('.botResult,[data-react],[data-emoji]')) return;
+  if (e.target.closest('.botResult,[data-react],[data-emoji],[data-profile]')) return;
   const jump = e.target.closest('[data-jump]');
   if (jump) return jumpToMessage(jump.dataset.jump);
   const reply = e.target.closest('[data-reply]');
@@ -331,6 +384,11 @@ $('#lightbox').onclick = () => $('#lightbox').classList.remove('on');
 const input = $('#input'); let pendingImg = null;
 $('#cancelReply').onclick = () => { setReply(null); input.focus(); };
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && scrim.classList.contains('on') && !e.isComposing) {
+    if (!$('#mRole').hidden) $('#roleCancel').click();
+    else if (document.querySelector('#mRoom:not([hidden]),#mProfile:not([hidden]),#mSet:not([hidden])')) hideModal();
+    return;
+  }
   if (e.key === 'Escape' && $('#reactPicker').hidden && S.replyTo && !scrim.classList.contains('on') && !$('#lightbox').classList.contains('on')) {
     $('#cancelReply').click();
   }
@@ -345,6 +403,8 @@ async function submit(){
   if (t.trim() === '/help') { input.value = ''; grow(); picker.hidden = true; return directory(); }
   picker.hidden = true;
   if (t.trim().length > 4000) return toast('Messages can be up to 4,000 characters');
+  const problem = postingError(S.uid,{img:pendingImg,text:t.trim()});
+  if (problem) return toast(problem);
   const img = pendingImg, replyTo = S.replyTo;
   input.value = ''; grow(); clearPreview(); setReply(null);
   if (replyTo) $('#searchIn').value = '';
@@ -354,6 +414,7 @@ input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey &&
 $('#sendBtn').onclick = () => { submit(); input.focus(); };
 $('#attBtn').onclick = () => $('#file').click();
 async function takeImage(f){
+  if (!allowed(S.uid,'attach')) return toast('Your roles do not allow images.');
   try { pendingImg = await compressImage(f); $('#preview').innerHTML = `<div class="pv"><img src="${pendingImg}" alt=""><button class="ibtn" id="pvx" title="Remove">${ico('x')}</button></div>`; $('#preview').classList.add('on'); $('#pvx').onclick = clearPreview; }
   catch(err){ toast(err.message); }
 }

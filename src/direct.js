@@ -63,6 +63,7 @@ async function receiveDirect(packet,route){
   if (!session || !p?.directKey || !dmRoutes(p.uid).includes(p)) return;
   const m = await open(p.directKey,packet);
   if (session !== direct || !m || m.uid !== p.uid || m.to !== session.me || !dmRoutes(p.uid).includes(p)) return;
+  if (m.moderate) return handleModeration(p.uid,m);
   const thread = dmThread(p.uid);
   if (m.ack) {
     const prev = thread.get(m.ack);
@@ -83,4 +84,23 @@ async function receiveDirect(packet,route){
   }
   const ack = await seal(p.directKey,{uid:session.me,to:p.uid,ack:m.id});
   if (direct === session) await p.sendDirect(ack);
+}
+
+// Delegated actions go straight to the owner. Only the owner can sign a
+// deletion for another author or change the room's ban list.
+async function requestModeration(moderate,target){
+  const owner = dmRoutes(ownerUid())[0];
+  if (!owner) return toast('The room owner must be connected to process this action.');
+  const request = {uid:S.uid,to:owner.uid,moderate,target,version:S.cfg.v};
+  try { await owner.sendDirect(await seal(owner.directKey,request)); }
+  catch { toast('Could not reach the room owner.'); }
+}
+async function handleModeration(uid,{moderate,target,version}){
+  if (!isOwner() || version !== S.cfg.v || typeof target !== 'string') return;
+  if (moderate === 'remove') {
+    const m = S.msgs.get(target);
+    if (m && !m.del && canModerate(uid,m.uid,'remove')) await deleteMessage(m.id);
+  } else if (moderate === 'ban' && /^[0-9a-f]{16}$/.test(target) && !isBanned(target) && canModerate(uid,target,'ban')) {
+    if (await updateCfg(c => c.banned.push(target))) renderAll();
+  }
 }

@@ -23,10 +23,9 @@ function directory(key){
 $('#botsBtn').onclick = $('#botsTop').onclick = () => directory();
 $('#manageBots').onclick = () => {
   if (S.commons) {
-    openJoin(); $('#jRoom').value = ''; $('#jCreate').checked = true; $('#jRoom').focus();
+    openJoin(); $('#jRoom').value = ''; $('#jCreate').checked = true; $('#jCreate').onchange(); $('#jRoom').focus();
   } else {
-    openRoom();
-    $('#botSettings')?.scrollIntoView({block:'start'});
+    openRoom('bots');
   }
 };
 

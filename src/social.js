@@ -1,11 +1,13 @@
-function reactionBar(id,targets){
+function reactionBar(id,targets,interactive=true){
   const buttons = [];
   for (const [emoji,people] of targets.get(id) || []) {
     if (!people.size) continue;
     const names = [...people].map(([uid,name]) => uid === S.uid ? 'You' : dn(uid,name)).join(', ');
-    buttons.push(`<button data-emoji="${emoji}" data-for="${id}" aria-pressed="${people.has(S.uid)}" title="${esc(names)}">${emoji} <b>${people.size}</b></button>`);
+    buttons.push(`<button ${interactive?'':'disabled'} data-emoji="${emoji}" data-for="${id}" aria-pressed="${people.has(S.uid)}" title="${esc(names)}">${emoji} <b>${people.size}</b></button>`);
   }
-  return buttons.length ? `<div class="reactions">${buttons.join('')}<button data-react="${id}" aria-label="Add reaction">${ico('react')}</button></div>` : '';
+  if (!buttons.length) return '';
+  if (interactive) buttons.push(`<button data-react="${id}" aria-label="Add reaction">${ico('react')}</button>`);
+  return `<div class="reactions">${buttons.join('')}</div>`;
 }
 
 const reactPicker = $('#reactPicker');
@@ -49,6 +51,7 @@ document.addEventListener('click',e => {
   hideReactions();
   if (!btn) return;
   const peer = btn.closest('#dmLog') ? direct?.selected : null;
+  if (!peer && !choice?.peer && !allowed(S.uid,'react')) return toast('Your roles do not allow reactions.');
   if (btn.dataset.react) return showReactions(btn,peer);
   if (btn.dataset.emoji) return toggleReaction({id:btn.dataset.for,peer,room:S.dbKey},btn.dataset.emoji);
   if (choice) toggleReaction(choice,btn.dataset.pick);
@@ -126,7 +129,7 @@ function renderInbox(stick=false){
   $('#dmAttachment').hidden = !draft.img;
   if (draft.img) $('#dmAttachment img').src = draft.img;
   else $('#dmAttachment img').removeAttribute('src');
-  $('#dmPerson').innerHTML = `${avatarHtml(peer.name,uid,'',online)}<span><b>${esc(dn(uid,peer.name))}</b><small>${online ? 'Online' : 'Unavailable'} · ${uid}</small></span>`;
+  $('#dmPerson').innerHTML = `<button class="person" data-profile="${uid}">${avatarHtml(peer.name,uid,'',online)}<span><b>${esc(dn(uid,peer.name))}</b><small>${online ? 'Online' : 'Unavailable'} · ${uid}</small></span></button>`;
   const messages = [...dmThread(uid).values()].sort(chronological);
   const targets = reactionIndex(messages);
   const posts = messages.filter(m => !m.reaction);
@@ -136,10 +139,10 @@ function renderInbox(stick=false){
       const grouped = continuesGroup(posts[i-1],m);
       const status = m.uid === S.uid ? m.delivered ? 'Delivered' : 'Unconfirmed' : '';
       const stamp = fmtTime(m.ts) + (status ? ' · ' + status : '');
-      const header = grouped ? '' : `<b style="color:${nameColor(m.uid)}">${esc(m.name)}</b> <small>${stamp}</small>`;
+      const header = grouped ? '' : `<button class="au" data-profile="${m.uid}" style="color:${nameColor(m.uid)}">${esc(m.name)}</button> <small>${stamp}</small>`;
       const receipt = status ? `<small class="dmStatus" title="${stamp}"><span>${status}</span>${m.delivered ? ico('check') : '…'}</small>` : '';
       return `<div class="dmLine${grouped ? ' grouped' : ''}">
-        ${grouped ? receipt : avatarHtml(m.name,m.uid)}
+        ${grouped ? receipt : avatarHtml(m.name,m.uid,'',false,true)}
         <div class="dmBody" title="${stamp}">${header}
           <div class="dmText">${linkify(m.text)}</div>${m.img ? `<img class="dmImage" alt="Direct attachment" src="${esc(m.img)}">` : ''}
           ${reactionBar(m.id,targets)}</div><button class="ibtn" data-react="${m.id}" aria-label="Add reaction">${ico('react')}</button></div>`;

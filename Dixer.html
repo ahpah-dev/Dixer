@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -468,6 +468,203 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
   #netTxt{display:none}
   #mBots .ft .btn{font-size:13px;padding-inline:10px}
 }
+/* Dialog hierarchy and shared controls */
+#scrim{height:var(--vh);bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.modal{overscroll-behavior:contain;box-shadow:0 20px 72px #0006;border-color:var(--outline)}
+.modal:not([hidden]):not(#mDirect){display:flex;flex-direction:column;overflow:hidden}
+.modal>.hd,.modal>.ft,.panelTabs{flex:none}
+.modal>.bd{overflow:auto;min-height:0;overscroll-behavior:contain;padding:12px 22px 22px;scroll-padding-block:14px}
+.modal>.hd{padding:22px 22px 18px;background:linear-gradient(115deg,var(--chip),transparent);text-align:left;border-bottom:1px solid var(--outline)}
+.modal>.hd h1,.modal>.hd h2{font-size:21px;letter-spacing:-.5px;line-height:1.25;overflow-wrap:anywhere}
+.modal>.hd .lg{float:left;margin:0 14px 4px 0;border-radius:15px;width:50px;height:50px;background:var(--acc);box-shadow:none}
+.modal>.hd .lg svg{width:30px;height:30px}
+.modal>.hd p{overflow-wrap:anywhere;font-size:13px}
+.modal>.ft{border-top:1px solid var(--outline);padding:14px 22px;background:var(--side)}
+.modal .btn{font-size:14px;min-height:38px;border-radius:9px;padding-inline:15px}
+.modal label,.modal .lab,.rm-sec{letter-spacing:.045em;font-size:11px;color:var(--mut)}
+.modal input:not([type=checkbox]):not([type=color]):not([type=file]),.modal select,.modal textarea{background:var(--input);border-color:var(--outline);color:var(--head)}
+.modal input:not([type]):focus,.modal input[type=password]:focus,.modal textarea:focus,.modal select:focus{outline:2px solid var(--tint);outline-offset:1px}
+.modal details{border-top:1px solid var(--outline);margin-top:16px;padding-top:14px}
+.modal summary{cursor:pointer;font-weight:600;color:var(--txt);font-size:14px}
+.modal summary:hover{color:var(--head)}
+.modal details[open] summary{margin-bottom:12px}
+.modal textarea{display:block;resize:vertical;min-height:72px;max-height:220px;border:1px solid var(--outline);border-radius:10px;width:100%;padding:11px;font:inherit}
+.modal .err:empty{display:none}
+.modal .hint{color:var(--mut);line-height:1.45;font-size:13px}
+.modal .dismiss{float:right;margin-top:-5px}
+button:disabled{opacity:.5;cursor:default}
+#jGo{flex:1}
+#jCommons{background:var(--chip);color:var(--tint)}
+#jCancel[hidden],.modal [hidden],#roleError:empty{display:none!important}
+#thSeg button{font-size:14px;border-radius:12px;height:68px}
+#thSeg button.on{box-shadow:0 0 0 2px var(--tint);border:2px solid var(--modal)}
+#thSeg [data-th=dark]{background:#22232b}
+#thSeg button:not([data-th=light]){color:white}
+#bioCount{float:right;color:var(--mut);letter-spacing:0;font-weight:500}
+#bFile{width:100%;color:var(--mut);font:inherit;font-size:13px}
+#bFile::file-selector-button{font:inherit;font-weight:600;background:var(--chip);border:1px solid var(--outline);color:var(--head);padding:10px 14px;border-radius:9px;cursor:pointer;margin-right:10px}
+#bFile::file-selector-button:hover{background:var(--hover)}
+#mJoin .chk{letter-spacing:0;min-height:32px}
+#sWipe,.btn.dangerText{color:var(--bad)}
+#sWipe:hover,.btn.dangerText:hover{background:var(--chip)}
+#toast{pointer-events:none;border:1px solid #ffffff24;font-size:14px;box-shadow:0 5px 20px #0004;bottom:calc(100% - var(--vh) + 84px)}
+
+/* Member directory */
+.peopleHead{display:flex;align-items:center;gap:8px;padding:0 8px 11px;height:46px;border-bottom:1px solid var(--outline);color:var(--head)}
+.peopleHead strong{font-size:15px}
+.peopleHead>span{background:var(--sel);border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+#closePeople,#mobileSearch,#endSearch{display:none}
+.member{gap:6px;padding:4px 6px}
+.person{flex:1;min-width:0;display:flex;gap:10px;text-align:left;align-items:center;min-height:40px}
+.person>span,.memberSetting>span,.roleRow button>span:last-child{min-width:0;flex:1}
+.person b,.person small,.memberSetting small,.roleRow b,.roleRow small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.person small,.memberSetting small,.roleRow small,.roleCheck small{font-size:12px;color:var(--mut);font-weight:400;line-height:1.35}
+.member.offline .person .avatar{filter:grayscale(.75);opacity:.7}
+.member.offline .person b{color:var(--mut)!important}
+.member .ibtn{flex:none}
+#mem .cat{overflow-wrap:anywhere}
+.au{text-align:left;font-weight:650;overflow-wrap:anywhere}
+.au:disabled{opacity:1}
+.au:not(:disabled):hover{text-decoration:underline}
+.avatar[data-profile]:hover{box-shadow:0 0 0 2px var(--tint)}
+#dmPerson .person{max-width:100%}
+#dmPerson .person b{font-size:15px}
+#cbox textarea:disabled{cursor:default}
+#cbox:has(textarea:disabled) button{display:none}
+
+/* Profile popover */
+#mProfile:not([hidden]){width:min(400px,100%);display:block;overflow-y:auto}
+.profileCover{height:110px;position:relative}
+.profileCover>svg{width:100%;height:100%;display:block}
+.profileCover .dismiss{position:absolute;top:16px;right:12px;background:#15152699;color:white;border-radius:50%}
+.profileMain{padding:0 22px 22px}
+.profilePic{width:80px;height:80px;border:6px solid var(--modal);margin:-42px 0 8px -4px;font-size:30px}
+.profilePic .st{width:16px;height:16px;bottom:0;right:-3px;border:5px solid var(--modal)}
+.profileMain h2{margin:0;overflow-wrap:anywhere;font-size:24px;letter-spacing:-.6px}
+.profileId{font:12px ui-monospace,monospace;color:var(--mut);margin:3px 0 15px;user-select:all}
+.profileButtons{display:flex;gap:8px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--outline)}
+.profileButtons .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.profileButtons .btn:first-child{flex:1}
+.profileButtons .i{width:17px;height:17px}
+.profileMain .bio{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.roleChips,.swatches{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.roleChip{display:inline-flex;align-items:center;min-width:0;max-width:100%;gap:7px;background:color-mix(in srgb,var(--role) 11%,var(--input));border:1px solid color-mix(in srgb,var(--role) 30%,transparent);border-radius:20px;padding:4px 10px;color:var(--head);font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.roleChip i{width:10px;height:10px;border-radius:50%;background:var(--role);flex:none}
+.lastSeen{display:flex;gap:10px;align-items:center;padding-top:16px;margin-top:18px;border-top:1px solid var(--outline);color:var(--mut);font-size:13px}
+.lastSeen b{display:block;color:var(--txt)}
+.profileMain>small{display:block;margin:5px 0 0 30px;color:var(--mut);font-size:12px}
+#profileBack{margin-top:16px}
+#allRoles{margin-top:8px}
+
+/* Room and role editor */
+#mRoom,#mRole{width:min(560px,100%)}
+#mRoom:not([hidden]):has(#rmTabs button),#mRole:not([hidden]){height:min(650px,100%)}
+#mRoom .bd,#mRole .bd{flex:auto}
+.panelTabs{padding:0 14px;display:flex;gap:8px;border-bottom:1px solid var(--outline);background:var(--chip)}
+.panelTabs:empty{display:none}
+.panelTabs button{flex:1;padding:13px 6px 11px;color:var(--mut);font-size:14px;font-weight:600;border-bottom:3px solid transparent}
+.panelTabs button[aria-pressed=true]{border-color:var(--acc);color:var(--head)}
+.panelTabs button:hover{color:var(--head)}
+.roleHeading{display:flex;align-items:center;gap:12px;padding:6px 0 14px}
+.roleHeading h3{margin:0 0 3px;color:var(--head);font-size:17px}
+.roleHeading p{margin:0;color:var(--mut);font-size:13px}
+.roleHeading button{white-space:nowrap;flex:none}
+.roleRow,.memberSetting,.rm-row,.rm-card{background:var(--chip);border:1px solid var(--outline);border-radius:12px}
+.roleRow,.memberSetting{display:flex;align-items:center;padding:8px 10px;gap:6px;width:100%;margin-bottom:7px}
+.memberSetting,.roleRow [data-role-edit]:first-child{display:flex;align-items:center;gap:12px;text-align:left;min-width:0;flex:1}
+.memberSetting span{overflow-wrap:anywhere}
+.roleRow:hover,.memberSetting:hover{background:var(--hover)}
+.roleRow button:first-child>span:first-child{height:38px;width:38px;display:grid;place-items:center;color:var(--role);background:color-mix(in srgb,var(--role) 15%,transparent);border-radius:11px}
+.roleRow .up svg{transform:rotate(180deg)}
+.roleRow .ibtn:disabled{opacity:.2}
+.memberSetting>.i{color:var(--mut);transform:rotate(-90deg);width:16px}
+#roleError{padding:0 22px 12px}
+#deleteRole{margin-right:auto}
+.swatches{padding-top:5px;gap:10px}
+.swatches input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.swatches input[type=color]::-webkit-color-swatch{border:2px dashed var(--mut);border-radius:12px}
+.swatches button,.swatches input[type=color]{width:36px!important;height:36px;border:0;border-radius:12px;padding:0!important;display:grid;place-items:center;cursor:pointer}
+.swatches button .i{display:none}
+.swatches button.picked .i{display:block;color:#15151b}
+.swatches button.picked{outline:2px solid var(--head);outline-offset:1px}
+#rolePreview{padding:18px;margin-block:18px;border:1px dashed var(--outline);background:var(--chip);border-radius:11px;display:grid;place-items:center}
+.modal label.permission,.modal label.roleCheck{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;color:var(--txt);text-transform:none;letter-spacing:0;font-weight:500;margin:0;padding:14px 0;border-bottom:1px solid var(--outline)}
+.modal label.roleCheck span:not(.roleChip){min-width:0;overflow-wrap:anywhere}
+.modal label.roleCheck small{display:block}
+.permission input,.roleCheck input[data-member]{margin-left:auto;flex:none}
+.modal .permission input[type=checkbox]{appearance:none;position:relative;width:40px;height:24px;cursor:pointer;border-radius:16px;background:var(--sel);border:1px solid var(--outline)}
+.permission input:after{content:"";display:block;position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:white}
+.modal .permission input[type=checkbox]:checked{background:var(--acc)}
+.permission input:checked:after{left:19px}
+@media(max-width:820px){
+  #mobileSearch,#closePeople{display:grid}
+  #closePeople{margin-left:auto}
+  #botsTop{display:none}
+  #top.searching>*,#top.searching>.grow{display:none}
+  #top.searching #search{display:flex;height:40px;flex:1;width:auto;transition:none}
+  #top.searching #searchIn{font-size:16px}
+  #top.searching #endSearch{display:block;font-size:14px;padding:8px}
+  #top .ibtn,.member [data-direct],.modal .ibtn{width:40px;height:40px}
+  #top{padding-inline:5px;gap:3px}
+  #top b{flex:0 1 auto;min-width:0;max-width:none}
+  #mem,#side,#rail{height:var(--vh);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  #mem{width:min(315px,88vw);overscroll-behavior:contain}
+  #side{width:min(288px,calc(91vw - 64px))}
+  #me{flex-shrink:0}
+  .person,.chan,.qrow{min-height:43px}
+  .msg .tools button{width:42px;height:40px}
+  #composer{padding:0 8px}
+  #preview img{max-height:min(80px,15vh);max-width:70vw;object-fit:contain}
+  #emoji{max-height:calc(var(--vh) * .46);max-width:calc(100% - 16px);right:8px}
+  #scrim{padding:12px;background:#02030a96;backdrop-filter:none}
+  #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));width:max-content;text-align:center}
+}
+@media(max-width:600px){
+  #scrim{padding:calc(8px + env(safe-area-inset-top)) 0 0;align-items:end}
+  .modal:not([hidden]),#mDirect:not([hidden]),#mProfile:not([hidden]){width:100%;max-height:100%;border-radius:22px 22px 0 0;border-bottom:none}
+  #mDirect:not([hidden]){height:100%;padding-bottom:env(safe-area-inset-bottom)}
+  .modal>.hd{padding:18px 16px 13px}
+  .modal>.hd h1,.modal>.hd h2{font-size:19px}
+  .modal>.bd{padding:10px 16px 16px}
+  .modal>.ft{padding:10px 14px calc(12px + env(safe-area-inset-bottom));gap:6px}
+  .modal .btn{min-height:42px;padding-inline:12px;font-size:14px}
+  .modal textarea{font-size:16px}
+  .panelTabs{padding:0 9px;gap:4px}
+  .panelTabs button{font-size:13px}
+  .profileMain{padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+  .profileCover{height:102px}
+  .roleRow{gap:0;padding-inline:7px}
+  .roleRow button:first-child{gap:7px}
+  .roleRow .ibtn{width:35px}
+  .swatches{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;gap:10px 4px}
+  .roleHeading button{font-size:13px}
+  .rm-row:has([data-chname]),.rm-row:has([data-rt]){display:grid;grid-template-columns:1fr auto}
+  .rm-row:has([data-chname])>span{display:none}
+  .rm-row input[data-chname],.rm-row input[data-rt]{max-width:none!important}
+  .rm-row input[data-chtopic],.rm-row input[data-rr]{grid-row:2;grid-column:1/-1}
+  .modal .ft .btn{flex:1;white-space:nowrap}
+  #mJoin .ft,#mBots .ft{display:grid;grid-template-columns:1fr 1fr}
+  #jGo,#manageBots{grid-column:1/-1}
+  #jCancel[hidden]+#jCommons,#mBots .ft:has(#createBot[hidden]) [data-close]{grid-column:1/-1}
+  #mJoin .ft #jGo{grid-row:1}
+  #mJoin .hd .lg{display:none}
+}
+@media(max-height:500px){
+  .modal>.hd{padding:10px 14px}
+  .modal>.hd p,.modal>.hd .lg{display:none}
+  .modal>.ft{padding-block:7px}
+  .modal .btn{min-height:34px;padding-block:6px}
+  #quick{display:grid;grid-template-columns:1fr 1fr;padding:4px 0}
+  .qrow{font-size:12px;padding:4px;min-height:32px;gap:4px}
+  #side .qrow .i{display:none}
+  #me{margin:3px;height:46px}
+  #roomhead{height:40px}
+  #cbox textarea{max-height:calc(var(--vh) * .28)}
+  #typing:empty{height:env(safe-area-inset-bottom)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -535,6 +732,9 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
 </svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1zM13 6l5 5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-dm" viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-6 4V7a3 3 0 0 1 3-3Z"/><path d="M8 10h8m-8 4h4"/></symbol>
   <symbol id="i-react" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M8 14q4 5 8 0M9 10h.01M15 10h.01M19 2v6m-3-3h6"/></symbol>
   <symbol id="i-dixer" viewBox="0 0 32 32"><path d="M4 3h11a13 13 0 1 1 0 26H4l7-10H5l7-12H4zm15 4L12 16h6l-5 9a9 9 0 0 0 6-18Z" fill-rule="evenodd"/></symbol>
@@ -606,8 +806,10 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
       <button id="netpill"><i></i><span id="netTxt">offline</span></button>
       <button class="ibtn" id="inboxTop" aria-label="Direct messages" title="Direct messages"><svg class="i"><use href="#i-dm"/></svg><span class="dmBadge" hidden></span></button>
       <button class="ibtn" id="botsTop" aria-label="Bot directory" title="Bot directory"><svg class="i"><use href="#i-bot"/></svg></button>
+      <button class="ibtn" id="mobileSearch" aria-label="Search messages"><svg class="i"><use href="#i-search"/></svg></button>
       <button class="ibtn" id="membtn" aria-label="Members" title="Member list"><svg class="i"><use href="#i-users"/></svg></button>
-      <label id="search"><svg class="i"><use href="#i-search"/></svg><input id="searchIn" placeholder="Search" autocomplete="off"></label>
+      <label id="search"><svg class="i"><use href="#i-search"/></svg><input id="searchIn" type="search" placeholder="Search" autocomplete="off"></label>
+      <button id="endSearch">Cancel</button>
     </header>
     <div id="msgs"></div>
     <div id="preview"></div>
@@ -631,11 +833,13 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
     <div id="typing"></div>
   </section>
 
-  <aside id="mem"><div class="cat">Online — <span id="memCount">1</span></div><div id="memList"></div></aside>
+  <aside id="mem"><div class="peopleHead"><strong>Members</strong><span id="memCount">1</span><button class="ibtn" id="closePeople" aria-label="Close members"><svg class="i"><use href="#i-x"/></svg></button></div><div id="memList"></div></aside>
   <div id="veil"></div>
 </div>
 
 <div id="scrim">
+  <section class="modal" id="mProfile" role="dialog" aria-label="Member profile" hidden></section>
+  <form class="modal" id="mRole" role="dialog" aria-label="Role editor" hidden></form>
   <div class="modal" id="mDirect" hidden role="dialog" aria-label="Direct messages">
     <div class="dmList"><h2>Direct Messages</h2><div id="contacts"></div></div>
     <section id="dmThread">
@@ -673,33 +877,36 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
     <div class="ft"><button class="btn sec" type="button" id="cancelBot">Cancel</button><button class="btn" type="submit" id="saveBot">Save bot</button></div>
   </form>
   <div class="modal" id="mJoin" hidden>
-    <div class="hd"><div class="lg"><svg class="i f"><use href="#i-bolt"/></svg></div><h1>Welcome to Dixer</h1><p class="sub">Serverless P2P chat. No accounts. Share the room name (and password) with friends.</p></div>
+    <div class="hd"><div class="lg"><svg class="i f"><use href="#i-dixer"/></svg></div><h1>Join or create a room</h1><p class="sub">Use the same room name and password as your friends.</p></div>
     <div class="bd">
       <label for="jName">Display name</label><input id="jName" maxlength="24" autocomplete="nickname" placeholder="Your name">
       <label for="jRoom">Room name</label><input id="jRoom" maxlength="48" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. the-crew">
-      <label for="jPass">Room password (optional, enables AES-GCM)</label><input id="jPass" type="password" autocomplete="off" placeholder="Leave empty for an open room">
-      <label class="chk"><input type="checkbox" id="jCreate"> Create this room (I become the owner)</label>
+      <label for="jPass">Room password (optional)</label><input id="jPass" type="password" autocomplete="off" placeholder="Leave empty for an open room">
+      <label class="chk"><input type="checkbox" id="jCreate"> Create a room I own</label>
+      <details><summary>Connection options</summary>
       <label for="jStrat">Signaling</label>
       <select id="jStrat"><option value="auto">Auto (Nostr + BitTorrent, most reliable)</option><option value="nostr">Nostr relays only</option><option value="torrent">BitTorrent trackers</option></select>
-      <div class="hint">Peers must use the same room name, password and signaling to find each other.</div>
+      <div class="hint">A password enables AES-GCM encryption. Use the same connection option as your friends.</div>
+      </details>
       <div class="err" id="jErr"></div>
     </div>
     <div class="ft"><button class="btn sec" id="jCancel" hidden>Cancel</button><button class="btn sec" id="jCommons">Join Dixer Commons</button><button class="btn full" id="jGo">Join room</button></div>
   </div>
 
   <div class="modal" id="mTheme" hidden>
-    <div class="hd"><div class="lg"><svg class="i"><use href="#i-palette"/></svg></div><h2>Customize Your App</h2><p class="sub">Pick a theme and how much space you want. Change it any time.</p></div>
+    <div class="hd"><h2>Appearance</h2><p class="sub">Choose the look and spacing of your chats.</p></div>
     <div class="bd">
       <div class="lab">Theme</div>
-      <div class="seg t4" id="thSeg"><button data-th="light" aria-label="Light"></button><button data-th="ash" aria-label="Ash"></button><button data-th="dark" aria-label="Dark"><span class="nw">NEW</span></button><button data-th="onyx" aria-label="Onyx"><span class="nw">NEW</span></button></div>
-      <div class="lab">UI Density <span style="color:var(--acc)">NEW</span></div>
+      <div class="seg t4" id="thSeg"><button data-th="light">Light</button><button data-th="ash">Ash</button><button data-th="dark">Dark</button><button data-th="onyx">Onyx</button></div>
+      <div class="lab">Message spacing</div>
       <div class="seg t3" id="deSeg"><button data-de="compact">Compact</button><button data-de="default">Default</button><button data-de="spacious">Spacious</button></div>
     </div>
     <div class="ft"><button class="btn" data-close>Apply</button></div>
   </div>
 
   <div class="modal" id="mRoom" hidden>
-    <div class="hd"><h2 id="rmTitle">Room</h2><p class="sub" id="rmSub"></p></div>
+    <div class="hd"><button class="ibtn dismiss" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button><h2 id="rmTitle">Room</h2><p class="sub" id="rmSub"></p></div>
+    <nav class="panelTabs" id="rmTabs" aria-label="Room settings"></nav>
     <div class="bd" id="rmBody"></div>
     <div class="ft"><button class="btn" data-close>Done</button></div>
   </div>
@@ -725,13 +932,16 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
   </div>
 
   <div class="modal" id="mSet" hidden>
-    <div class="hd"><h2>Settings</h2></div>
+    <div class="hd"><h2>My profile</h2><p class="sub" id="sInfo"></p></div>
     <div class="bd">
       <label for="sName">Display name</label><input id="sName" maxlength="24">
-      <div class="hint" id="sInfo"></div>
-      <div class="lab">Account</div><div id="acctBox"></div>
+      <label for="sBio">About me <span id="bioCount"></span></label>
+      <textarea id="sBio" maxlength="240" rows="4" placeholder="Tell people a little about yourself"></textarea>
+      <p class="hint">Your bio is shared with people in this room. Your display name applies across rooms.</p>
+      <details><summary>Account and password</summary><div id="acctBox"></div></details>
+      <details><summary>Room and local data</summary><div class="actions"><button class="btn sec" id="sLeave">Leave room</button><button class="btn sec" id="sWipe">Clear local history</button></div></details>
     </div>
-    <div class="ft"><button class="btn sec" id="sLeave">Leave room</button><button class="btn sec" id="sWipe">Clear this room locally</button><button class="btn" id="sSave">Save</button></div>
+    <div class="ft"><button class="btn sec" data-close>Cancel</button><button class="btn" id="sSave">Save changes</button></div>
   </div>
 </div>
 <div id="lightbox"><img alt=""></div>
@@ -911,6 +1121,7 @@ async function loadStrategy(k){
 const S = {
   get uid(){ return ID ? ID.uid : null; },
   name: LS.get('dixer.name', ''),
+  bio: '', people: new Map(),
   ch: 'general', unread: new Map(), replyTo: null,
   roomName: null, dbKey: null, key: null, strat: 'auto', hasPass: false,
   r: null, send: null, sendHello: null, sendSync: null, sendTyping: null, sendCfg: null,
@@ -959,11 +1170,53 @@ function dn(uid, name){
 }
 
 /* ---------- signed room config (owner = whoever holds the key that created the room) ---------- */
-const cfgPayloadFor = (room, c) => JSON.stringify(['c', room, c.v, c.created, c.owner, c.channels, c.bots, c.banned]);
+const PERMISSIONS = {
+  send:'Send messages', attach:'Attach images', react:'Add reactions', poll:'Create polls',
+  remove:'Delete messages', ban:'Ban members'
+};
+const EVERYONE = {id:'everyone',name:'@everyone',color:'#999baa',hoist:false,members:[],permissions:['send','attach','react','poll']};
+const roomRoles = () => S.cfg?.roles || [EVERYONE];
+const assignedRoles = uid => roomRoles().filter(r => r.id !== 'everyone' && r.members.includes(uid));
+const rank = uid => uid === ownerUid() ? -1 : roomRoles().findIndex(r => r.id === 'everyone' || r.members.includes(uid));
+function allowed(uid,permission){
+  if (!uid || isBanned(uid)) return false;
+  return uid === ownerUid() || roomRoles().some(r =>
+    (r.id === 'everyone' || r.members.includes(uid)) && r.permissions.includes(permission));
+}
+function canModerate(uid,target,permission){
+  return !!target && uid !== target && allowed(uid,permission) && rank(uid) < rank(target);
+}
+function postingError(uid,m){
+  if (m.reaction) return allowed(uid,'react') ? '' : 'Your roles do not allow reactions.';
+  if (!allowed(uid,'send')) return 'Your roles do not allow posting in this room.';
+  if (m.img && !allowed(uid,'attach')) return 'Your roles do not allow image attachments.';
+  if (/^\/poll(?:\s|$)/i.test(m.text || '') && !allowed(uid,'poll')) return 'Your roles do not allow polls.';
+  return '';
+}
+function validRoles(roles){
+  if (!Array.isArray(roles) || roles.length < 1 || roles.length > 51 || roles.at(-1)?.id !== 'everyone') return false;
+  const base = roles.at(-1);
+  if (base.name !== EVERYONE.name || base.hoist || base.members?.length !== 0) return false;
+  if (roles.some(r=>!r) || new Set(roles.map(r => r.id)).size !== roles.length) return false;
+  return roles.every(r => typeof r.id === 'string' && /^(everyone|r[0-9a-f]{12})$/.test(r.id) &&
+    typeof r.name === 'string' && r.name.trim() && r.name.length <= 32 &&
+    typeof r.color === 'string' && /^#[a-f0-9]{6}$/i.test(r.color) && typeof r.hoist === 'boolean' &&
+    Array.isArray(r.members) && r.members.length <= 500 && new Set(r.members).size === r.members.length &&
+    r.members.every(uid => typeof uid === 'string' && /^[0-9a-f]{16}$/.test(uid)) &&
+    Array.isArray(r.permissions) && r.permissions.length <= Object.keys(PERMISSIONS).length && new Set(r.permissions).size === r.permissions.length &&
+    r.permissions.every(p => typeof p === 'string' && Object.hasOwn(PERMISSIONS,p) &&
+      (r.id !== 'everyone' || EVERYONE.permissions.includes(p))));
+}
+function cfgPayloadFor(room,c){
+  const fields = ['c',room,c.v,c.created,c.owner,c.channels,c.bots,c.banned];
+  if (c.roles !== undefined) fields.push(c.roles);
+  return JSON.stringify(fields);
+}
 const cfgPayload = c => cfgPayloadFor(S.dbKey, c);
 function validCfg(c){
   try {
     if (!c || typeof c.v !== 'number' || typeof c.created !== 'number' || typeof c.owner !== 'string' || c.owner.length > 120 || typeof c.sig !== 'string') return false;
+    if (c.roles !== undefined && !validRoles(c.roles)) return false;
     if (!Array.isArray(c.channels) || c.channels.length < 1 || c.channels.length > 20) return false;
     if (!c.channels.every(x => x && CH_RE.test(x.id) && typeof x.name === 'string' && x.name.length <= 24 && typeof x.topic === 'string' && x.topic.length <= 120)) return false;
     if (new Set(c.channels.map(x => x.id)).size !== c.channels.length) return false;
@@ -982,8 +1235,10 @@ function cfgBeats(c, cur){ return !cur || (cur.owner === c.owner ? c.v > cur.v :
 async function acceptCfg(c){
   if (S.commons) return false;
   if (!validCfg(c) || !cfgBeats(c, S.cfg)) return false;
+  const room = S.dbKey;
   if (!(await verifyStr(c.owner, c.sig, cfgPayload(c)))) return false;
   c.ownerUid = await uidOf(c.owner);
+  if (room !== S.dbKey || S.commons || !cfgBeats(c,S.cfg)) return false;
   S.cfg = c; await DB.cfgPut({room: S.dbKey, cfg: c});
   if (!channels().some(x => x.id === S.ch)) S.ch = channels()[0].id;
   return true;
@@ -992,6 +1247,7 @@ async function updateCfg(mut){
   if (!isOwner()) return false;
   const c = {v: Math.max(Date.now(), S.cfg.v + 1), created: S.cfg.created, owner: ID.pk,
     channels: structuredClone(S.cfg.channels), bots: structuredClone(S.cfg.bots), banned: [...S.cfg.banned]};
+  if (S.cfg.roles) c.roles = structuredClone(S.cfg.roles);
   mut(c); c.sig = await signStr(cfgPayload(c));
   if (!(await acceptCfg(c))) return false;
   await broadcast('cfg', c); return true;
@@ -1070,11 +1326,12 @@ function updateUnread(m){
 }
 
 // Returns the new record, or false if rejected / nothing new. A tombstone always beats the live message.
-async function ingest(m){
+async function ingest(m, history=false){
   if (!validMsg(m)) return false;
   const old = S.msgs.get(m.id);
   if (old && (old.del || !m.del)) return false;
   if (!m.del && isBanned(m.uid)) return false;
+  if (!m.del && S.cfg?.roles && (!history || m.ts >= S.cfg.v) && postingError(m.uid,m)) return false;
   const room = S.dbKey;
   if (!(await checkMsg(room, m, ownerUid())) || S.dbKey !== room) return false;
   if (S.msgs.get(m.id)?.del) return false;
@@ -1103,6 +1360,8 @@ async function sendMessage(text, img, {asBot, ch=S.ch, replyTo, stick=true}={}){
   text = (text || '').trim();
   if (!text && !img) return;
   if (!S.roomName) return toast('Join a room first');
+  const problem = postingError(S.uid,{text,img});
+  if (problem) return toast(problem);
   const rec = await ingest(await makeMsg(ch, text, img, asBot, replyTo));
   if (!rec) return;
   renderMsgs(stick); await broadcast('msg', wire(rec));
@@ -1110,9 +1369,10 @@ async function sendMessage(text, img, {asBot, ch=S.ch, replyTo, stick=true}={}){
 }
 async function postBot(bot, ch, text, replyTo){ if (isOwner()) await sendMessage(text, null, {asBot:bot, ch, replyTo, stick:isNearBottom()}); }
 
-const canDelete = m => !!m && !m.del && (m.uid === ID.uid || isOwner());
+const canDelete = m => !!m && !m.del && (m.uid === ID.uid || canModerate(S.uid,m.uid,'remove'));
 async function deleteMessage(id){
   const m = S.msgs.get(id); if (!canDelete(m)) return;
+  if (m.uid !== S.uid && !isOwner()) return requestModeration('remove',id);
   const delTs = Date.now();
   const rec = await ingest({...wire(m), del: true, delTs, delPk: ID.pk, delSig: await signStr(delPayload(S.dbKey, id, delTs))});
   if (rec) {
@@ -1146,12 +1406,18 @@ function historyPacket(){
 /* ---------- presence ---------- */
 async function presence(){
   const ts = Date.now();
-  const dm = await dmOffer();
-  return {uid: ID.uid, pk: ID.pk, name: S.name, ts, dm, sig: await signStr(JSON.stringify(['h', S.dbKey, S.name, ts]))};
+  const dm = dmOffer();
+  const {uid,pk} = ID;
+  const {name,bio,dbKey} = S;
+  const sig = await signStr(JSON.stringify(['h',dbKey,name,ts]));
+  const bioSig = await signStr(JSON.stringify(['bio',dbKey,uid,name,ts,bio]));
+  return {uid,pk,name,ts,dm,sig,bio,bioSig};
 }
 async function checkHello(p){
-  return !!p && typeof p.uid === 'string' && typeof p.pk === 'string' && typeof p.name === 'string' && p.name.length <= 24 && typeof p.ts === 'number'
-    && await uidOf(p.pk) === p.uid && await verifyStr(p.pk, p.sig, JSON.stringify(['h', S.dbKey, p.name, p.ts]));
+  return !!p && typeof p.uid === 'string' && typeof p.pk === 'string' && typeof p.name === 'string' && p.name.length <= 24 && Number.isSafeInteger(p.ts)
+    && await verifyStr(p.pk, p.sig, JSON.stringify(['h', S.dbKey, p.name, p.ts])) && await uidOf(p.pk) === p.uid
+    && (p.bio === undefined || (typeof p.bio === 'string' && p.bio.length <= 240 &&
+      await verifyStr(p.pk,p.bioSig,JSON.stringify(['bio',S.dbKey,p.uid,p.name,p.ts,p.bio]))));
 }
 /* One ephemeral ECDH key pair per room visit. Bind each public key to the
    existing account signature before enabling the peer's direct route. */
@@ -1218,6 +1484,7 @@ async function receiveDirect(packet,route){
   if (!session || !p?.directKey || !dmRoutes(p.uid).includes(p)) return;
   const m = await open(p.directKey,packet);
   if (session !== direct || !m || m.uid !== p.uid || m.to !== session.me || !dmRoutes(p.uid).includes(p)) return;
+  if (m.moderate) return handleModeration(p.uid,m);
   const thread = dmThread(p.uid);
   if (m.ack) {
     const prev = thread.get(m.ack);
@@ -1239,6 +1506,25 @@ async function receiveDirect(packet,route){
   const ack = await seal(p.directKey,{uid:session.me,to:p.uid,ack:m.id});
   if (direct === session) await p.sendDirect(ack);
 }
+
+// Delegated actions go straight to the owner. Only the owner can sign a
+// deletion for another author or change the room's ban list.
+async function requestModeration(moderate,target){
+  const owner = dmRoutes(ownerUid())[0];
+  if (!owner) return toast('The room owner must be connected to process this action.');
+  const request = {uid:S.uid,to:owner.uid,moderate,target,version:S.cfg.v};
+  try { await owner.sendDirect(await seal(owner.directKey,request)); }
+  catch { toast('Could not reach the room owner.'); }
+}
+async function handleModeration(uid,{moderate,target,version}){
+  if (!isOwner() || version !== S.cfg.v || typeof target !== 'string') return;
+  if (moderate === 'remove') {
+    const m = S.msgs.get(target);
+    if (m && !m.del && canModerate(uid,m.uid,'remove')) await deleteMessage(m.id);
+  } else if (moderate === 'ban' && /^[0-9a-f]{16}$/.test(target) && !isBanned(target) && canModerate(uid,target,'ban')) {
+    if (await updateCfg(c => c.banned.push(target))) renderAll();
+  }
+}
 /* ---------- network ---------- */
 const RELAYS = ['wss://nos.lol','wss://relay.damus.io','wss://relay.primal.net','wss://relay.snort.social','wss://nostr.mom','wss://offchain.pub','wss://nostr.oxtr.dev','wss://relay.nostrplebs.com','wss://relay.orangepill.dev','wss://nostr.wine'];
 const TRACKERS = ['wss://tracker.openwebtorrent.com','wss://tracker.webtorrent.dev'];
@@ -1254,6 +1540,7 @@ async function connect({name, room, pass, strat, create}){
   S.key = await deriveKey(room, pass);
   const topic = await sha256hex('dixer-topic:' + room + ':' + (pass || ''));
   S.dbKey = topic.slice(0, 20);
+  loadProfiles();
   const rooms = LS.get('dixer.rooms', {}); rooms[S.dbKey] = room; LS.set('dixer.rooms', rooms);
   LS.set('dixer.last', {room, strat, hasPass: !!pass});
 
@@ -1294,12 +1581,23 @@ async function connect({name, room, pass, strat, create}){
       if (direct === session) receiveDirect(packet,cid(id)).catch(() => {});
     });
     j.r.onPeerJoin(async id => {
+      if (session !== direct) return;
       setNet(true);
-      await broadcast('hello', await presence(), cid(id));
+      const hello = await presence();
+      if (session !== direct) return;
+      await broadcast('hello',hello,cid(id));
+      if (session !== direct) return;
       if (S.cfg) await broadcast('cfg', S.cfg, cid(id));
+      if (session !== direct) return;
       await broadcast('sync', historyPacket(), cid(id));
     });
-    j.r.onPeerLeave(id => { if (session !== direct) return; S.peers.delete(cid(id)); renderMembers(); renderInbox(); setNet(true); });
+    j.r.onPeerLeave(id => {
+      if (session !== direct) return;
+      const p = S.peers.get(cid(id));
+      S.peers.delete(cid(id));
+      if (p && !onlineUids().has(p.uid)) rememberProfile(p);
+      renderMembers(); renderInbox(); setNet(true);
+    });
     j.a.typing[1](async pkt => {
       const p = await open(S.key, pkt);
       if (!p || typeof p.uid !== 'string' || typeof p.name !== 'string' || p.uid === S.uid) return;
@@ -1311,7 +1609,8 @@ async function connect({name, room, pass, strat, create}){
       const directKey = await peerKey(session,p);
       if (session !== direct) return;
       const fresh = ![...S.peers.values()].some(x => x.uid === p.uid);
-      S.peers.set(cid(id), {uid: p.uid, pk: p.pk, name: p.name, directKey, sendDirect: pkt => j.a.dm[0](pkt,id)});
+      S.peers.set(cid(id), {uid: p.uid, pk: p.pk, name: p.name, bio:p.bio, directKey, sendDirect: pkt => j.a.dm[0](pkt,id)});
+      rememberProfile(p);
       renderInbox();
       noteName(p.uid, p.name, Date.now());
       renderMembers(); renderMsgs(); setNet(true);
@@ -1319,7 +1618,7 @@ async function connect({name, room, pass, strat, create}){
     });
     j.a.cfg[1](async pkt => {
       const c = await open(S.key, pkt);
-      if (c && await acceptCfg(c)) { renderAll(); }
+      if (session === direct && c && await acceptCfg(c)) renderAll(isNearBottom());
     });
     j.a.msg[1](async pkt => {
       const p = await open(S.key, pkt);
@@ -1327,7 +1626,7 @@ async function connect({name, room, pass, strat, create}){
       if (!rec) return;
       if (S.typers[rec.uid]) { delete S.typers[rec.uid]; renderTyping(); }
       if (updateUnread(rec)) renderChannels();
-      renderMsgs(isNearBottom());
+      if (rec.ch === S.ch) renderMsgs(isNearBottom());
       if (!rec.del && Date.now() - rec.ts < 60000) botHook(rec);
     });
     j.a.sync[1](async pkt => {
@@ -1335,7 +1634,8 @@ async function connect({name, room, pass, strat, create}){
       if (!p || !Array.isArray(p.msgs)) return;
       let n = 0;
       for (const m of p.msgs.slice(0, 5000)) {
-        const rec = await ingest(m);
+        if (session !== direct) return;
+        const rec = await ingest(m,true);
         if (rec) { n++; updateUnread(rec); }
       }
       if (n) { renderChannels(); renderMsgs(isNearBottom()); }
@@ -1349,6 +1649,8 @@ async function connect({name, room, pass, strat, create}){
 }
 
 async function leaveRoom(silent){
+  rememberOnline();
+  S.people.clear(); S.bio = '';
   setReply(null);
   closeDirect();
   S.unread.clear();
@@ -1361,8 +1663,10 @@ async function leaveRoom(silent){
 
 function renameSelf(n){
   S.name = n; LS.set('dixer.name', n);
-  if (S.r) presence().then(p => broadcast('hello', p));
-  renderMembers(); renderChrome();
+  if (S.last) S.last.name = n;
+  const session = direct;
+  if (S.r) presence().then(p => { if (session === direct) broadcast('hello', p); });
+  renderMembers(); renderChrome(); renderMsgs(isNearBottom());
 }
 
 function notifyTyping(){
@@ -1415,9 +1719,17 @@ async function importAll(file){
 const msgsEl = $('#msgs');
 const isNearBottom = () => msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 120;
 const ico = (n, cls='') => `<svg class="i ${cls}"><use href="#i-${n}"/></svg>`;
-const nameColor = uid => `hsl(${hue(uid)} 80% ${document.documentElement.dataset.theme==='light' ? 38 : 68}%)`;
-const avatarHtml = (name, uid, cls='', st=false) =>
-  `<div class="avatar ${cls}" style="background:${color(uid)}">${esc((name||'?')[0].toUpperCase())}${st?'<span class="st"></span>':''}</div>`;
+function nameColor(uid){
+  const light = document.documentElement.dataset.theme === 'light';
+  const color = assignedRoles(uid)[0]?.color;
+  if (!color) return `hsl(${hue(uid)} 80% ${light ? 38 : 68}%)`;
+  // Keep even very dark or pale custom colors legible in both themes.
+  return `oklch(from ${color} ${light ? 'min(l, .51)' : 'max(l, .74)'} c h)`;
+}
+const avatarHtml = (name, uid, cls='', st=false, profile=false) => {
+  const tag = profile ? 'button' : 'div';
+  return `<${tag} ${profile ? `data-profile="${uid}" aria-label="View profile of ${esc(name)}"` : ''} class="avatar ${cls}" style="background:${color(uid)}">${esc((name||'?')[0].toUpperCase())}${st?'<span class="st"></span>':''}</${tag}>`;
+};
 
 function renderChrome(){
   $('#roomName').textContent = S.commons ? COMMONS.title : (S.roomName || 'Not connected');
@@ -1433,7 +1745,10 @@ function renderChrome(){
   $('#meAv').style.background = ID ? color(ID.uid) : '#555';
   const ch = channels().find(c => c.id === S.ch) || channels()[0];
   $('#chTitle').textContent = ch.name; $('#chTopic').textContent = ch.topic;
-  $('#input').placeholder = 'Message #' + ch.name;
+  const writable = allowed(S.uid,'send');
+  $('#input').placeholder = writable ? 'Message #' + ch.name : 'Read-only channel';
+  for (const btn of $('#cbox').querySelectorAll('button,textarea')) btn.disabled = !writable;
+  $('#attBtn').disabled = !writable || !allowed(S.uid,'attach');
   $('#roomSetTxt').textContent = isOwner() ? 'Room Settings' : 'Room Info';
   $('#cmBadge').style.display = S.commons ? '' : 'none';
 }
@@ -1521,7 +1836,8 @@ function renderMsgs(stick){
   // Peer joins and history sync can repaint between tapping a row and choosing Reply.
   const tapped = msgsEl.querySelector('.msg.tap')?.dataset.id;
   const target = S.msgs.get(S.replyTo);
-  if (S.replyTo && !visibleHere(target)) setReply(null);
+  const canReply = allowed(S.uid,'send'), canReact = allowed(S.uid,'react');
+  if (S.replyTo && (!canReply || !visibleHere(target))) setReply(null);
   const q = $('#searchIn').value.trim().toLowerCase();
   const keep = msgsEl.scrollHeight - msgsEl.scrollTop;
   if (!S.roomName) { msgsEl.innerHTML = `<div class="empty"><div class="big">${ico('bolt','f')}</div><h2>Welcome to Dixer</h2>Join a room to start chatting peer-to-peer.</div>`; return; }
@@ -1550,15 +1866,15 @@ function renderMsgs(stick){
       if (command.cmd === 'poll' && !m.img && !q) body = '<span class="pollCommand">/poll</span>';
       body += botResult(m, command);
     }
-    body += reactionBar(m.id,reactions);
-    const tools = `<div class="tools">
-      <button data-react="${m.id}" title="Add reaction" aria-label="Add reaction">${ico('react')}</button>
-      <button data-reply="${m.id}" title="Reply" aria-label="Reply">${ico('reply')}</button>
-      ${canDelete(m) ? `<button data-del="${m.id}" title="Delete for everyone">${ico('trash')}</button>` : ''}</div>`;
+    body += reactionBar(m.id,reactions,canReact);
+    const actions = (canReact ? `<button data-react="${m.id}" title="Add reaction" aria-label="Add reaction">${ico('react')}</button>` : '') +
+      (canReply ? `<button data-reply="${m.id}" title="Reply" aria-label="Reply">${ico('reply')}</button>` : '') +
+      (canDelete(m) ? `<button data-del="${m.id}" title="Delete for everyone">${ico('trash')}</button>` : '');
+    const tools = actions ? `<div class="tools">${actions}</div>` : '';
     const shown = messageAuthor(m);
     const selected = (S.replyTo === m.id ? ' replying' : '') + (tapped === m.id ? ' tap' : '');
     html += first
-      ? `<div class="msg first${selected}${preview ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''))}<div class="body">${preview}<div class="meta"><span class="au" style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</span>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
+      ? `<div class="msg first${selected}${preview ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''),false,!botOk(m))}<div class="body">${preview}<div class="meta"><button class="au" ${botOk(m) ? 'disabled' : `data-profile="${m.uid}"`} style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</button>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
       : `<div class="msg${selected}" data-id="${m.id}"><div class="gut">${new Date(m.ts).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</div><div class="body">${body}</div>${tools}</div>`;
     prev = m;
   }
@@ -1568,14 +1884,17 @@ function renderMsgs(stick){
 
 function renderMembers(){
   if (!ID) return;
-  const seen = new Map(); seen.set(S.uid, {name: S.name || 'Guest', uid: S.uid, me: true});
-  for (const p of S.peers.values()) if (!seen.has(p.uid)) seen.set(p.uid, p);
-  const rows = [...seen.values()].filter(p => !isBanned(p.uid)).sort((a, b) => (b.uid === ownerUid()) - (a.uid === ownerUid()));
+  const online = onlineUids();
+  const all = knownMembers().filter(p => !isBanned(p.uid));
+  const rows = all.filter(p => online.has(p.uid));
   $('#memCount').textContent = rows.length;
-  let html = rows.map(p => `<div class="mrow member" ${p.me ? '' : `data-mute="${p.uid}" title="Click to mute"`}>${avatarHtml(dn(p.uid, p.name), p.uid, '', true)}<b style="color:${nameColor(p.uid)}">${esc(dn(p.uid, p.name))}${p.me ? ' (you)' : ''}${S.muted.has(p.uid) ? ' · muted' : ''}</b>${p.uid === ownerUid() ? '<span class="tag own">OWNER</span>' : ''}${p.me ? '' : `<button class="ibtn" data-direct="${p.uid}" title="Message ${esc(p.name)}" aria-label="Message ${esc(p.name)}">${ico('dm')}</button>`}</div>`).join('');
+  let html = memberGroups(rows);
   const bots = (S.cfg && onlineUids().has(ownerUid())) ? S.cfg.bots.filter(b => b.on) : [];
   if (bots.length) html += `<div class="cat">Bots — ${bots.length}</div>` + bots.map(b => `<div class="mrow">${avatarHtml(b.name, ownerUid() + b.id, 'botav', true)}<b>${esc(b.name)}</b><span class="tag bot">BOT</span></div>`).join('');
-  $('#memList').innerHTML = html + botMembers();
+  const offline = all.filter(p => !online.has(p.uid));
+  $('#memList').innerHTML = html + botMembers() + (offline.length ?
+    `<div class="cat">Offline — ${offline.length}</div>${offline.map(p=>memberRow(p,false)).join('')}` : '');
+  refreshProfile();
 }
 
 function renderTyping(){
@@ -1593,7 +1912,7 @@ function setNet(ok, msg){
   $('#meSt').textContent = !S.roomName || ok === false ? 'Offline' : !S.r ? 'Connecting' : n ? 'Connected' : 'Online';
 }
 
-function renderAll(){ renderInbox(); renderChrome(); renderChannels(); renderMsgs(true); renderMembers(); renderTyping(); setNet(); }
+function renderAll(stick=true){ renderInbox(); renderChrome(); renderChannels(); renderMsgs(stick); renderMembers(); renderTyping(); setNet(); }
 
 /* ---------- theme & density ---------- */
 function applyLook(){
@@ -1609,21 +1928,30 @@ $('#deSeg').onclick = e => { const b = e.target.closest('[data-de]'); if (b) { L
 
 /* ---------- modals ---------- */
 const scrim = $('#scrim');
-function showModal(id){ document.querySelectorAll('.modal').forEach(m => m.hidden = m.id !== id); scrim.classList.add('on'); closeDrawers(); }
+function showModal(id){
+  document.querySelectorAll('.modal').forEach(m => m.hidden = m.id !== id);
+  scrim.classList.add('on'); closeDrawers();
+  const panel = $('#'+id);
+  panel.scrollTop = 0;
+  const body = panel.querySelector('.bd');
+  if (body) body.scrollTop = 0;
+}
 function hideModal(){ if (inboxOpen()) closeDirect(); scrim.classList.remove('on'); }
 function openJoin(){
   const last = LS.get('dixer.last', null) || {};
   $('#jName').value = S.name || ''; $('#jRoom').value = S.roomName || last.room || ''; $('#jPass').value = '';
   $('#jStrat').value = S.roomName ? S.strat : (last.strat || 'auto'); $('#jErr').textContent = '';
   $('#jCancel').hidden = !S.roomName; $('#jCreate').checked = false;
+  $('#jCreate').onchange();
   showModal('mJoin');
-  setTimeout(() => (!$('#jName').value ? $('#jName') : !$('#jRoom').value ? $('#jRoom') : $('#jPass')).focus(), 50);
+  if (innerWidth > 820) setTimeout(() => (!$('#jName').value ? $('#jName') : !$('#jRoom').value ? $('#jRoom') : $('#jPass')).focus(), 50);
 }
 const openBackup = () => { $('#bMsg').textContent = ''; $('#bFile').value = ''; showModal('mBackup'); };
 const openTheme = () => { applyLook(); showModal('mTheme'); };
 scrim.addEventListener('mousedown', e => { if (e.target === scrim && S.roomName) hideModal(); });
 document.addEventListener('click', e => { if (e.target.closest('[data-close]')) hideModal(); });
 $('#jCancel').onclick = hideModal;
+$('#jCreate').onchange = () => $('#jGo').textContent = $('#jCreate').checked ? 'Create room' : 'Join room';
 
 $('#jGo').onclick = async () => {
   const name = $('#jName').value.trim(), room = $('#jRoom').value.trim().toLowerCase().replace(/\s+/g, '-');
@@ -1656,17 +1984,24 @@ $('#bFile').onchange = async e => {
   }
   catch(err){ $('#bMsg').style.color = 'var(--bad)'; $('#bMsg').textContent = 'Import failed: ' + err.message; }
 };
-$('#setBtn').onclick = $('#whoBtn').onclick = () => {
+$('#whoBtn').onclick = () => { if (ID) openProfile(S.uid); };
+$('#setBtn').onclick = () => {
   $('#sName').value = S.name;
-  $('#sInfo').textContent = S.roomName ? `Room: ${S.roomName} · ${S.hasPass ? 'AES-GCM encrypted' : 'unencrypted'} · ${S.strat}` : 'Not in a room.';
+  $('#sBio').value = S.bio;
+  $('#sBio').oninput = () => $('#bioCount').textContent = $('#sBio').value.length + '/240';
+  $('#sBio').oninput();
+  $('#sInfo').textContent = S.commons ? COMMONS.title : (S.roomName || 'Not in a room');
   showModal('mSet');
 };
-$('#sSave').onclick = () => { const n = $('#sName').value.trim(); if (n) renameSelf(n); hideModal(); };
+$('#sSave').onclick = () => { const n = $('#sName').value.trim(); if (!n) return toast('Enter a display name.');
+  S.bio = $('#sBio').value.trim(); LS.set(profileKey('bio'),S.bio);
+  renameSelf(n); hideModal(); };
 $('#sLeave').onclick = async () => { await leaveRoom(); openJoin(); };
 $('#sWipe').onclick = async () => {
-  if (!S.dbKey || !confirm('Delete channel messages and DMs for this room from this device? Peers keep their copies.')) return;
+  if (!S.dbKey || !confirm('Clear messages, DMs and remembered members for this room on this device? Peers keep their copies.')) return;
   await DB.clearDirect(S.uid,S.dbKey); direct?.threads.clear(); renderInbox();
-  await DB.wipe(S.dbKey); S.msgs = new Map(); S.unread.clear(); renderChannels(); renderMsgs(true); hideModal();
+  S.people.clear(); savePeople();
+  await DB.wipe(S.dbKey); S.msgs = new Map(); S.unread.clear(); renderAll(); hideModal();
 };
 
 /* ---------- drawers (mobile) / member list (desktop) ---------- */
@@ -1677,6 +2012,18 @@ $('#membtn').onclick = () => {
   else document.body.classList.toggle('nomem');
 };
 $('#veil').onclick = closeDrawers;
+$('#closePeople').onclick = closeDrawers;
+function closeSearch(){
+  $('#top').classList.remove('searching');
+  if ($('#searchIn').value) { $('#searchIn').value=''; renderMsgs(true); }
+  $('#searchIn').blur();
+}
+$('#mobileSearch').onclick = () => { $('#top').classList.add('searching'); $('#searchIn').focus(); };
+$('#endSearch').onclick = closeSearch;
+$('#searchIn').onkeydown = e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSearch(); }
+  else if (e.key === 'Enter') e.target.blur();
+};
 (() => {  // edge swipes: from left edge opens channels, from right edge opens members; swipe back closes
   let x0, y0, t0;
   document.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); }, {passive:true});
@@ -1690,17 +2037,27 @@ $('#veil').onclick = closeDrawers;
     x0 = null;
   }, {passive:true});
 })();
-function fitVH(){ document.documentElement.style.setProperty('--vh', (window.visualViewport ? visualViewport.height : innerHeight) + 'px'); window.scrollTo(0,0); }
+let sizing = false;
+function fitVH(){
+  if (sizing || window.visualViewport?.scale > 1) return;
+  sizing = true;
+  const stick = isNearBottom();
+  requestAnimationFrame(()=>{
+    sizing = false;
+    const height = Math.round(window.visualViewport?.height || innerHeight);
+    document.documentElement.style.setProperty('--vh',height+'px');
+    if (stick) msgsEl.scrollTop = msgsEl.scrollHeight;
+    if (document.activeElement === $('#dmInput')) $('#dmLog').scrollTop = $('#dmLog').scrollHeight;
+    if (window.scrollY) window.scrollTo(0,0);
+  });
+}
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitVH); visualViewport.addEventListener('scroll', fitVH); }
 addEventListener('resize', fitVH); fitVH();
 
 $('#memList').addEventListener('click', e => {
   const dm = e.target.closest('[data-direct]');
   if (dm) return openInbox(dm.dataset.direct);
-  const r = e.target.closest('[data-mute]'); if (!r) return; const u = r.dataset.mute;
-  if (S.muted.has(u)) { S.muted.delete(u); toast('Unmuted'); }
-  else if (confirm('Mute this person on this device? You will no longer see their messages.')) { S.muted.add(u); toast('Muted — you can unmute from the member list'); }
-  LS.set('dixer.mute', [...S.muted]); renderInbox(); renderMsgs(); renderMembers();
+
 });
 $('#commonsBtn').onclick = async () => {
   if (S.commons) return closeDrawers();
@@ -1716,11 +2073,11 @@ const guestName = () => 'Guest' + String(Math.floor(Math.random() * 9000) + 1000
 $('#chans').addEventListener('click', e => {
   if (e.target.closest('#toggleChannels')) { collapsed = !collapsed; return renderChannels(); }
   const b = e.target.closest('[data-ch]'); if (!b) return;
-  S.ch = b.dataset.ch; S.unread.delete(S.ch); $('#searchIn').value = ''; renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
+  S.ch = b.dataset.ch; S.unread.delete(S.ch); $('#searchIn').value = ''; closeSearch(); renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
 });
 $('#searchIn').addEventListener('input', () => renderMsgs(true));
 msgsEl.addEventListener('click', e => {
-  if (e.target.closest('.botResult,[data-react],[data-emoji]')) return;
+  if (e.target.closest('.botResult,[data-react],[data-emoji],[data-profile]')) return;
   const jump = e.target.closest('[data-jump]');
   if (jump) return jumpToMessage(jump.dataset.jump);
   const reply = e.target.closest('[data-reply]');
@@ -1744,6 +2101,11 @@ $('#lightbox').onclick = () => $('#lightbox').classList.remove('on');
 const input = $('#input'); let pendingImg = null;
 $('#cancelReply').onclick = () => { setReply(null); input.focus(); };
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && scrim.classList.contains('on') && !e.isComposing) {
+    if (!$('#mRole').hidden) $('#roleCancel').click();
+    else if (document.querySelector('#mRoom:not([hidden]),#mProfile:not([hidden]),#mSet:not([hidden])')) hideModal();
+    return;
+  }
   if (e.key === 'Escape' && $('#reactPicker').hidden && S.replyTo && !scrim.classList.contains('on') && !$('#lightbox').classList.contains('on')) {
     $('#cancelReply').click();
   }
@@ -1758,6 +2120,8 @@ async function submit(){
   if (t.trim() === '/help') { input.value = ''; grow(); picker.hidden = true; return directory(); }
   picker.hidden = true;
   if (t.trim().length > 4000) return toast('Messages can be up to 4,000 characters');
+  const problem = postingError(S.uid,{img:pendingImg,text:t.trim()});
+  if (problem) return toast(problem);
   const img = pendingImg, replyTo = S.replyTo;
   input.value = ''; grow(); clearPreview(); setReply(null);
   if (replyTo) $('#searchIn').value = '';
@@ -1767,6 +2131,7 @@ input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey &&
 $('#sendBtn').onclick = () => { submit(); input.focus(); };
 $('#attBtn').onclick = () => $('#file').click();
 async function takeImage(f){
+  if (!allowed(S.uid,'attach')) return toast('Your roles do not allow images.');
   try { pendingImg = await compressImage(f); $('#preview').innerHTML = `<div class="pv"><img src="${pendingImg}" alt=""><button class="ibtn" id="pvx" title="Remove">${ico('x')}</button></div>`; $('#preview').classList.add('on'); $('#pvx').onclick = clearPreview; }
   catch(err){ toast(err.message); }
 }
@@ -1868,27 +2233,49 @@ const BOT_PRESETS = {
 };
 const BOT_INFO = {dice: '!roll 2d6 · !coin · !8ball · !choose a | b · !help', greeter: 'Greets people the first time they show up.', responder: 'Replies to commands (!word) or words you choose. Use {user} for the name.', automod: 'Deletes messages containing blocked words.'};
 
-function openRoom(){ renderRoom(); showModal('mRoom'); }
-function nameOfUid(uid){ for (const m of S.msgs.values()) if (m.uid === uid && !m.bot) return m.name; for (const p of S.peers.values()) if (p.uid === uid) return p.name; return 'unknown'; }
+let roomTab = 'overview';
+function openRoom(tab='overview'){
+  roomTab = tab;
+  renderRoom(); showModal('mRoom');
+}
+function showRoomTab(tab){
+  roomTab = tab;
+  $('#rmTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.tab === tab)));
+  $('#rmBody').querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
+  $('#rmBody').scrollTop = 0;
+}
+$('#rmTabs').onclick = e => { if (e.target.dataset.tab) showRoomTab(e.target.dataset.tab); };
+function nameOfUid(uid){
+  if (uid === S.uid) return S.name;
+  for (const p of S.peers.values()) if (p.uid === uid) return p.name;
+  if (S.people.has(uid)) return S.people.get(uid).name;
+  for (const m of S.msgs.values()) if (m.uid === uid && !m.bot) return m.name;
+  return 'Unknown member';
+}
 
 function renderRoom(){
   const el = $('#rmBody'); const owner = isOwner();
-  $('#rmTitle').textContent = S.roomName ? '# ' + S.roomName : 'Room';
+  $('#rmTabs').innerHTML = '';
+  $('#rmTitle').textContent = S.roomName || 'Room';
   if (!S.roomName) { $('#rmSub').textContent = 'Not connected.'; el.innerHTML = ''; return; }
   const ou = ownerUid();
-  if (S.commons) { $('#rmTitle').textContent = COMMONS.title; $('#rmSub').textContent = 'Official public room'; el.innerHTML = `<div class="rm-row"><div class="nm">Open to everyone — not encrypted<small>No owner, no moderators · ${peerCount()} peer(s) connected</small></div></div><div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div><div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('') + `<div class="hint">To moderate your own space, create a room with the + button.</div>`; return; }
+  if (S.commons) { $('#rmTitle').textContent = COMMONS.title; $('#rmSub').textContent = 'Official public room'; el.innerHTML = `<div class="rm-row"><div class="nm">Public room · No password<small>No owner, no moderators · ${peerCount()} peer(s) connected</small></div></div><div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div><div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('') + `<div class="hint">To moderate your own space, create a room with the + button.</div>`; return; }
   $('#rmSub').textContent = owner ? 'You own this room.' : ou ? `Owner: ${nameOfUid(ou)} (${ou.slice(0, 8)}…)` : 'This room has no owner yet.';
-  let h = `<div class="rm-row"><div class="nm">${S.hasPass ? 'Encrypted (AES-GCM)' : 'Open room — not encrypted'}<small>Signaling: ${esc(S.strat)} · ${peerCount()} peer(s) online</small></div></div>
+  let h = `<div class="rm-row"><div class="nm">${S.hasPass ? 'Encrypted (AES-GCM)' : 'Open room · No password'}<small>Signaling: ${esc(S.strat)} · ${peerCount()} peer(s) online</small></div></div>
     <div class="rm-row"><div class="nm">Your account ID<small class="mono">${ID.uid}</small></div></div>`;
-  if (!S.cfg) h += `<div class="rm-card">Nobody has claimed this room. Claim it to add channels, bots and moderate. If someone else already owns it, the older claim wins.<div style="margin-top:8px"><button class="btn sm" data-act="claim">Claim ownership</button></div></div>`;
+  if (!S.cfg) h += `<div class="rm-card">Claim this room to manage roles, channels and bots. If someone else already owns it, the older claim wins.<div style="margin-top:8px"><button class="btn sm" data-act="claim">Claim ownership</button></div></div>`;
   if (!owner) {
     h += `<div class="rm-sec"><span>Channels</span></div>` + channels().map(c => `<div class="rm-row"><div class="nm"># ${esc(c.name)}<small>${esc(c.topic)}</small></div></div>`).join('');
     if (S.cfg && S.cfg.bots.length) h += `<div class="rm-sec"><span>Bots</span></div>` + S.cfg.bots.map(b => `<div class="rm-row"><div class="nm">${esc(b.name)} <span class="tag bot">BOT</span><small>${esc(BOT_INFO[b.type])} ${b.on ? '' : '(off)'}</small></div></div>`).join('') + `<div class="hint">Bots only respond while the owner is online.</div>`;
     el.innerHTML = h; return;
   }
+  $('#rmTabs').innerHTML = ['Overview','Roles','Bots','Members'].map(t =>
+    `<button data-tab="${t.toLowerCase()}">${t}</button>`).join('');
+  h = '<section data-panel="overview">' + h;
   h += `<div class="rm-sec"><span>Channels</span><button class="btn sm" data-act="addch">+ Add</button></div>`;
   h += S.cfg.channels.map(c => `<div class="rm-row"><span style="color:var(--mut)">#</span><input data-chname="${c.id}" value="${esc(c.name)}" maxlength="24" style="max-width:110px"><input data-chtopic="${c.id}" value="${esc(c.topic)}" maxlength="120" placeholder="Topic" style="flex:1;min-width:0"><button class="ibtn" data-act="delch" data-id="${c.id}" title="Delete channel">${ico('trash')}</button></div>`).join('');
   h += `<div class="hint">Deleting a channel hides it for everyone; its messages stay in people's backups.</div>`;
+  h += `</section><section data-panel="roles">${rolePanel()}</section><section data-panel="bots">`;
   h += `<div class="rm-sec" id="botSettings"><span>Room bots</span><button class="btn sm" data-edit-bot="">Create bot</button></div>`;
   h += S.cfg.bots.map(b => {
     let body = `<div class="hint" style="margin:4px 0 0">${esc(BOT_INFO[b.type])}</div>`;
@@ -1899,17 +2286,18 @@ function renderRoom(){
     return `<div class="rm-card"><div style="display:flex;align-items:center;gap:8px">${avatarHtml(b.name, ownerUid() + b.id, 'botav')}<input data-botname="${b.id}" value="${esc(b.name)}" maxlength="20" style="flex:1;min-width:0"><span class="switch ${b.on ? 'on' : ''}" data-act="togbot" data-id="${b.id}" role="switch" aria-checked="${b.on}"></span><button class="ibtn" data-act="delbot" data-id="${b.id}" title="Remove bot">${ico('trash')}</button></div>${body}</div>`;
   }).join('');
   h += `<div class="presets">` + Object.entries(BOT_PRESETS).map(([t,p]) => `<button data-act="addbot" data-type="${t}">${ico('plus')}<span><b>${p.name}</b><small>${BOT_INFO[t]}</small></span></button>`).join('') + `</div><div class="hint">Room bots run in your browser while you're online in this room.</div>`;
-  h += `<div class="rm-sec"><span>Moderation</span></div>`;
-  const online = [...new Map([...S.peers.values()].map(p => [p.uid, p])).values()].filter(p => !isBanned(p.uid));
-  h += online.length ? online.map(p => `<div class="rm-row"><div class="nm">${esc(dn(p.uid, p.name))}<small class="mono">${p.uid}</small></div><button class="btn danger sm" data-act="ban" data-id="${p.uid}">Ban</button></div>`).join('') : `<div class="hint">No one else is online right now.</div>`;
+  h += `</section><section data-panel="members"><div class="rm-sec"><span>Members</span></div>`;
+  h += knownMembers().filter(p => !isBanned(p.uid)).map(p =>
+    `<button class="memberSetting" data-profile="${p.uid}">${avatarHtml(p.name,p.uid)}<span>${esc(dn(p.uid,p.name))}<small>${p.uid === ownerUid() ? 'Owner' : assignedRoles(p.uid).map(r=>esc(r.name)).join(' · ') || 'Member'}</small></span>${ico('chev')}</button>`).join('');
   h += S.cfg.banned.map(u => `<div class="rm-row"><div class="nm">Banned: ${esc(nameOfUid(u))}<small class="mono">${u}</small></div><button class="btn sec sm" data-act="unban" data-id="${u}">Unban</button></div>`).join('');
   h += `<div class="hint">You can also delete anyone's message with the trash icon on it. Banned accounts' messages are hidden and ignored.</div>`;
-  el.innerHTML = h;
+  el.innerHTML = h + '</section>';
+  showRoomTab(roomTab);
 }
 
 const afterCfg = ok => { if (ok) { renderAll(); renderRoom(); } else toast('Could not save (only the room owner can edit)'); };
 const botOf = (c, id) => c.bots.find(b => b.id === id);
-$('#roomSetBtn').onclick = openRoom;
+$('#roomSetBtn').onclick = () => openRoom();
 $('#chans').addEventListener('click', e => { if (e.target.closest('#addCh')) { e.stopPropagation(); addChannelPrompt(); } }, true);
 async function addChannelPrompt(){
   const n = (prompt('New channel name') || '').trim(); if (!n) return;
@@ -1961,7 +2349,7 @@ function renderAcct(){
   const c = $('#aClear'); if (c) c.onclick = async () => { await setAccountPass(''); toast('Password removed'); renderAcct(); };
 }
 $('#setBtn').addEventListener('click', () => { if (ID) renderAcct(); });
-$('#whoBtn').addEventListener('click', () => { if (ID) renderAcct(); });
+
 
 function askUnlock(){
   return new Promise(res => {
@@ -2098,10 +2486,9 @@ function directory(key){
 $('#botsBtn').onclick = $('#botsTop').onclick = () => directory();
 $('#manageBots').onclick = () => {
   if (S.commons) {
-    openJoin(); $('#jRoom').value = ''; $('#jCreate').checked = true; $('#jRoom').focus();
+    openJoin(); $('#jRoom').value = ''; $('#jCreate').checked = true; $('#jCreate').onchange(); $('#jRoom').focus();
   } else {
-    openRoom();
-    $('#botSettings')?.scrollIntoView({block:'start'});
+    openRoom('bots');
   }
 };
 
@@ -2210,14 +2597,16 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#mBots').hidden && scrim.classList.contains('on')) hideModal();
 });
-function reactionBar(id,targets){
+function reactionBar(id,targets,interactive=true){
   const buttons = [];
   for (const [emoji,people] of targets.get(id) || []) {
     if (!people.size) continue;
     const names = [...people].map(([uid,name]) => uid === S.uid ? 'You' : dn(uid,name)).join(', ');
-    buttons.push(`<button data-emoji="${emoji}" data-for="${id}" aria-pressed="${people.has(S.uid)}" title="${esc(names)}">${emoji} <b>${people.size}</b></button>`);
+    buttons.push(`<button ${interactive?'':'disabled'} data-emoji="${emoji}" data-for="${id}" aria-pressed="${people.has(S.uid)}" title="${esc(names)}">${emoji} <b>${people.size}</b></button>`);
   }
-  return buttons.length ? `<div class="reactions">${buttons.join('')}<button data-react="${id}" aria-label="Add reaction">${ico('react')}</button></div>` : '';
+  if (!buttons.length) return '';
+  if (interactive) buttons.push(`<button data-react="${id}" aria-label="Add reaction">${ico('react')}</button>`);
+  return `<div class="reactions">${buttons.join('')}</div>`;
 }
 
 const reactPicker = $('#reactPicker');
@@ -2261,6 +2650,7 @@ document.addEventListener('click',e => {
   hideReactions();
   if (!btn) return;
   const peer = btn.closest('#dmLog') ? direct?.selected : null;
+  if (!peer && !choice?.peer && !allowed(S.uid,'react')) return toast('Your roles do not allow reactions.');
   if (btn.dataset.react) return showReactions(btn,peer);
   if (btn.dataset.emoji) return toggleReaction({id:btn.dataset.for,peer,room:S.dbKey},btn.dataset.emoji);
   if (choice) toggleReaction(choice,btn.dataset.pick);
@@ -2338,7 +2728,7 @@ function renderInbox(stick=false){
   $('#dmAttachment').hidden = !draft.img;
   if (draft.img) $('#dmAttachment img').src = draft.img;
   else $('#dmAttachment img').removeAttribute('src');
-  $('#dmPerson').innerHTML = `${avatarHtml(peer.name,uid,'',online)}<span><b>${esc(dn(uid,peer.name))}</b><small>${online ? 'Online' : 'Unavailable'} · ${uid}</small></span>`;
+  $('#dmPerson').innerHTML = `<button class="person" data-profile="${uid}">${avatarHtml(peer.name,uid,'',online)}<span><b>${esc(dn(uid,peer.name))}</b><small>${online ? 'Online' : 'Unavailable'} · ${uid}</small></span></button>`;
   const messages = [...dmThread(uid).values()].sort(chronological);
   const targets = reactionIndex(messages);
   const posts = messages.filter(m => !m.reaction);
@@ -2348,10 +2738,10 @@ function renderInbox(stick=false){
       const grouped = continuesGroup(posts[i-1],m);
       const status = m.uid === S.uid ? m.delivered ? 'Delivered' : 'Unconfirmed' : '';
       const stamp = fmtTime(m.ts) + (status ? ' · ' + status : '');
-      const header = grouped ? '' : `<b style="color:${nameColor(m.uid)}">${esc(m.name)}</b> <small>${stamp}</small>`;
+      const header = grouped ? '' : `<button class="au" data-profile="${m.uid}" style="color:${nameColor(m.uid)}">${esc(m.name)}</button> <small>${stamp}</small>`;
       const receipt = status ? `<small class="dmStatus" title="${stamp}"><span>${status}</span>${m.delivered ? ico('check') : '…'}</small>` : '';
       return `<div class="dmLine${grouped ? ' grouped' : ''}">
-        ${grouped ? receipt : avatarHtml(m.name,m.uid)}
+        ${grouped ? receipt : avatarHtml(m.name,m.uid,'',false,true)}
         <div class="dmBody" title="${stamp}">${header}
           <div class="dmText">${linkify(m.text)}</div>${m.img ? `<img class="dmImage" alt="Direct attachment" src="${esc(m.img)}">` : ''}
           ${reactionBar(m.id,targets)}</div><button class="ibtn" data-react="${m.id}" aria-label="Add reaction">${ico('react')}</button></div>`;
@@ -2472,6 +2862,255 @@ $('#mCustom').onsubmit = async e => {
     renderAll(); directory(); toast(name + ' saved');
   } catch { fail('Could not save your bot.'); }
   finally { $('#saveBot').disabled = false; }
+};
+// Bios are shared with this room only. "Last online" is a local observation,
+// never an activity log sent to the room or included in an export.
+const profileKey = kind => `dixer.${kind}.${S.uid}.${S.dbKey}`;
+function loadProfiles(){
+  S.bio = LS.get(profileKey('bio'),'');
+  const entries = LS.get(profileKey('people'),[]);
+  S.people = new Map(entries.filter(p => p && /^[a-f0-9]{16}$/.test(p.uid) &&
+    typeof p.name === 'string' && typeof p.bio === 'string').map(p=>[p.uid,p]));
+}
+function savePeople(){
+  if (S.dbKey) LS.set(profileKey('people'),[...S.people.values()].sort((a,b)=>b.seen-a.seen).slice(0,250));
+}
+function rememberProfile(p,save=true){
+  if (!p || p.uid === S.uid || isBanned(p.uid)) return;
+  S.people.set(p.uid,{uid:p.uid,name:p.name,bio:p.bio ?? S.people.get(p.uid)?.bio ?? '',seen:Date.now()});
+  if (save) savePeople();
+}
+function rememberOnline(){
+  if (!S.dbKey || !S.peers.size) return;
+  for (const p of S.peers.values()) rememberProfile(p,false);
+  savePeople();
+}
+addEventListener('pagehide',rememberOnline);
+setInterval(rememberOnline,60000);
+function knownMembers(){
+  const people = new Map(S.people);
+  for (const p of S.peers.values()) people.set(p.uid,p);
+  people.set(S.uid,{uid:S.uid,name:S.name || 'Guest',bio:S.bio});
+  return [...people.values()].sort((a,b)=>rank(a.uid)-rank(b.uid) || a.name.localeCompare(b.name));
+}
+function memberRow(p,online){
+  const me = p.uid === S.uid, role = assignedRoles(p.uid)[0];
+  const name = dn(p.uid,p.name);
+  const sub = S.muted.has(p.uid) ? 'Muted' : p.uid === ownerUid() ? 'Room owner' : role?.name;
+  return `<div class="mrow member${online?'':' offline'}">
+    <button class="person" data-profile="${p.uid}">${avatarHtml(name,p.uid,'',online)}
+      <span><b style="color:${nameColor(p.uid)}">${esc(name)}${me?' (you)':''}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>
+    ${me || !online ? '' : `<button class="ibtn" data-direct="${p.uid}" title="Message ${esc(p.name)}" aria-label="Message ${esc(p.name)}">${ico('dm')}</button>`}</div>`;
+}
+function memberGroups(rows){
+  const groups = new Map(roomRoles().filter(r=>r.hoist).map(r=>[r,[]]));
+  groups.set(null,[]);
+  for (const p of rows) groups.get(assignedRoles(p.uid).find(r=>r.hoist) || null).push(p);
+  return [...groups].map(([role,users])=>!users.length?'':`<div class="cat">${role ? esc(role.name) : 'Online'} — ${users.length}</div>`+
+    users.map(p=>memberRow(p,true)).join('')).join('');
+}
+
+const chip = r => `<span class="roleChip" style="--role:${r.color}"><i></i>${esc(r.name)}</span>`;
+let profileUid, profileOrigin, profileThread;
+function openProfile(uid){
+  if (!S.dbKey || !uid) return;
+  profileOrigin = inboxOpen() ? 'dm' : scrim.classList.contains('on') && !$('#mRoom').hidden ? 'room' : '';
+  if (profileOrigin === 'dm') { profileThread = direct.selected; closeDirect(); }
+  profileUid = uid;
+  showModal('mProfile'); refreshProfile();
+}
+function refreshProfile(){
+  if (!scrim.classList.contains('on') || $('#mProfile').hidden || !profileUid) return;
+  const uid = profileUid, me = S.uid === uid, muted = S.muted.has(uid);
+  const person = knownMembers().find(p=>p.uid===uid);
+  const name = person?.name || nameOfUid(uid);
+  const online = onlineUids().has(uid);
+  const seen = S.people.get(uid)?.seen;
+  const last = online ? 'Online now' : seen ? fmtTime(seen) : 'Unknown on this device';
+  const roles = assignedRoles(uid);
+  const roleBadges = (uid === ownerUid() ? chip({name:'Owner',color:'#ffc65c'}) : '') + roles.map(chip).join('');
+  const manage = isOwner() && !S.commons;
+  const mayBan = canModerate(S.uid,uid,'ban') && !isBanned(uid);
+  const added = $('#mProfile').dataset.uid === uid && $('#profileAssign')?.open;
+  $('#mProfile').dataset.uid = uid;
+  $('#mProfile').innerHTML = `<div class="profileCover"><svg aria-hidden="true"><use href="#horizon"/></svg>
+    <button class="ibtn dismiss" data-close aria-label="Close profile">${ico('x')}</button></div>
+    <div class="profileMain">
+      ${avatarHtml(name,uid,'profilePic',online)}
+      <h2>${esc(dn(uid,name))}</h2><div class="profileId">${uid}</div>
+      <div class="profileButtons">${me ? `<button class="btn" id="editSelf">${ico('edit')} Edit profile</button>` :
+        `<button class="btn" id="messageUser" ${muted||isBanned(uid)?'disabled':''}>${ico('dm')} Message</button>
+        <button class="btn sec" id="muteUser">${muted?'Unmute':'Mute'}</button>`}
+        ${mayBan?'<button class="btn sec dangerText" id="banUser">Ban</button>':''}
+      </div>
+      <div class="lab">About me</div><p class="bio">${esc(person?.bio || (me?'Add a bio to introduce yourself.':'No bio yet.'))}</p>
+      <div class="lab">Roles</div><div class="roleChips">${roleBadges || chip(EVERYONE)}</div>
+      ${manage ? `<details id="profileAssign" ${added?'open':''}><summary>Manage roles</summary>
+        ${roomRoles().filter(r=>r.id!=='everyone').map(r=>`<label class="roleCheck"><input type="checkbox" data-assign="${r.id}" ${r.members.includes(uid)?'checked':''}>${chip(r)}</label>`).join('')}
+        <button class="btn sec sm" id="allRoles">Room roles</button></details>` : ''}
+      <div class="lastSeen">${ico('clock')}<div><b>Last online</b><span>${last}</span></div></div>
+      ${!online && seen ? '<small>Last seen by this device in this room.</small>' : ''}
+      ${profileOrigin ? '<button class="btn sec full" id="profileBack">Back</button>' : ''}
+    </div>`;
+}
+document.addEventListener('click',e=>{
+  const b = e.target.closest('[data-profile]');
+  if (b) openProfile(b.dataset.profile);
+});
+$('#mProfile').onclick = async e => {
+  const uid = profileUid;
+  const action = e.target.closest('button')?.id;
+  if (action === 'editSelf') $('#setBtn').click();
+  if (action === 'messageUser') openInbox(uid);
+  if (action === 'profileBack') profileOrigin === 'dm' ? openInbox(S.muted.has(profileThread) ? null : profileThread) : openRoom('members');
+  if (action === 'allRoles' && isOwner()) openRoom('roles');
+  if (action === 'muteUser'){
+    if (S.muted.has(uid)) S.muted.delete(uid);
+    else if (confirm('Hide this person’s messages on this device?')) S.muted.add(uid);
+    LS.set('dixer.mute',[...S.muted]); renderInbox(); renderMsgs(); renderMembers();
+  }
+  if (action === 'banUser' && canModerate(S.uid,uid,'ban') && confirm('Ban this person from this room?')){
+    if (isOwner()) { if (await updateCfg(c=>c.banned.push(uid))) renderAll(); }
+    else await requestModeration('ban',uid);
+    hideModal();
+  }
+};
+$('#mProfile').onchange = async e => {
+  const id = e.target.dataset.assign, uid = profileUid;
+  if (!id || !isOwner()) return;
+  const checked = e.target.checked;
+  $('#profileAssign').querySelectorAll('input').forEach(b=>b.disabled=true);
+  const ok = await updateCfg(c=>{
+    const role = c.roles.find(r=>r.id===id);
+    if (!role) return;
+    role.members = role.members.filter(x=>x!==uid);
+    if (checked) role.members.push(uid);
+  });
+  if (!ok) toast('Could not save this role assignment.');
+  renderMembers(); renderMsgs(isNearBottom());
+};
+const ROLE_COLORS = ['#a78bfa','#818cf8','#60a5fa','#38bdf8','#2dd4bf','#4ade80','#facc15','#fb923c','#fb7185','#f472b6'];
+function rolePanel(){
+  const roles = roomRoles();
+  return `<div class="roleHeading"><div><h3>Room roles</h3><p>Higher roles take priority for name colors and moderation.</p></div>
+    <button class="btn sm" data-new-role>Create role</button></div>` +
+    roles.map((r,i)=>`<div class="roleRow">
+      <button data-role-edit="${r.id}"><span style="--role:${r.color}">${ico('shield')}</span>
+      <span><b>${esc(r.name)}</b><small>${r.id === 'everyone' ? 'Default permissions' : r.members.length + (r.members.length === 1 ? ' member' : ' members')}</small></span></button>
+      ${r.id !== 'everyone' ? `<button class="ibtn up" title="Move up" data-move="-1" data-role="${r.id}" ${!i?'disabled':''}>${ico('chev')}</button>
+        <button class="ibtn" title="Move down" data-move="1" data-role="${r.id}" ${i===roles.length-2?'disabled':''}>${ico('chev')}</button>`:''}
+      <button class="ibtn" title="Edit role" data-role-edit="${r.id}">${ico('edit')}</button></div>`).join('') +
+    '<p class="hint">Everyone starts with @everyone permissions. Additional roles grant more permissions. Assign roles here or from a member’s profile.</p>';
+}
+async function saveRoles(change){
+  if (!isOwner()) return false;
+  const ok = await updateCfg(c=>{ c.roles ??= [structuredClone(EVERYONE)]; change(c.roles); });
+  if (ok) { renderAll(); openRoom('roles'); }
+  else toast('Could not save roles. Check the room settings and try again.');
+  return ok;
+}
+$('#rmBody').addEventListener('click',async e=>{
+  const btn = e.target.closest('button');
+  if (!btn || !isOwner()) return;
+  const d = btn.dataset;
+  if (d.newRole !== undefined) return editRole();
+  if (d.roleEdit) return editRole(d.roleEdit);
+  if (d.move){
+    const i = roomRoles().findIndex(r=>r.id===d.role), j = i + Number(d.move);
+    if (i < 0 || j < 0 || j >= roomRoles().length-1) return;
+    await saveRoles(roles=>{ [roles[i],roles[j]] = [roles[j],roles[i]]; });
+  }
+});
+
+const roleForm = $('#mRole');
+function roleTab(tab){
+  roleForm.querySelectorAll('[data-role-tab]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.roleTab===tab)));
+  roleForm.querySelectorAll('[data-page]').forEach(el=>el.hidden=el.dataset.page!==tab);
+  roleForm.querySelector('.bd').scrollTop=0;
+}
+function editRole(id){
+  const existing = roomRoles().find(r=>r.id===id);
+  if (!existing && roomRoles().length >= 51) return toast('This room already has 50 custom roles.');
+  const role = existing || {name:'',color:ROLE_COLORS[(roomRoles().length-1)%ROLE_COLORS.length],members:[],permissions:[],hoist:true};
+  const base = id === 'everyone';
+  roleForm.dataset.id = id || '';
+  roleForm.dataset.room = S.dbKey;
+  const members = knownMembers().filter(p=>!isBanned(p.uid));
+  for (const uid of role.members) if (!members.some(p=>p.uid===uid)) members.push({uid,name:nameOfUid(uid)});
+  const tabs = base ? ['Permissions'] : ['Display','Permissions','Members'];
+  roleForm.innerHTML = `<div class="hd"><h2>${base?'@everyone':existing?'Edit role':'Create role'}</h2></div>
+    <nav class="panelTabs">${tabs.map(t=>`<button type="button" data-role-tab="${t}">${t}</button>`).join('')}</nav>
+    <div class="bd">
+      <section data-page="Display">
+        <label for="roleName">Role name</label>
+        <input id="roleName" maxlength="32" value="${esc(role.name)}" placeholder="e.g. Moderator">
+        <div class="lab">Role color</div>
+        <div class="swatches">${ROLE_COLORS.map(color=>`<button type="button" data-color="${color}" aria-label="Choose ${color}" style="background:${color}">${ico('check')}</button>`).join('')}
+        <input type="color" aria-label="Custom color" id="roleColor" value="${role.color}"></div>
+        <div id="rolePreview"></div>
+        <label class="permission">Group members separately in the member list<input type="checkbox" id="roleHoist" ${role.hoist?'checked':''}></label>
+      </section>
+      <section data-page="Permissions">
+        <p class="hint">${base?'These settings apply to all room members.':'These settings add to @everyone and the member’s other roles.'}</p>
+        ${Object.entries(PERMISSIONS).filter(([k])=>!base || EVERYONE.permissions.includes(k)).map(([k,name])=>
+          `<label class="permission">${name}<input type="checkbox" data-permission="${k}" ${role.permissions.includes(k)?'checked':''}></label>`).join('')}
+        ${base?'':'<p class="hint">Moderation applies to lower-ranked members while the room owner is online. Only the owner can manage roles.</p>'}
+      </section>
+      <section data-page="Members">
+        <input type="search" id="findMember" placeholder="Find a member" aria-label="Find a member">
+        ${members.map(p=>`<label class="roleCheck">${avatarHtml(p.name,p.uid)}<span>${esc(dn(p.uid,p.name))}<small>${p.uid}</small></span>
+        <input data-member="${p.uid}" type="checkbox" ${role.members.includes(p.uid)?'checked':''}></label>`).join('')}
+        <p class="hint" id="noMembers" hidden>No matching members.</p>
+      </section>
+    </div>
+    <div class="err" role="alert" id="roleError"></div>
+    <div class="ft">${existing && !base?'<button class="btn sec dangerText" type="button" id="deleteRole">Delete</button>':''}
+      <button class="btn sec" type="button" id="roleCancel">Cancel</button><button class="btn" id="roleSave">Save role</button></div>`;
+  roleTab(tabs[0]);
+  showModal('mRole');
+  const preview = ()=>{
+    const color = $('#roleColor').value;
+    $('#rolePreview').innerHTML = chip({color,name:$('#roleName').value.trim() || 'Role preview'});
+    roleForm.querySelectorAll('[data-color]').forEach(b=>b.classList.toggle('picked',b.dataset.color===color));
+  };
+  $('#roleName').oninput = $('#roleColor').oninput = preview;
+  $('#findMember').oninput = e => {
+    const rows = [...roleForm.querySelectorAll('.roleCheck')];
+    for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
+    $('#noMembers').hidden = rows.some(r=>!r.hidden);
+  };
+  preview();
+  if (!id && innerWidth > 820) $('#roleName').focus();
+}
+roleForm.onclick = e=>{
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.roleTab) roleTab(b.dataset.roleTab);
+  if (b.dataset.color) { $('#roleColor').value = b.dataset.color; $('#roleColor').oninput(); }
+  if (b.id === 'roleCancel') openRoom('roles');
+  if (b.id === 'deleteRole' && confirm('Delete this role and remove it from all members?')){
+    const id = roleForm.dataset.id;
+    saveRoles(roles=>{ const i=roles.findIndex(r=>r.id===id); if (i>=0 && id!=='everyone') roles.splice(i,1); });
+  }
+};
+roleForm.onsubmit = async e=>{
+  e.preventDefault();
+  if (!isOwner() || roleForm.dataset.room !== S.dbKey) return;
+  const id = roleForm.dataset.id;
+  const name = $('#roleName').value.trim();
+  const fail = msg=>{roleTab('Display'); $('#roleError').textContent=msg; $('#roleName').focus();};
+  if (!name) return fail('Enter a role name.');
+  if (roomRoles().some(r=>r.id!==id && r.name.toLowerCase()===name.toLowerCase())) return fail('Choose a different role name.');
+  const checked = key=>[...roleForm.querySelectorAll(`[data-${key}]:checked`)].map(el=>el.dataset[key]);
+  const role = {id:id || 'r'+rid(6),name,color:$('#roleColor').value,hoist:$('#roleHoist').checked,
+    permissions:checked('permission'),members:id==='everyone' ? [] : checked('member')};
+  $('#roleSave').disabled=true;
+  try {
+    await saveRoles(roles=>{
+      if (id) roles[roles.findIndex(r=>r.id===id)] = role;
+      else roles.unshift(role);
+    });
+  } finally { $('#roleSave').disabled=false; }
 };
 /* ---------- boot ---------- */
 (async function boot(){

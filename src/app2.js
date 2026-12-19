@@ -2,6 +2,7 @@
 const S = {
   get uid(){ return ID ? ID.uid : null; },
   name: LS.get('dixer.name', ''),
+  bio: '', people: new Map(),
   ch: 'general', unread: new Map(), replyTo: null,
   roomName: null, dbKey: null, key: null, strat: 'auto', hasPass: false,
   r: null, send: null, sendHello: null, sendSync: null, sendTyping: null, sendCfg: null,
@@ -50,11 +51,53 @@ function dn(uid, name){
 }
 
 /* ---------- signed room config (owner = whoever holds the key that created the room) ---------- */
-const cfgPayloadFor = (room, c) => JSON.stringify(['c', room, c.v, c.created, c.owner, c.channels, c.bots, c.banned]);
+const PERMISSIONS = {
+  send:'Send messages', attach:'Attach images', react:'Add reactions', poll:'Create polls',
+  remove:'Delete messages', ban:'Ban members'
+};
+const EVERYONE = {id:'everyone',name:'@everyone',color:'#999baa',hoist:false,members:[],permissions:['send','attach','react','poll']};
+const roomRoles = () => S.cfg?.roles || [EVERYONE];
+const assignedRoles = uid => roomRoles().filter(r => r.id !== 'everyone' && r.members.includes(uid));
+const rank = uid => uid === ownerUid() ? -1 : roomRoles().findIndex(r => r.id === 'everyone' || r.members.includes(uid));
+function allowed(uid,permission){
+  if (!uid || isBanned(uid)) return false;
+  return uid === ownerUid() || roomRoles().some(r =>
+    (r.id === 'everyone' || r.members.includes(uid)) && r.permissions.includes(permission));
+}
+function canModerate(uid,target,permission){
+  return !!target && uid !== target && allowed(uid,permission) && rank(uid) < rank(target);
+}
+function postingError(uid,m){
+  if (m.reaction) return allowed(uid,'react') ? '' : 'Your roles do not allow reactions.';
+  if (!allowed(uid,'send')) return 'Your roles do not allow posting in this room.';
+  if (m.img && !allowed(uid,'attach')) return 'Your roles do not allow image attachments.';
+  if (/^\/poll(?:\s|$)/i.test(m.text || '') && !allowed(uid,'poll')) return 'Your roles do not allow polls.';
+  return '';
+}
+function validRoles(roles){
+  if (!Array.isArray(roles) || roles.length < 1 || roles.length > 51 || roles.at(-1)?.id !== 'everyone') return false;
+  const base = roles.at(-1);
+  if (base.name !== EVERYONE.name || base.hoist || base.members?.length !== 0) return false;
+  if (roles.some(r=>!r) || new Set(roles.map(r => r.id)).size !== roles.length) return false;
+  return roles.every(r => typeof r.id === 'string' && /^(everyone|r[0-9a-f]{12})$/.test(r.id) &&
+    typeof r.name === 'string' && r.name.trim() && r.name.length <= 32 &&
+    typeof r.color === 'string' && /^#[a-f0-9]{6}$/i.test(r.color) && typeof r.hoist === 'boolean' &&
+    Array.isArray(r.members) && r.members.length <= 500 && new Set(r.members).size === r.members.length &&
+    r.members.every(uid => typeof uid === 'string' && /^[0-9a-f]{16}$/.test(uid)) &&
+    Array.isArray(r.permissions) && r.permissions.length <= Object.keys(PERMISSIONS).length && new Set(r.permissions).size === r.permissions.length &&
+    r.permissions.every(p => typeof p === 'string' && Object.hasOwn(PERMISSIONS,p) &&
+      (r.id !== 'everyone' || EVERYONE.permissions.includes(p))));
+}
+function cfgPayloadFor(room,c){
+  const fields = ['c',room,c.v,c.created,c.owner,c.channels,c.bots,c.banned];
+  if (c.roles !== undefined) fields.push(c.roles);
+  return JSON.stringify(fields);
+}
 const cfgPayload = c => cfgPayloadFor(S.dbKey, c);
 function validCfg(c){
   try {
     if (!c || typeof c.v !== 'number' || typeof c.created !== 'number' || typeof c.owner !== 'string' || c.owner.length > 120 || typeof c.sig !== 'string') return false;
+    if (c.roles !== undefined && !validRoles(c.roles)) return false;
     if (!Array.isArray(c.channels) || c.channels.length < 1 || c.channels.length > 20) return false;
     if (!c.channels.every(x => x && CH_RE.test(x.id) && typeof x.name === 'string' && x.name.length <= 24 && typeof x.topic === 'string' && x.topic.length <= 120)) return false;
     if (new Set(c.channels.map(x => x.id)).size !== c.channels.length) return false;
@@ -73,8 +116,10 @@ function cfgBeats(c, cur){ return !cur || (cur.owner === c.owner ? c.v > cur.v :
 async function acceptCfg(c){
   if (S.commons) return false;
   if (!validCfg(c) || !cfgBeats(c, S.cfg)) return false;
+  const room = S.dbKey;
   if (!(await verifyStr(c.owner, c.sig, cfgPayload(c)))) return false;
   c.ownerUid = await uidOf(c.owner);
+  if (room !== S.dbKey || S.commons || !cfgBeats(c,S.cfg)) return false;
   S.cfg = c; await DB.cfgPut({room: S.dbKey, cfg: c});
   if (!channels().some(x => x.id === S.ch)) S.ch = channels()[0].id;
   return true;
@@ -83,6 +128,7 @@ async function updateCfg(mut){
   if (!isOwner()) return false;
   const c = {v: Math.max(Date.now(), S.cfg.v + 1), created: S.cfg.created, owner: ID.pk,
     channels: structuredClone(S.cfg.channels), bots: structuredClone(S.cfg.bots), banned: [...S.cfg.banned]};
+  if (S.cfg.roles) c.roles = structuredClone(S.cfg.roles);
   mut(c); c.sig = await signStr(cfgPayload(c));
   if (!(await acceptCfg(c))) return false;
   await broadcast('cfg', c); return true;
@@ -161,11 +207,12 @@ function updateUnread(m){
 }
 
 // Returns the new record, or false if rejected / nothing new. A tombstone always beats the live message.
-async function ingest(m){
+async function ingest(m, history=false){
   if (!validMsg(m)) return false;
   const old = S.msgs.get(m.id);
   if (old && (old.del || !m.del)) return false;
   if (!m.del && isBanned(m.uid)) return false;
+  if (!m.del && S.cfg?.roles && (!history || m.ts >= S.cfg.v) && postingError(m.uid,m)) return false;
   const room = S.dbKey;
   if (!(await checkMsg(room, m, ownerUid())) || S.dbKey !== room) return false;
   if (S.msgs.get(m.id)?.del) return false;
@@ -194,6 +241,8 @@ async function sendMessage(text, img, {asBot, ch=S.ch, replyTo, stick=true}={}){
   text = (text || '').trim();
   if (!text && !img) return;
   if (!S.roomName) return toast('Join a room first');
+  const problem = postingError(S.uid,{text,img});
+  if (problem) return toast(problem);
   const rec = await ingest(await makeMsg(ch, text, img, asBot, replyTo));
   if (!rec) return;
   renderMsgs(stick); await broadcast('msg', wire(rec));
@@ -201,9 +250,10 @@ async function sendMessage(text, img, {asBot, ch=S.ch, replyTo, stick=true}={}){
 }
 async function postBot(bot, ch, text, replyTo){ if (isOwner()) await sendMessage(text, null, {asBot:bot, ch, replyTo, stick:isNearBottom()}); }
 
-const canDelete = m => !!m && !m.del && (m.uid === ID.uid || isOwner());
+const canDelete = m => !!m && !m.del && (m.uid === ID.uid || canModerate(S.uid,m.uid,'remove'));
 async function deleteMessage(id){
   const m = S.msgs.get(id); if (!canDelete(m)) return;
+  if (m.uid !== S.uid && !isOwner()) return requestModeration('remove',id);
   const delTs = Date.now();
   const rec = await ingest({...wire(m), del: true, delTs, delPk: ID.pk, delSig: await signStr(delPayload(S.dbKey, id, delTs))});
   if (rec) {
@@ -237,10 +287,16 @@ function historyPacket(){
 /* ---------- presence ---------- */
 async function presence(){
   const ts = Date.now();
-  const dm = await dmOffer();
-  return {uid: ID.uid, pk: ID.pk, name: S.name, ts, dm, sig: await signStr(JSON.stringify(['h', S.dbKey, S.name, ts]))};
+  const dm = dmOffer();
+  const {uid,pk} = ID;
+  const {name,bio,dbKey} = S;
+  const sig = await signStr(JSON.stringify(['h',dbKey,name,ts]));
+  const bioSig = await signStr(JSON.stringify(['bio',dbKey,uid,name,ts,bio]));
+  return {uid,pk,name,ts,dm,sig,bio,bioSig};
 }
 async function checkHello(p){
-  return !!p && typeof p.uid === 'string' && typeof p.pk === 'string' && typeof p.name === 'string' && p.name.length <= 24 && typeof p.ts === 'number'
-    && await uidOf(p.pk) === p.uid && await verifyStr(p.pk, p.sig, JSON.stringify(['h', S.dbKey, p.name, p.ts]));
+  return !!p && typeof p.uid === 'string' && typeof p.pk === 'string' && typeof p.name === 'string' && p.name.length <= 24 && Number.isSafeInteger(p.ts)
+    && await verifyStr(p.pk, p.sig, JSON.stringify(['h', S.dbKey, p.name, p.ts])) && await uidOf(p.pk) === p.uid
+    && (p.bio === undefined || (typeof p.bio === 'string' && p.bio.length <= 240 &&
+      await verifyStr(p.pk,p.bioSig,JSON.stringify(['bio',S.dbKey,p.uid,p.name,p.ts,p.bio]))));
 }
