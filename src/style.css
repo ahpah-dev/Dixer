@@ -94,7 +94,6 @@ svg.i.f{fill:currentColor;stroke:none}
 .msg .tx{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;color:var(--txt)}
 .msg .tx a{color:var(--link)}
 .msg .tx code{background:var(--rail);padding:1px 5px;border-radius:4px;font-size:.9em}
-.msg .tx.del{color:var(--mut);font-style:italic}
 .msg mark{background:#f0b23266;color:inherit;border-radius:3px}
 .msg img.att{display:block;max-width:min(420px,100%);max-height:340px;border-radius:10px;margin-top:4px;cursor:zoom-in;background:var(--side)}
 .msg .tools{position:absolute;right:16px;top:-16px;background:var(--main);border:1px solid var(--line);border-radius:8px;display:flex;opacity:0;pointer-events:none;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -199,7 +198,7 @@ body.nomem #mem{display:none}
   #composer{padding:0 8px calc(6px + env(safe-area-inset-bottom))}
   #cbox textarea,.modal input,.modal select{font-size:16px}
   .msg{padding:var(--msg-pad) 12px;gap:12px}
-  .msg .gut{display:none}
+  .msg .gut{visibility:hidden}
   .msg .tools{right:8px}
   .msg .tools button{width:38px;height:36px}
   .replyLink::before{width:calc(var(--av)/2 + 6px)}
@@ -409,8 +408,13 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
 #dmPerson b,#dmPerson small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dmLog{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
 #dmLog .empty{padding-top:20%}
-.dmLine{display:flex;gap:10px;padding:10px 0;align-items:flex-start}
-.dmLine>div:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.dmLine{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:10px;align-items:start;margin-top:16px}
+.dmLine.grouped{margin-top:3px}
+.dmLine.grouped>.ibtn{height:22px}
+.dmBody{grid-column:2;overflow-wrap:anywhere}
+.dmStatus{display:grid;place-items:center;height:22px}
+.dmStatus .i{height:14px;width:14px}
+.dmStatus span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .dmLine small,#dmPerson small,.dmHint{font-size:12px;color:var(--mut);font-weight:400}
 .dmHint{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--chip);border-radius:10px;margin-bottom:8px}
 .dmHint .i{width:17px;color:var(--tint)}

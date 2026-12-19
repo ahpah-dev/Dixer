@@ -129,12 +129,21 @@ function renderInbox(stick=false){
   $('#dmPerson').innerHTML = `${avatarHtml(peer.name,uid,'',online)}<span><b>${esc(dn(uid,peer.name))}</b><small>${online ? 'Online' : 'Unavailable'} · ${uid}</small></span>`;
   const messages = [...dmThread(uid).values()].sort(chronological);
   const targets = reactionIndex(messages);
+  const posts = messages.filter(m => !m.reaction);
   const atBottom = dmLog.scrollHeight-dmLog.scrollTop-dmLog.clientHeight < 60;
   dmLog.innerHTML = `<div class="dmHint">${ico('lock')}<span>Encrypted between you two. History stays on each device and is excluded from room backups.</span></div>` +
-    messages.filter(m => !m.reaction).map(m => `<div class="dmLine">
-      ${avatarHtml(m.name,m.uid)}<div><b style="color:${nameColor(m.uid)}">${esc(m.name)}</b> <small>${fmtTime(m.ts)}${m.uid === S.uid ? m.delivered ? ' · Delivered' : ' · Unconfirmed' : ''}</small>
-      <div class="dmText">${linkify(m.text)}</div>${m.img ? `<img class="dmImage" alt="Direct attachment" src="${esc(m.img)}">` : ''}
-      ${reactionBar(m.id,targets)}</div><button class="ibtn" data-react="${m.id}" aria-label="Add reaction">${ico('react')}</button></div>`).join('');
+    posts.map((m,i) => {
+      const grouped = continuesGroup(posts[i-1],m);
+      const status = m.uid === S.uid ? m.delivered ? 'Delivered' : 'Unconfirmed' : '';
+      const stamp = fmtTime(m.ts) + (status ? ' · ' + status : '');
+      const header = grouped ? '' : `<b style="color:${nameColor(m.uid)}">${esc(m.name)}</b> <small>${stamp}</small>`;
+      const receipt = status ? `<small class="dmStatus" title="${stamp}"><span>${status}</span>${m.delivered ? ico('check') : '…'}</small>` : '';
+      return `<div class="dmLine${grouped ? ' grouped' : ''}">
+        ${grouped ? receipt : avatarHtml(m.name,m.uid)}
+        <div class="dmBody" title="${stamp}">${header}
+          <div class="dmText">${linkify(m.text)}</div>${m.img ? `<img class="dmImage" alt="Direct attachment" src="${esc(m.img)}">` : ''}
+          ${reactionBar(m.id,targets)}</div><button class="ibtn" data-react="${m.id}" aria-label="Add reaction">${ico('react')}</button></div>`;
+    }).join('');
   if (stick || atBottom) dmLog.scrollTop = dmLog.scrollHeight;
 }
 

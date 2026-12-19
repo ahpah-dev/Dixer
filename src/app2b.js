@@ -22,7 +22,7 @@ async function connect({name, room, pass, strat, create}){
   await startDirect();
   S.claims = new Map();
   for (const m of [...S.msgs.values()].sort((a, b) => a.ts - b.ts)) if (!m.del && !(m.bot && m.uid === ownerUid())) noteName(m.uid, m.name, m.ts);
-  S.unread = {}; S.ch = channels()[0].id;
+  S.unread.clear(); S.ch = channels()[0].id;
   renderAll();
 
   const kinds = strat === 'auto' ? ['nostr', 'torrent'] : [strat];
@@ -85,7 +85,7 @@ async function connect({name, room, pass, strat, create}){
       const rec = p && await ingest(p);
       if (!rec) return;
       if (S.typers[rec.uid]) { delete S.typers[rec.uid]; renderTyping(); }
-      if (!rec.del && !rec.reaction && rec.ch !== S.ch && rec.uid !== S.uid && channels().some(c => c.id === rec.ch)) { S.unread[rec.ch] = (S.unread[rec.ch] || 0) + 1; renderChannels(); }
+      if (updateUnread(rec)) renderChannels();
       renderMsgs(isNearBottom());
       if (!rec.del && Date.now() - rec.ts < 60000) botHook(rec);
     });
@@ -95,7 +95,7 @@ async function connect({name, room, pass, strat, create}){
       let n = 0;
       for (const m of p.msgs.slice(0, 5000)) {
         const rec = await ingest(m);
-        if (rec) { n++; if (!rec.del && !rec.reaction && rec.ch !== S.ch && rec.uid !== S.uid && channels().some(c => c.id === rec.ch)) S.unread[rec.ch] = (S.unread[rec.ch] || 0) + 1; }
+        if (rec) { n++; updateUnread(rec); }
       }
       if (n) { renderChannels(); renderMsgs(isNearBottom()); }
     });
@@ -110,6 +110,7 @@ async function connect({name, room, pass, strat, create}){
 async function leaveRoom(silent){
   setReply(null);
   closeDirect();
+  S.unread.clear();
   direct = null;
   if (S.r) { try { await S.r.leave(); } catch{} }
   S.r = S.send = S.sendHello = S.sendSync = S.sendTyping = S.sendCfg = null; S.typers = {};
@@ -162,7 +163,7 @@ async function importAll(file){
     const owner = have.get(m.room)?.ownerUid;
     if (!(await checkMsg(m.room, m, owner))) continue;
     const rec = toRec(m.room, m, old); batch.push(rec); added++;
-    if (m.room === S.dbKey) { S.msgs.set(rec.id, rec); if (!rec.del && !(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts); }
+    if (m.room === S.dbKey) { S.msgs.set(rec.id, rec); if (rec.del) updateUnread(rec); else if (!(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts); }
   }
   if (batch.length) await DB.putMany(batch);
   renderAll();

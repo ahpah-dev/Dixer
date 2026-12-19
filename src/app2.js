@@ -2,7 +2,7 @@
 const S = {
   get uid(){ return ID ? ID.uid : null; },
   name: LS.get('dixer.name', ''),
-  ch: 'general', unread: {}, replyTo: null,
+  ch: 'general', unread: new Map(), replyTo: null,
   roomName: null, dbKey: null, key: null, strat: 'auto', hasPass: false,
   r: null, send: null, sendHello: null, sendSync: null, sendTyping: null, sendCfg: null,
   typers: {}, lastTyping: 0,
@@ -152,6 +152,14 @@ const wire = r => r.del
   ? {id: r.id, ch: r.ch, uid: r.uid, name: r.name, ts: r.ts, bot: r.bot, del: true, delTs: r.delTs, delPk: r.delPk, delSig: r.delSig}
   : {id: r.id, ch: r.ch, uid: r.uid, pk: r.pk, name: r.name, ts: r.ts, text: r.text, img: r.img, bot: r.bot, replyTo: r.replyTo, reaction:r.reaction, on:r.on, sig: r.sig};
 
+function updateUnread(m){
+  if (m.del) return S.unread.get(m.ch)?.delete(m.id);
+  if (m.reaction || m.ch === S.ch || m.uid === S.uid || !channels().some(c => c.id === m.ch)) return false;
+  if (!S.unread.has(m.ch)) S.unread.set(m.ch,new Set());
+  S.unread.get(m.ch).add(m.id);
+  return true;
+}
+
 // Returns the new record, or false if rejected / nothing new. A tombstone always beats the live message.
 async function ingest(m){
   if (!validMsg(m)) return false;
@@ -160,6 +168,7 @@ async function ingest(m){
   if (!m.del && isBanned(m.uid)) return false;
   const room = S.dbKey;
   if (!(await checkMsg(room, m, ownerUid())) || S.dbKey !== room) return false;
+  if (S.msgs.get(m.id)?.del) return false;
   const rec = toRec(S.dbKey, m, old);
   S.msgs.set(rec.id, rec); await DB.put(rec);
   if (!rec.del && !(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts);
@@ -197,7 +206,10 @@ async function deleteMessage(id){
   const m = S.msgs.get(id); if (!canDelete(m)) return;
   const delTs = Date.now();
   const rec = await ingest({...wire(m), del: true, delTs, delPk: ID.pk, delSig: await signStr(delPayload(S.dbKey, id, delTs))});
-  if (rec) { renderMsgs(); await broadcast('msg', wire(rec)); }
+  if (rec) {
+    if (updateUnread(rec)) renderChannels();
+    renderMsgs(); await broadcast('msg', wire(rec));
+  }
 }
 
 function historyPacket(){

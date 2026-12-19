@@ -106,7 +106,6 @@ svg.i.f{fill:currentColor;stroke:none}
 .msg .tx{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;color:var(--txt)}
 .msg .tx a{color:var(--link)}
 .msg .tx code{background:var(--rail);padding:1px 5px;border-radius:4px;font-size:.9em}
-.msg .tx.del{color:var(--mut);font-style:italic}
 .msg mark{background:#f0b23266;color:inherit;border-radius:3px}
 .msg img.att{display:block;max-width:min(420px,100%);max-height:340px;border-radius:10px;margin-top:4px;cursor:zoom-in;background:var(--side)}
 .msg .tools{position:absolute;right:16px;top:-16px;background:var(--main);border:1px solid var(--line);border-radius:8px;display:flex;opacity:0;pointer-events:none;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -211,7 +210,7 @@ body.nomem #mem{display:none}
   #composer{padding:0 8px calc(6px + env(safe-area-inset-bottom))}
   #cbox textarea,.modal input,.modal select{font-size:16px}
   .msg{padding:var(--msg-pad) 12px;gap:12px}
-  .msg .gut{display:none}
+  .msg .gut{visibility:hidden}
   .msg .tools{right:8px}
   .msg .tools button{width:38px;height:36px}
   .replyLink::before{width:calc(var(--av)/2 + 6px)}
@@ -421,8 +420,13 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
 #dmPerson b,#dmPerson small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dmLog{flex:1;overflow-y:auto;padding:16px;overscroll-behavior:contain}
 #dmLog .empty{padding-top:20%}
-.dmLine{display:flex;gap:10px;padding:10px 0;align-items:flex-start}
-.dmLine>div:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.dmLine{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;gap:10px;align-items:start;margin-top:16px}
+.dmLine.grouped{margin-top:3px}
+.dmLine.grouped>.ibtn{height:22px}
+.dmBody{grid-column:2;overflow-wrap:anywhere}
+.dmStatus{display:grid;place-items:center;height:22px}
+.dmStatus .i{height:14px;width:14px}
+.dmStatus span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .dmLine small,#dmPerson small,.dmHint{font-size:12px;color:var(--mut);font-weight:400}
 .dmHint{display:flex;gap:10px;align-items:center;padding:12px 14px;background:var(--chip);border-radius:10px;margin-bottom:8px}
 .dmHint .i{width:17px;color:var(--tint)}
@@ -907,7 +911,7 @@ async function loadStrategy(k){
 const S = {
   get uid(){ return ID ? ID.uid : null; },
   name: LS.get('dixer.name', ''),
-  ch: 'general', unread: {}, replyTo: null,
+  ch: 'general', unread: new Map(), replyTo: null,
   roomName: null, dbKey: null, key: null, strat: 'auto', hasPass: false,
   r: null, send: null, sendHello: null, sendSync: null, sendTyping: null, sendCfg: null,
   typers: {}, lastTyping: 0,
@@ -1057,6 +1061,14 @@ const wire = r => r.del
   ? {id: r.id, ch: r.ch, uid: r.uid, name: r.name, ts: r.ts, bot: r.bot, del: true, delTs: r.delTs, delPk: r.delPk, delSig: r.delSig}
   : {id: r.id, ch: r.ch, uid: r.uid, pk: r.pk, name: r.name, ts: r.ts, text: r.text, img: r.img, bot: r.bot, replyTo: r.replyTo, reaction:r.reaction, on:r.on, sig: r.sig};
 
+function updateUnread(m){
+  if (m.del) return S.unread.get(m.ch)?.delete(m.id);
+  if (m.reaction || m.ch === S.ch || m.uid === S.uid || !channels().some(c => c.id === m.ch)) return false;
+  if (!S.unread.has(m.ch)) S.unread.set(m.ch,new Set());
+  S.unread.get(m.ch).add(m.id);
+  return true;
+}
+
 // Returns the new record, or false if rejected / nothing new. A tombstone always beats the live message.
 async function ingest(m){
   if (!validMsg(m)) return false;
@@ -1065,6 +1077,7 @@ async function ingest(m){
   if (!m.del && isBanned(m.uid)) return false;
   const room = S.dbKey;
   if (!(await checkMsg(room, m, ownerUid())) || S.dbKey !== room) return false;
+  if (S.msgs.get(m.id)?.del) return false;
   const rec = toRec(S.dbKey, m, old);
   S.msgs.set(rec.id, rec); await DB.put(rec);
   if (!rec.del && !(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts);
@@ -1102,7 +1115,10 @@ async function deleteMessage(id){
   const m = S.msgs.get(id); if (!canDelete(m)) return;
   const delTs = Date.now();
   const rec = await ingest({...wire(m), del: true, delTs, delPk: ID.pk, delSig: await signStr(delPayload(S.dbKey, id, delTs))});
-  if (rec) { renderMsgs(); await broadcast('msg', wire(rec)); }
+  if (rec) {
+    if (updateUnread(rec)) renderChannels();
+    renderMsgs(); await broadcast('msg', wire(rec));
+  }
 }
 
 function historyPacket(){
@@ -1247,7 +1263,7 @@ async function connect({name, room, pass, strat, create}){
   await startDirect();
   S.claims = new Map();
   for (const m of [...S.msgs.values()].sort((a, b) => a.ts - b.ts)) if (!m.del && !(m.bot && m.uid === ownerUid())) noteName(m.uid, m.name, m.ts);
-  S.unread = {}; S.ch = channels()[0].id;
+  S.unread.clear(); S.ch = channels()[0].id;
   renderAll();
 
   const kinds = strat === 'auto' ? ['nostr', 'torrent'] : [strat];
@@ -1310,7 +1326,7 @@ async function connect({name, room, pass, strat, create}){
       const rec = p && await ingest(p);
       if (!rec) return;
       if (S.typers[rec.uid]) { delete S.typers[rec.uid]; renderTyping(); }
-      if (!rec.del && !rec.reaction && rec.ch !== S.ch && rec.uid !== S.uid && channels().some(c => c.id === rec.ch)) { S.unread[rec.ch] = (S.unread[rec.ch] || 0) + 1; renderChannels(); }
+      if (updateUnread(rec)) renderChannels();
       renderMsgs(isNearBottom());
       if (!rec.del && Date.now() - rec.ts < 60000) botHook(rec);
     });
@@ -1320,7 +1336,7 @@ async function connect({name, room, pass, strat, create}){
       let n = 0;
       for (const m of p.msgs.slice(0, 5000)) {
         const rec = await ingest(m);
-        if (rec) { n++; if (!rec.del && !rec.reaction && rec.ch !== S.ch && rec.uid !== S.uid && channels().some(c => c.id === rec.ch)) S.unread[rec.ch] = (S.unread[rec.ch] || 0) + 1; }
+        if (rec) { n++; updateUnread(rec); }
       }
       if (n) { renderChannels(); renderMsgs(isNearBottom()); }
     });
@@ -1335,6 +1351,7 @@ async function connect({name, room, pass, strat, create}){
 async function leaveRoom(silent){
   setReply(null);
   closeDirect();
+  S.unread.clear();
   direct = null;
   if (S.r) { try { await S.r.leave(); } catch{} }
   S.r = S.send = S.sendHello = S.sendSync = S.sendTyping = S.sendCfg = null; S.typers = {};
@@ -1387,7 +1404,7 @@ async function importAll(file){
     const owner = have.get(m.room)?.ownerUid;
     if (!(await checkMsg(m.room, m, owner))) continue;
     const rec = toRec(m.room, m, old); batch.push(rec); added++;
-    if (m.room === S.dbKey) { S.msgs.set(rec.id, rec); if (!rec.del && !(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts); }
+    if (m.room === S.dbKey) { S.msgs.set(rec.id, rec); if (rec.del) updateUnread(rec); else if (!(rec.bot && rec.uid === ownerUid())) noteName(rec.uid, rec.name, rec.ts); }
   }
   if (batch.length) await DB.putMany(batch);
   renderAll();
@@ -1424,11 +1441,11 @@ function renderChrome(){
 let collapsed = false;
 function renderChannels(){
   $('#chans').innerHTML = `<div class="cat"><button id="toggleChannels" aria-expanded="${!collapsed}">${ico('chev')}Text Channels</button>${isOwner() ? `<button class="ibtn sm" id="addCh" title="Create channel">${ico('plus')}</button>` : ''}</div>` + channels().map(c => {
-    const u = S.unread[c.id] || 0;
+    const u = S.unread.get(c.id)?.size || 0;
     if (collapsed && !u && c.id !== S.ch) return '';
     return `<button class="chan ${c.id===S.ch?'on':''} ${u?'unread':''}" data-ch="${c.id}">${ico(c.id==='media'?'img':'hash')}<span class="nm">${esc(c.name)}</span><span class="bd">${u>99?'99+':u}</span></button>`;
   }).join('');
-  const total = Object.entries(S.unread).filter(([k])=>k!==S.ch).reduce((a,[,v])=>a+v,0);
+  const total = channels().reduce((n,c) => n + (S.unread.get(c.id)?.size || 0),0);
   const d = $('#roomDot'); d.style.display = total ? 'grid' : 'none'; d.textContent = total > 9 ? '9+' : total;
   document.title = (total ? `(${total}) ` : '') + 'Dixer';
 }
@@ -1455,14 +1472,18 @@ function dayLabel(ts){
 
 const botOk = m => !!m.bot && m.uid === ownerUid();
 const messageAuthor = m => botOk(m) ? m.name : dn(m.uid, m.name);
-const visibleHere = m => m && m.ch === S.ch && !isBanned(m.uid) && !S.muted.has(m.uid);
+const visibleHere = m => m && !m.del && m.ch === S.ch && !isBanned(m.uid) && !S.muted.has(m.uid);
 const excerpt = m => m.text.trim().replace(/\s+/g, ' ').slice(0, 160) || (m.img ? 'Image' : 'Message');
+
+function continuesGroup(prev, m){
+  return !!prev && prev.uid === m.uid && prev.bot === m.bot && prev.name === m.name &&
+    m.ts - prev.ts <= 5*60*1000 && new Date(prev.ts).toDateString() === new Date(m.ts).toDateString();
+}
 
 function replyPreview(id){
   const m = S.msgs.get(id);
-  if (!visibleHere(m) || m.del) {
-    return `<div class="replyLink unavailable">${visibleHere(m) ? 'Original message deleted' : 'Original message unavailable'}</div>`;
-  }
+  if (m?.del) return '';
+  if (!visibleHere(m)) return '<div class="replyLink unavailable">Original message unavailable</div>';
   const author = messageAuthor(m);
   return `<button class="replyLink" data-jump="${id}" title="Jump to original message">
     ${avatarHtml(author, m.uid + (m.bot || ''), 'tiny')}
@@ -1472,7 +1493,7 @@ function replyPreview(id){
 
 function setReply(id){
   const m = S.msgs.get(id);
-  const target = visibleHere(m) && !m.del ? m : null;
+  const target = visibleHere(m) ? m : null;
   if (!target && !S.replyTo) return;
   msgsEl.querySelector('.replying')?.classList.remove('replying');
   if (target) msgsEl.querySelector(`[data-id="${id}"]`)?.classList.add('replying');
@@ -1500,7 +1521,7 @@ function renderMsgs(stick){
   // Peer joins and history sync can repaint between tapping a row and choosing Reply.
   const tapped = msgsEl.querySelector('.msg.tap')?.dataset.id;
   const target = S.msgs.get(S.replyTo);
-  if (S.replyTo && (!visibleHere(target) || target.del)) setReply(null);
+  if (S.replyTo && !visibleHere(target)) setReply(null);
   const q = $('#searchIn').value.trim().toLowerCase();
   const keep = msgsEl.scrollHeight - msgsEl.scrollTop;
   if (!S.roomName) { msgsEl.innerHTML = `<div class="empty"><div class="big">${ico('bolt','f')}</div><h2>Welcome to Dixer</h2>Join a room to start chatting peer-to-peer.</div>`; return; }
@@ -1510,7 +1531,7 @@ function renderMsgs(stick){
   list = list.filter(m => !m.reaction);
   const commands = channelCommands(list);
   list = list.filter(m => !isPollVote(m));
-  if (q) list = list.filter(m => !m.del && m.text && m.text.toLowerCase().includes(q));
+  if (q) list = list.filter(m => m.text && m.text.toLowerCase().includes(q));
   if (!list.length) {
     msgsEl.innerHTML = q ? `<div class="empty"><div class="big">${ico('search')}</div><h2>No results</h2>Nothing in #${esc(chn)} matches “${esc(q)}”.</div>` : channelWelcome(chn);
     return;
@@ -1520,24 +1541,24 @@ function renderMsgs(stick){
   for (const m of list) {
     const newDay = !prev || new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString();
     if (newDay) html += `<div class="day">${dayLabel(m.ts)}</div>`;
-    // An image opens the lightbox. Keep a tappable header for its message actions.
     const command = commands.get(m.id);
-    const first = newDay || command || commands.has(prev.id) || m.replyTo || (m.img && !m.text) || prev.uid !== m.uid || prev.bot !== m.bot || m.ts - prev.ts > 5*60*1000 || !!q;
-    let body = m.del ? `<div class="tx del">This message was deleted.</div>`
-      : (m.text ? `<div class="tx">${hl(m.text)}</div>` : '') + (m.img ? `<img class="att" src="${esc(m.img)}" alt="image">` : '');
+    const preview = m.replyTo ? replyPreview(m.replyTo) : '';
+    // Image-only posts keep a tappable header since the image opens the lightbox.
+    const first = !continuesGroup(prev, m) || command || commands.has(prev.id) || preview || (m.img && !m.text) || q;
+    let body = (m.text ? `<div class="tx">${hl(m.text)}</div>` : '') + (m.img ? `<img class="att" src="${esc(m.img)}" alt="image">` : '');
     if (command) {
       if (command.cmd === 'poll' && !m.img && !q) body = '<span class="pollCommand">/poll</span>';
       body += botResult(m, command);
     }
-    if (!m.del) body += reactionBar(m.id,reactions);
-    const tools = m.del ? '' : `<div class="tools">
+    body += reactionBar(m.id,reactions);
+    const tools = `<div class="tools">
       <button data-react="${m.id}" title="Add reaction" aria-label="Add reaction">${ico('react')}</button>
       <button data-reply="${m.id}" title="Reply" aria-label="Reply">${ico('reply')}</button>
       ${canDelete(m) ? `<button data-del="${m.id}" title="Delete for everyone">${ico('trash')}</button>` : ''}</div>`;
     const shown = messageAuthor(m);
-    const selected = (S.replyTo === m.id ? ' replying' : '') + (tapped === m.id && !m.del ? ' tap' : '');
+    const selected = (S.replyTo === m.id ? ' replying' : '') + (tapped === m.id ? ' tap' : '');
     html += first
-      ? `<div class="msg first${selected}${m.replyTo ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''))}<div class="body">${m.replyTo ? replyPreview(m.replyTo) : ''}<div class="meta"><span class="au" style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</span>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
+      ? `<div class="msg first${selected}${preview ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''))}<div class="body">${preview}<div class="meta"><span class="au" style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</span>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
       : `<div class="msg${selected}" data-id="${m.id}"><div class="gut">${new Date(m.ts).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</div><div class="body">${body}</div>${tools}</div>`;
     prev = m;
   }
@@ -1645,7 +1666,7 @@ $('#sLeave').onclick = async () => { await leaveRoom(); openJoin(); };
 $('#sWipe').onclick = async () => {
   if (!S.dbKey || !confirm('Delete channel messages and DMs for this room from this device? Peers keep their copies.')) return;
   await DB.clearDirect(S.uid,S.dbKey); direct?.threads.clear(); renderInbox();
-  await DB.wipe(S.dbKey); S.msgs = new Map(); renderMsgs(true); hideModal();
+  await DB.wipe(S.dbKey); S.msgs = new Map(); S.unread.clear(); renderChannels(); renderMsgs(true); hideModal();
 };
 
 /* ---------- drawers (mobile) / member list (desktop) ---------- */
@@ -1695,7 +1716,7 @@ const guestName = () => 'Guest' + String(Math.floor(Math.random() * 9000) + 1000
 $('#chans').addEventListener('click', e => {
   if (e.target.closest('#toggleChannels')) { collapsed = !collapsed; return renderChannels(); }
   const b = e.target.closest('[data-ch]'); if (!b) return;
-  S.ch = b.dataset.ch; S.unread[S.ch] = 0; $('#searchIn').value = ''; renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
+  S.ch = b.dataset.ch; S.unread.delete(S.ch); $('#searchIn').value = ''; renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
 });
 $('#searchIn').addEventListener('input', () => renderMsgs(true));
 msgsEl.addEventListener('click', e => {
@@ -1800,7 +1821,7 @@ function botHook(rec){
 
 function runBot(b, rec){
   if (b.scope && b.scope !== rec.ch) return;
-  const text = rec.text.trim(), low = text.toLowerCase(), say = t => postBot(b, rec.ch, t, b.type === 'automod' ? null : rec.id);
+  const text = rec.text.trim(), low = text.toLowerCase(), say = t => postBot(b, rec.ch, t, rec.id);
   if (b.type === 'dice') {
     const [cmd, ...rest] = low.split(/\s+/), arg = text.split(/\s+/).slice(1).join(' ');
     if (cmd === '!roll') {
@@ -1820,7 +1841,7 @@ function runBot(b, rec){
   } else if (b.type === 'automod') {
     if (rec.uid === ID.uid) return;
     const hit = (b.words || []).find(w => w && low.includes(w.toLowerCase()));
-    if (hit) { deleteMessage(rec.id).then(() => say(`🛡 ${dn(rec.uid, rec.name)}, your message was removed (blocked word).`)); }
+    if (hit) deleteMessage(rec.id);
   }
 }
 
@@ -2320,12 +2341,21 @@ function renderInbox(stick=false){
   $('#dmPerson').innerHTML = `${avatarHtml(peer.name,uid,'',online)}<span><b>${esc(dn(uid,peer.name))}</b><small>${online ? 'Online' : 'Unavailable'} · ${uid}</small></span>`;
   const messages = [...dmThread(uid).values()].sort(chronological);
   const targets = reactionIndex(messages);
+  const posts = messages.filter(m => !m.reaction);
   const atBottom = dmLog.scrollHeight-dmLog.scrollTop-dmLog.clientHeight < 60;
   dmLog.innerHTML = `<div class="dmHint">${ico('lock')}<span>Encrypted between you two. History stays on each device and is excluded from room backups.</span></div>` +
-    messages.filter(m => !m.reaction).map(m => `<div class="dmLine">
-      ${avatarHtml(m.name,m.uid)}<div><b style="color:${nameColor(m.uid)}">${esc(m.name)}</b> <small>${fmtTime(m.ts)}${m.uid === S.uid ? m.delivered ? ' · Delivered' : ' · Unconfirmed' : ''}</small>
-      <div class="dmText">${linkify(m.text)}</div>${m.img ? `<img class="dmImage" alt="Direct attachment" src="${esc(m.img)}">` : ''}
-      ${reactionBar(m.id,targets)}</div><button class="ibtn" data-react="${m.id}" aria-label="Add reaction">${ico('react')}</button></div>`).join('');
+    posts.map((m,i) => {
+      const grouped = continuesGroup(posts[i-1],m);
+      const status = m.uid === S.uid ? m.delivered ? 'Delivered' : 'Unconfirmed' : '';
+      const stamp = fmtTime(m.ts) + (status ? ' · ' + status : '');
+      const header = grouped ? '' : `<b style="color:${nameColor(m.uid)}">${esc(m.name)}</b> <small>${stamp}</small>`;
+      const receipt = status ? `<small class="dmStatus" title="${stamp}"><span>${status}</span>${m.delivered ? ico('check') : '…'}</small>` : '';
+      return `<div class="dmLine${grouped ? ' grouped' : ''}">
+        ${grouped ? receipt : avatarHtml(m.name,m.uid)}
+        <div class="dmBody" title="${stamp}">${header}
+          <div class="dmText">${linkify(m.text)}</div>${m.img ? `<img class="dmImage" alt="Direct attachment" src="${esc(m.img)}">` : ''}
+          ${reactionBar(m.id,targets)}</div><button class="ibtn" data-react="${m.id}" aria-label="Add reaction">${ico('react')}</button></div>`;
+    }).join('');
   if (stick || atBottom) dmLog.scrollTop = dmLog.scrollHeight;
 }
 

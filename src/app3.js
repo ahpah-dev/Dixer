@@ -28,11 +28,11 @@ function renderChrome(){
 let collapsed = false;
 function renderChannels(){
   $('#chans').innerHTML = `<div class="cat"><button id="toggleChannels" aria-expanded="${!collapsed}">${ico('chev')}Text Channels</button>${isOwner() ? `<button class="ibtn sm" id="addCh" title="Create channel">${ico('plus')}</button>` : ''}</div>` + channels().map(c => {
-    const u = S.unread[c.id] || 0;
+    const u = S.unread.get(c.id)?.size || 0;
     if (collapsed && !u && c.id !== S.ch) return '';
     return `<button class="chan ${c.id===S.ch?'on':''} ${u?'unread':''}" data-ch="${c.id}">${ico(c.id==='media'?'img':'hash')}<span class="nm">${esc(c.name)}</span><span class="bd">${u>99?'99+':u}</span></button>`;
   }).join('');
-  const total = Object.entries(S.unread).filter(([k])=>k!==S.ch).reduce((a,[,v])=>a+v,0);
+  const total = channels().reduce((n,c) => n + (S.unread.get(c.id)?.size || 0),0);
   const d = $('#roomDot'); d.style.display = total ? 'grid' : 'none'; d.textContent = total > 9 ? '9+' : total;
   document.title = (total ? `(${total}) ` : '') + 'Dixer';
 }
@@ -59,14 +59,18 @@ function dayLabel(ts){
 
 const botOk = m => !!m.bot && m.uid === ownerUid();
 const messageAuthor = m => botOk(m) ? m.name : dn(m.uid, m.name);
-const visibleHere = m => m && m.ch === S.ch && !isBanned(m.uid) && !S.muted.has(m.uid);
+const visibleHere = m => m && !m.del && m.ch === S.ch && !isBanned(m.uid) && !S.muted.has(m.uid);
 const excerpt = m => m.text.trim().replace(/\s+/g, ' ').slice(0, 160) || (m.img ? 'Image' : 'Message');
+
+function continuesGroup(prev, m){
+  return !!prev && prev.uid === m.uid && prev.bot === m.bot && prev.name === m.name &&
+    m.ts - prev.ts <= 5*60*1000 && new Date(prev.ts).toDateString() === new Date(m.ts).toDateString();
+}
 
 function replyPreview(id){
   const m = S.msgs.get(id);
-  if (!visibleHere(m) || m.del) {
-    return `<div class="replyLink unavailable">${visibleHere(m) ? 'Original message deleted' : 'Original message unavailable'}</div>`;
-  }
+  if (m?.del) return '';
+  if (!visibleHere(m)) return '<div class="replyLink unavailable">Original message unavailable</div>';
   const author = messageAuthor(m);
   return `<button class="replyLink" data-jump="${id}" title="Jump to original message">
     ${avatarHtml(author, m.uid + (m.bot || ''), 'tiny')}
@@ -76,7 +80,7 @@ function replyPreview(id){
 
 function setReply(id){
   const m = S.msgs.get(id);
-  const target = visibleHere(m) && !m.del ? m : null;
+  const target = visibleHere(m) ? m : null;
   if (!target && !S.replyTo) return;
   msgsEl.querySelector('.replying')?.classList.remove('replying');
   if (target) msgsEl.querySelector(`[data-id="${id}"]`)?.classList.add('replying');
@@ -104,7 +108,7 @@ function renderMsgs(stick){
   // Peer joins and history sync can repaint between tapping a row and choosing Reply.
   const tapped = msgsEl.querySelector('.msg.tap')?.dataset.id;
   const target = S.msgs.get(S.replyTo);
-  if (S.replyTo && (!visibleHere(target) || target.del)) setReply(null);
+  if (S.replyTo && !visibleHere(target)) setReply(null);
   const q = $('#searchIn').value.trim().toLowerCase();
   const keep = msgsEl.scrollHeight - msgsEl.scrollTop;
   if (!S.roomName) { msgsEl.innerHTML = `<div class="empty"><div class="big">${ico('bolt','f')}</div><h2>Welcome to Dixer</h2>Join a room to start chatting peer-to-peer.</div>`; return; }
@@ -114,7 +118,7 @@ function renderMsgs(stick){
   list = list.filter(m => !m.reaction);
   const commands = channelCommands(list);
   list = list.filter(m => !isPollVote(m));
-  if (q) list = list.filter(m => !m.del && m.text && m.text.toLowerCase().includes(q));
+  if (q) list = list.filter(m => m.text && m.text.toLowerCase().includes(q));
   if (!list.length) {
     msgsEl.innerHTML = q ? `<div class="empty"><div class="big">${ico('search')}</div><h2>No results</h2>Nothing in #${esc(chn)} matches “${esc(q)}”.</div>` : channelWelcome(chn);
     return;
@@ -124,24 +128,24 @@ function renderMsgs(stick){
   for (const m of list) {
     const newDay = !prev || new Date(prev.ts).toDateString() !== new Date(m.ts).toDateString();
     if (newDay) html += `<div class="day">${dayLabel(m.ts)}</div>`;
-    // An image opens the lightbox. Keep a tappable header for its message actions.
     const command = commands.get(m.id);
-    const first = newDay || command || commands.has(prev.id) || m.replyTo || (m.img && !m.text) || prev.uid !== m.uid || prev.bot !== m.bot || m.ts - prev.ts > 5*60*1000 || !!q;
-    let body = m.del ? `<div class="tx del">This message was deleted.</div>`
-      : (m.text ? `<div class="tx">${hl(m.text)}</div>` : '') + (m.img ? `<img class="att" src="${esc(m.img)}" alt="image">` : '');
+    const preview = m.replyTo ? replyPreview(m.replyTo) : '';
+    // Image-only posts keep a tappable header since the image opens the lightbox.
+    const first = !continuesGroup(prev, m) || command || commands.has(prev.id) || preview || (m.img && !m.text) || q;
+    let body = (m.text ? `<div class="tx">${hl(m.text)}</div>` : '') + (m.img ? `<img class="att" src="${esc(m.img)}" alt="image">` : '');
     if (command) {
       if (command.cmd === 'poll' && !m.img && !q) body = '<span class="pollCommand">/poll</span>';
       body += botResult(m, command);
     }
-    if (!m.del) body += reactionBar(m.id,reactions);
-    const tools = m.del ? '' : `<div class="tools">
+    body += reactionBar(m.id,reactions);
+    const tools = `<div class="tools">
       <button data-react="${m.id}" title="Add reaction" aria-label="Add reaction">${ico('react')}</button>
       <button data-reply="${m.id}" title="Reply" aria-label="Reply">${ico('reply')}</button>
       ${canDelete(m) ? `<button data-del="${m.id}" title="Delete for everyone">${ico('trash')}</button>` : ''}</div>`;
     const shown = messageAuthor(m);
-    const selected = (S.replyTo === m.id ? ' replying' : '') + (tapped === m.id && !m.del ? ' tap' : '');
+    const selected = (S.replyTo === m.id ? ' replying' : '') + (tapped === m.id ? ' tap' : '');
     html += first
-      ? `<div class="msg first${selected}${m.replyTo ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''))}<div class="body">${m.replyTo ? replyPreview(m.replyTo) : ''}<div class="meta"><span class="au" style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</span>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
+      ? `<div class="msg first${selected}${preview ? ' has-reply' : ''}" data-id="${m.id}">${avatarHtml(shown, m.uid + (m.bot || ''), 'lg' + (botOk(m) ? ' botav' : ''))}<div class="body">${preview}<div class="meta"><span class="au" style="color:${nameColor(m.uid + (m.bot || ''))}">${esc(shown)}</span>${tagsFor(m)}<span class="ts">${fmtTime(m.ts)}</span></div>${body}</div>${tools}</div>`
       : `<div class="msg${selected}" data-id="${m.id}"><div class="gut">${new Date(m.ts).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}</div><div class="body">${body}</div>${tools}</div>`;
     prev = m;
   }
@@ -249,7 +253,7 @@ $('#sLeave').onclick = async () => { await leaveRoom(); openJoin(); };
 $('#sWipe').onclick = async () => {
   if (!S.dbKey || !confirm('Delete channel messages and DMs for this room from this device? Peers keep their copies.')) return;
   await DB.clearDirect(S.uid,S.dbKey); direct?.threads.clear(); renderInbox();
-  await DB.wipe(S.dbKey); S.msgs = new Map(); renderMsgs(true); hideModal();
+  await DB.wipe(S.dbKey); S.msgs = new Map(); S.unread.clear(); renderChannels(); renderMsgs(true); hideModal();
 };
 
 /* ---------- drawers (mobile) / member list (desktop) ---------- */
@@ -299,7 +303,7 @@ const guestName = () => 'Guest' + String(Math.floor(Math.random() * 9000) + 1000
 $('#chans').addEventListener('click', e => {
   if (e.target.closest('#toggleChannels')) { collapsed = !collapsed; return renderChannels(); }
   const b = e.target.closest('[data-ch]'); if (!b) return;
-  S.ch = b.dataset.ch; S.unread[S.ch] = 0; $('#searchIn').value = ''; renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
+  S.ch = b.dataset.ch; S.unread.delete(S.ch); $('#searchIn').value = ''; renderChrome(); renderChannels(); renderMsgs(true); renderTyping(); closeDrawers();
 });
 $('#searchIn').addEventListener('input', () => renderMsgs(true));
 msgsEl.addEventListener('click', e => {

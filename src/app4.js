@@ -16,7 +16,7 @@ function botHook(rec){
 
 function runBot(b, rec){
   if (b.scope && b.scope !== rec.ch) return;
-  const text = rec.text.trim(), low = text.toLowerCase(), say = t => postBot(b, rec.ch, t, b.type === 'automod' ? null : rec.id);
+  const text = rec.text.trim(), low = text.toLowerCase(), say = t => postBot(b, rec.ch, t, rec.id);
   if (b.type === 'dice') {
     const [cmd, ...rest] = low.split(/\s+/), arg = text.split(/\s+/).slice(1).join(' ');
     if (cmd === '!roll') {
@@ -36,7 +36,7 @@ function runBot(b, rec){
   } else if (b.type === 'automod') {
     if (rec.uid === ID.uid) return;
     const hit = (b.words || []).find(w => w && low.includes(w.toLowerCase()));
-    if (hit) { deleteMessage(rec.id).then(() => say(`🛡 ${dn(rec.uid, rec.name)}, your message was removed (blocked word).`)); }
+    if (hit) deleteMessage(rec.id);
   }
 }
 
