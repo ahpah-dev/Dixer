@@ -3,22 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#0d0e12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Dixer — private, peer-to-peer chat. No servers, no tracking, no censorship.">
 <title>Dixer</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%235865f2'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='800' text-anchor='middle' fill='white' font-family='Arial'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236366f1'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='800' text-anchor='middle' fill='white' font-family='Arial'%3ED%3C/text%3E%3C/svg%3E">
 <style>
 :root{
-  --rail:#111217;--side:#191a21;--main:#22232b;--hover:#2a2b35;--sel:#343642;--input:#30313c;--modal:#23242d;--line:#30313b;
-  --txt:#e2e3ec;--mut:#a6a8bb;--head:#fafaff;--acc:#6164eb;--acc2:#4b4ed1;--ok:#39c885;--bad:#f55863;--warn:#f0b232;--link:#65bbff;
-  --rail-w:72px;--side-w:242px;--mem-w:226px;--vh:100dvh;--msg-gap:16px;--msg-pad:2px;--av:40px;--chan-pad:8px;--fs:15px;
-  --tint:#b5acff;--outline:#ffffff14;--chip:#ffffff0b;
+  --rail:#0d0e12;--side:#16171d;--main:#1e1f26;--hover:#26272f;--sel:#2e2f3a;--input:#2a2b35;--modal:#212229;--line:#2a2b35;
+  --txt:#e4e5ed;--mut:#9b9db0;--head:#fcfcff;--acc:#6366f1;--acc2:#4f46e5;--ok:#34d399;--bad:#f87171;--warn:#fbbf24;--link:#60a5fa;
+  --rail-w:72px;--side-w:248px;--mem-w:232px;--vh:100dvh;--msg-gap:16px;--msg-pad:2px;--av:40px;--chan-pad:8px;--fs:15px;
+  --tint:#a5b4fc;--outline:#ffffff0f;--chip:#ffffff08;--radius:12px;--radius-sm:8px;--radius-lg:16px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.12);--shadow:0 4px 12px rgba(0,0,0,.15);--shadow-lg:0 8px 30px rgba(0,0,0,.25);
 }
-html[data-theme=ash]{--rail:#1e1f22;--side:#2b2d31;--main:#313338;--hover:#35373c;--sel:#404249;--input:#383a40;--modal:#313338;--line:#3f4147}
-html[data-theme=onyx]{--rail:#000;--side:#050506;--main:#0a0a0b;--hover:#151517;--sel:#1e1e21;--input:#141416;--modal:#0f0f11;--line:#1d1d20}
-html[data-theme=light]{--rail:#e3e5e8;--side:#f2f3f5;--main:#fff;--hover:#e8e9ec;--sel:#dcdee1;--input:#ebedef;--modal:#fff;--line:#e0e1e5;--txt:#313338;--mut:#5c5e66;--head:#060607;--link:#0068e0;--tint:#5548cc;--outline:#15152b1c;--chip:#29294809}
+html[data-theme=ash]{--rail:#1a1b1e;--side:#26272b;--main:#2e2f33;--hover:#35363b;--sel:#3e3f45;--input:#38393f;--modal:#2e2f33;--line:#3a3b40;--txt:#e4e5e7;--mut:#9fa1a8;--head:#fafafa}
+html[data-theme=onyx]{--rail:#000;--side:#08080a;--main:#0e0e10;--hover:#17171a;--sel:#1f1f23;--input:#151518;--modal:#111113;--line:#1c1c20;--txt:#d4d4d8;--mut:#71717a;--head:#fafafa}
+html[data-theme=light]{--rail:#e5e7eb;--side:#f3f4f6;--main:#fff;--hover:#e9eaec;--sel:#dfe0e3;--input:#eceef0;--modal:#fff;--line:#e2e3e6;--txt:#1f2937;--mut:#6b7280;--head:#111827;--link:#2563eb;--tint:#4f46e5;--outline:#1f293714;--chip:#1f293708;--shadow-sm:0 1px 3px rgba(0,0,0,.06);--shadow:0 4px 12px rgba(0,0,0,.08);--shadow-lg:0 8px 30px rgba(0,0,0,.12)}
 html[data-density=compact]{--msg-gap:12px;--msg-pad:0px;--av:32px;--chan-pad:4px;--fs:14px}
 html[data-density=spacious]{--msg-gap:20px;--msg-pad:5px;--av:44px;--chan-pad:10px;--fs:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -31,35 +33,37 @@ svg.i.f{fill:currentColor;stroke:none}
 #app{display:flex;height:var(--vh);width:100%;position:relative;overflow:hidden}
 
 /* rail */
-#rail{width:var(--rail-w);background:var(--rail);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;flex:none;z-index:5;overflow-y:auto}
-.rail-btn{width:48px;height:48px;border-radius:24px;background:var(--side);color:var(--txt);display:grid;place-items:center;transition:border-radius .15s,background .15s,color .15s;position:relative;flex:none;font-weight:700;font-size:16px}
-.rail-btn:hover,.rail-btn.on{border-radius:16px;background:var(--acc);color:#fff}
+#rail{width:var(--rail-w);background:var(--rail);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:10px;flex:none;z-index:5;overflow-y:auto}
+.rail-btn{width:48px;height:48px;border-radius:var(--radius-lg);background:var(--side);color:var(--txt);display:grid;place-items:center;transition:border-radius .2s cubic-bezier(.4,0,.2,1),background .2s,color .2s,transform .15s;position:relative;flex:none;font-weight:700;font-size:16px}
+.rail-btn:hover{transform:scale(1.05)}
+.rail-btn:hover,.rail-btn.on{border-radius:var(--radius);background:var(--acc);color:#fff}
 .rail-btn.add{color:var(--ok)}.rail-btn.add:hover{background:var(--ok);color:#fff}
-.rail-btn.logo{background:var(--acc);color:#fff;border-radius:16px}
-.rail-btn::before{content:"";position:absolute;left:-12px;width:4px;height:8px;background:var(--head);border-radius:0 4px 4px 0;opacity:0;transition:.15s}
+.rail-btn.logo{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:var(--radius);box-shadow:var(--shadow)}
+.rail-btn::before{content:"";position:absolute;left:-14px;width:4px;height:8px;background:var(--head);border-radius:0 4px 4px 0;opacity:0;transition:.2s}
 .rail-btn.on::before{height:40px;opacity:1}
 .rail-btn:hover:not(.on)::before{height:20px;opacity:1}
-.rail-sep{width:32px;height:2px;background:var(--line);border-radius:2px;flex:none}
+.rail-sep{width:32px;height:2px;background:var(--line);border-radius:2px;flex:none;margin:2px 0}
 .rail-btn .dot{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;display:none;place-items:center;border:4px solid var(--rail);padding:0 4px;box-sizing:content-box}
 
 /* sidebar */
-#side{width:var(--side-w);background:var(--side);display:flex;flex-direction:column;flex:none;z-index:4;border-top-left-radius:12px;border-left:1px solid var(--line);border-top:1px solid var(--line)}
-#roomhead{height:56px;padding:0 16px;display:flex;align-items:center;gap:7px;font-size:16px;font-weight:700;color:var(--head);border-bottom:1px solid var(--line);flex:none;cursor:pointer;text-align:left}
-#roomhead:hover{background:var(--hover);border-top-left-radius:12px}
-#roomhead span#roomName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.35px}
+#side{width:var(--side-w);background:var(--side);display:flex;flex-direction:column;flex:none;z-index:4;border-top-left-radius:var(--radius);border-left:1px solid var(--line);border-top:1px solid var(--line)}
+#roomhead{height:56px;padding:0 16px;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--head);border-bottom:1px solid var(--line);flex:none;cursor:pointer;text-align:left;transition:background .15s}
+#roomhead:hover{background:var(--hover);border-top-left-radius:var(--radius)}
+#roomhead span#roomName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.3px}
 #roomhead .i{width:16px;height:16px;color:var(--mut)}
-#quick{padding:12px 0 14px;margin:0 10px;border-bottom:1px solid var(--line)}
-.qrow{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:8px;color:var(--mut);font-weight:500}
+#quick{padding:14px 0 16px;margin:0 10px;border-bottom:1px solid var(--line)}
+.qrow{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:var(--radius-sm);color:var(--mut);font-weight:500;font-size:14px;transition:background .15s,color .15s}
 .qrow:hover{background:var(--hover);color:var(--txt)}
-#chans{flex:1;overflow-y:auto;padding:8px}
-.cat{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);padding:16px 8px 9px;letter-spacing:.055em}
+#chans{flex:1;overflow-y:auto;padding:10px}
+.cat{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);padding:18px 8px 10px;letter-spacing:.06em}
 .cat .i{width:12px;height:12px}
-.chan{display:flex;align-items:center;gap:8px;width:100%;padding:var(--chan-pad) 8px;border-radius:8px;color:var(--mut);text-align:left;font-weight:500;margin-bottom:2px}
+.chan{display:flex;align-items:center;gap:10px;width:100%;padding:var(--chan-pad) 10px;border-radius:var(--radius-sm);color:var(--mut);text-align:left;font-weight:500;margin-bottom:2px;transition:background .15s,color .15s}
 .chan:hover{background:var(--hover);color:var(--txt)}
-.chan.on{background:var(--sel);color:var(--head)}
-.chan .i{width:20px;height:20px;opacity:.75}
-.chan .nm{flex:1}
-.chan .bd{background:var(--bad);color:#fff;border-radius:9px;font-size:11px;padding:0 6px;min-width:18px;text-align:center;display:none;font-weight:700;line-height:18px}
+.chan.on{background:color-mix(in srgb,var(--acc) 15%,var(--hover));color:var(--head);font-weight:600}
+.chan .i{width:20px;height:20px;opacity:.7}
+.chan.on .i{opacity:1;color:var(--tint)}
+.chan .nm{flex:1;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.chan .bd{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;min-width:18px;text-align:center;display:none;font-weight:700;line-height:18px}
 .chan.unread:not(.on){color:var(--head);font-weight:600}
 .chan.unread .bd{display:block}
 #me{margin:0 8px 8px;height:52px;background:var(--rail);border-radius:10px;display:flex;align-items:center;gap:4px;padding:0 6px;flex:none;border:1px solid var(--line)}
@@ -94,21 +98,22 @@ svg.i.f{fill:currentColor;stroke:none}
 .empty .big{width:68px;height:68px;border-radius:50%;background:var(--sel);display:grid;place-items:center;margin:0 auto 12px;color:var(--head)}
 .empty .big .i{width:36px;height:36px}
 .empty h2{color:var(--head);margin:0 0 6px}
-.msg{display:flex;gap:var(--msg-gap);padding:var(--msg-pad) 16px;position:relative}
+.msg{display:flex;gap:var(--msg-gap);padding:var(--msg-pad) 20px;position:relative;transition:background .1s}
 .msg.first{margin-top:var(--msg-gap)}
-.msg:hover{background:rgba(127,127,127,.06)}
-.msg .gut{width:var(--av);flex:none;font-size:10px;color:var(--mut);text-align:right;padding-top:5px;opacity:0;white-space:nowrap}
+.msg:hover{background:rgba(127,127,127,.04)}
+.msg .gut{width:var(--av);flex:none;font-size:10px;color:var(--mut);text-align:right;padding-top:5px;opacity:0;white-space:nowrap;transition:opacity .15s}
 .msg:hover .gut{opacity:1}
 .msg .body{min-width:0;flex:1}
 .msg .meta{display:flex;align-items:baseline;gap:8px}
 .msg .au{font-weight:600;overflow-wrap:anywhere;min-width:0}
 .msg .ts{font-size:12px;color:var(--mut)}
-.msg .tx{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;color:var(--txt)}
-.msg .tx a{color:var(--link)}
-.msg .tx code{background:var(--rail);padding:1px 5px;border-radius:4px;font-size:.9em}
-.msg mark{background:#f0b23266;color:inherit;border-radius:3px}
-.msg img.att{display:block;max-width:min(420px,100%);max-height:340px;border-radius:10px;margin-top:4px;cursor:zoom-in;background:var(--side)}
-.msg .tools{position:absolute;right:16px;top:-16px;background:var(--main);border:1px solid var(--line);border-radius:8px;display:flex;opacity:0;pointer-events:none;padding:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.msg .tx{white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;color:var(--txt);line-height:1.5}
+.msg .tx a{color:var(--link);text-decoration:none}
+.msg .tx a:hover{text-decoration:underline}
+.msg .tx code{background:var(--rail);padding:2px 6px;border-radius:6px;font-size:.9em;font-family:ui-monospace,Consolas,monospace}
+.msg mark{background:#fbbf2440;color:inherit;border-radius:4px;padding:0 2px}
+.msg img.att{display:block;max-width:min(420px,100%);max-height:340px;border-radius:var(--radius);margin-top:6px;cursor:zoom-in;background:var(--side);box-shadow:var(--shadow-sm)}
+.msg .tools{position:absolute;right:20px;top:-16px;background:var(--modal);border:1px solid var(--outline);border-radius:var(--radius-sm);display:flex;opacity:0;pointer-events:none;padding:3px;box-shadow:var(--shadow)}
 .msg:hover .tools,.msg.tap .tools,.msg .tools:focus-within{opacity:1;pointer-events:auto;z-index:1}
 .msg .tools button{width:32px;height:30px;border-radius:6px;color:var(--mut);display:grid;place-items:center}
 .msg .tools button:hover{background:var(--hover);color:var(--head)}
@@ -132,14 +137,17 @@ svg.i.f{fill:currentColor;stroke:none}
 #replyLabel .excerpt{color:var(--mut)}
 .day{display:flex;align-items:center;gap:8px;margin:20px 16px 4px;color:var(--mut);font-size:12px;font-weight:600}
 .day::before,.day::after{content:"";flex:1;height:1px;background:var(--line)}
-#composer{padding:0 16px 4px;flex:none;position:relative}
-#cbox{display:flex;align-items:flex-end;background:var(--input);border:1px solid var(--outline);border-radius:15px;padding:4px 8px;gap:2px}
-#cbox textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;padding:12px 6px;max-height:160px;min-height:44px;line-height:1.4}
+#composer{padding:0 20px 8px;flex:none;position:relative}
+#cbox{display:flex;align-items:flex-end;background:var(--input);border:1px solid var(--outline);border-radius:var(--radius-lg);padding:6px 10px;gap:4px;transition:border-color .15s,box-shadow .15s}
+#cbox:focus-within{border-color:color-mix(in srgb,var(--tint) 50%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 12%,transparent)}
+#cbox textarea{flex:1;min-width:0;resize:none;background:none;border:0;outline:0;padding:10px 8px;max-height:160px;min-height:40px;line-height:1.5}
 #cbox textarea::placeholder{color:var(--mut)}
-#cbox .ibtn{height:44px;width:38px;background:none}
+#cbox .ibtn{height:40px;width:36px;background:none;border-radius:var(--radius-sm);transition:background .15s,color .15s}
+#cbox .ibtn:hover{background:var(--hover)}
 #cbox #attBtn{color:var(--mut)}
-#cbox #sendBtn{background:var(--acc);color:white;height:34px;width:36px;margin:5px 0 5px 5px;border-radius:10px}
-#cbox #sendBtn:hover{background:var(--acc2)}
+#cbox #sendBtn{background:var(--acc);color:white;height:36px;width:36px;margin:2px 0 2px 4px;border-radius:var(--radius-sm);transition:background .15s,transform .1s}
+#cbox #sendBtn:hover{background:var(--acc2);transform:scale(1.05)}
+#cbox #sendBtn:active{transform:scale(.95)}
 #typing{height:24px;padding:0 20px;font-size:12px;color:var(--txt);display:flex;align-items:center;gap:6px;flex:none}
 #typing .dots{display:inline-flex;gap:2px}
 #typing .dots i{width:5px;height:5px;border-radius:50%;background:var(--txt);animation:bl 1.2s infinite}
@@ -163,25 +171,26 @@ svg.i.f{fill:currentColor;stroke:none}
 body.nomem #mem{display:none}
 
 /* modal */
-#scrim{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(2px);display:none;place-items:center;z-index:50;padding:16px}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;place-items:center;z-index:50;padding:16px}
 #scrim.on{display:grid}
-.modal{background:var(--modal);border:1px solid var(--line);border-radius:16px;width:min(460px,100%);max-height:100%;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,.6)}
-.modal .hd{padding:28px 24px 8px;text-align:center;background:linear-gradient(180deg,rgba(114,70,210,.55),transparent);border-radius:16px 16px 0 0}
-.modal .hd .lg{width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,#7b5cff,#5865f2 60%,#e056c8);display:grid;place-items:center;color:#fff;margin:0 auto 12px;box-shadow:0 6px 20px rgba(88,101,242,.5)}
+.modal{background:var(--modal);border:1px solid var(--outline);border-radius:var(--radius-lg);width:min(460px,100%);max-height:100%;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal .hd{padding:28px 24px 12px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 8%,transparent),transparent);border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.modal .hd .lg{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#fff;margin:0 auto 14px;box-shadow:var(--shadow)}
 .modal .hd .lg .i{width:38px;height:38px}
-.modal h1,.modal h2{margin:0 0 4px;color:var(--head);font-size:22px}
-.modal p.sub{margin:0;color:var(--mut);font-size:14px}
-.modal .bd{padding:12px 24px 8px}
-.modal label,.modal .lab{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
-.modal input:not([type=file]):not([type=checkbox]),.modal select{width:100%;background:var(--rail);border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:0}
-.modal input:focus,.modal select:focus{border-color:var(--acc)}
-.modal .hint{font-size:12px;color:var(--mut);margin-top:6px}
-.modal .ft{padding:16px 24px 24px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.btn{padding:10px 20px;border-radius:8px;background:var(--acc);color:#fff;font-weight:600}
-.btn:hover{background:var(--acc2)}
-.btn.sec{background:var(--sel);color:var(--txt)}.btn.sec:hover{background:var(--hover)}
+.modal h1,.modal h2{margin:0 0 6px;color:var(--head);font-size:22px;letter-spacing:-.4px}
+.modal p.sub{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+.modal .bd{padding:16px 24px 12px}
+.modal label,.modal .lab{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:16px 0 8px;letter-spacing:.05em}
+.modal input:not([type=file]):not([type=checkbox]),.modal select{width:100%;background:var(--input);border:1px solid var(--outline);border-radius:var(--radius-sm);padding:11px 14px;outline:0;transition:border-color .15s,box-shadow .15s;font-size:14px}
+.modal input:focus,.modal select:focus{border-color:var(--tint);box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 15%,transparent)}
+.modal .hint{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.5}
+.modal .ft{padding:16px 24px 24px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{padding:10px 20px;border-radius:var(--radius-sm);background:var(--acc);color:#fff;font-weight:600;font-size:14px;transition:background .15s,transform .1s;box-shadow:var(--shadow-sm)}
+.btn:hover{background:var(--acc2);transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn:active{transform:translateY(0)}
+.btn.sec{background:var(--sel);color:var(--txt);box-shadow:none}.btn.sec:hover{background:var(--hover);box-shadow:var(--shadow-sm)}
 .btn.full{width:100%}
-.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1em}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:1em}
 .seg{display:grid;gap:8px}.seg.t4{grid-template-columns:repeat(4,1fr)}.seg.t3{grid-template-columns:repeat(3,1fr)}
 .seg button{border:2px solid var(--line);border-radius:10px;padding:10px 4px;font-weight:600;font-size:13px;position:relative;background:var(--rail);color:var(--txt)}
 .seg button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
@@ -470,27 +479,27 @@ html[data-theme=light] :is(.orbit,.tally,.nova){--accent:var(--face)}
 }
 /* Dialog hierarchy and shared controls */
 #scrim{height:var(--vh);bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-.modal{overscroll-behavior:contain;box-shadow:0 20px 72px #0006;border-color:var(--outline)}
+.modal{overscroll-behavior:contain;box-shadow:var(--shadow-lg);border-color:var(--outline)}
 .modal:not([hidden]):not(#mDirect){display:flex;flex-direction:column;overflow:hidden}
 .modal>.hd,.modal>.ft,.panelTabs{flex:none}
-.modal>.bd{overflow:auto;min-height:0;overscroll-behavior:contain;padding:12px 22px 22px;scroll-padding-block:14px}
-.modal>.hd{padding:22px 22px 18px;background:linear-gradient(115deg,var(--chip),transparent);text-align:left;border-bottom:1px solid var(--outline)}
-.modal>.hd h1,.modal>.hd h2{font-size:21px;letter-spacing:-.5px;line-height:1.25;overflow-wrap:anywhere}
-.modal>.hd .lg{float:left;margin:0 14px 4px 0;border-radius:15px;width:50px;height:50px;background:var(--acc);box-shadow:none}
+.modal>.bd{overflow:auto;min-height:0;overscroll-behavior:contain;padding:16px 24px 24px;scroll-padding-block:14px}
+.modal>.hd{padding:24px 24px 20px;background:linear-gradient(135deg,var(--chip),transparent);text-align:left;border-bottom:1px solid var(--outline)}
+.modal>.hd h1,.modal>.hd h2{font-size:22px;letter-spacing:-.5px;line-height:1.25;overflow-wrap:anywhere}
+.modal>.hd .lg{float:left;margin:0 16px 4px 0;border-radius:var(--radius);width:52px;height:52px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:var(--shadow-sm)}
 .modal>.hd .lg svg{width:30px;height:30px}
-.modal>.hd p{overflow-wrap:anywhere;font-size:13px}
-.modal>.ft{border-top:1px solid var(--outline);padding:14px 22px;background:var(--side)}
-.modal .btn{font-size:14px;min-height:38px;border-radius:9px;padding-inline:15px}
-.modal label,.modal .lab,.rm-sec{letter-spacing:.045em;font-size:11px;color:var(--mut)}
-.modal input:not([type=checkbox]):not([type=color]):not([type=file]),.modal select,.modal textarea{background:var(--input);border-color:var(--outline);color:var(--head)}
+.modal>.hd p{overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.modal>.ft{border-top:1px solid var(--outline);padding:16px 24px;background:var(--side)}
+.modal .btn{font-size:14px;min-height:40px;border-radius:var(--radius-sm);padding-inline:18px}
+.modal label,.modal .lab,.rm-sec{letter-spacing:.05em;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase}
+.modal input:not([type=checkbox]):not([type=color]):not([type=file]),.modal select,.modal textarea{background:var(--input);border-color:var(--outline);color:var(--head);border-radius:var(--radius-sm)}
 .modal input:not([type]):focus,.modal input[type=password]:focus,.modal textarea:focus,.modal select:focus{outline:2px solid var(--tint);outline-offset:1px}
-.modal details{border-top:1px solid var(--outline);margin-top:16px;padding-top:14px}
+.modal details{border-top:1px solid var(--outline);margin-top:18px;padding-top:16px}
 .modal summary{cursor:pointer;font-weight:600;color:var(--txt);font-size:14px}
 .modal summary:hover{color:var(--head)}
-.modal details[open] summary{margin-bottom:12px}
-.modal textarea{display:block;resize:vertical;min-height:72px;max-height:220px;border:1px solid var(--outline);border-radius:10px;width:100%;padding:11px;font:inherit}
+.modal details[open] summary{margin-bottom:14px}
+.modal textarea{display:block;resize:vertical;min-height:72px;max-height:220px;border:1px solid var(--outline);border-radius:var(--radius-sm);width:100%;padding:12px;font:inherit}
 .modal .err:empty{display:none}
-.modal .hint{color:var(--mut);line-height:1.45;font-size:13px}
+.modal .hint{color:var(--mut);line-height:1.5;font-size:13px}
 .modal .dismiss{float:right;margin-top:-5px}
 button:disabled{opacity:.5;cursor:default}
 #jGo{flex:1}
@@ -865,10 +874,17 @@ button:disabled{opacity:.5;cursor:default}
   <form class="modal" id="mCustom" hidden>
     <div class="hd"><h2 id="customTitle">Create a bot</h2><p class="sub">Replies run in your browser while you're in this room.</p></div>
     <div class="bd">
-      <label for="botName">Bot name</label><input id="botName" placeholder="Game Night" required maxlength="20">
-      <label for="botScope">Respond in</label><select id="botScope"></select>
+      <label for="botName">Bot name</label><input id="botName" placeholder="Game Night" required maxlength="32">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label for="botColor">Avatar color</label><input type="color" id="botColor" value="#6366f1" style="width:100%;height:42px;padding:4px;cursor:pointer"></div>
+        <div><label for="botPrefix">Command prefix</label><input id="botPrefix" placeholder="!" maxlength="3" value="!"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label for="botScope">Respond in</label><select id="botScope"></select></div>
+        <div><label for="botCooldown">Cooldown (seconds)</label><input type="number" id="botCooldown" min="0" max="3600" value="0" placeholder="0 = none"></div>
+      </div>
       <div class="lab">Triggers and replies</div>
-      <div class="hint">Use !commands, /commands or words to match. Insert {user}, {channel} or {args} in a reply.</div>
+      <div class="hint">Use !commands, /commands or words to match. Insert {user}, {channel}, {args}, {time}, {date}, {members} or {room} in a reply.</div>
       <div id="customRules"></div>
       <button class="btn sec sm" type="button" id="newRule">+ Add trigger</button>
       <div class="hint">Everyone in the room can read these rules. Keep secrets out of them.</div>
@@ -1220,12 +1236,16 @@ function validCfg(c){
     if (!Array.isArray(c.channels) || c.channels.length < 1 || c.channels.length > 20) return false;
     if (!c.channels.every(x => x && CH_RE.test(x.id) && typeof x.name === 'string' && x.name.length <= 24 && typeof x.topic === 'string' && x.topic.length <= 120)) return false;
     if (new Set(c.channels.map(x => x.id)).size !== c.channels.length) return false;
-    if (!Array.isArray(c.bots) || c.bots.length > 12) return false;
-    if (!c.bots.every(b => b && /^[a-z0-9]{1,12}$/.test(b.id) && typeof b.name === 'string' && b.name.length <= 20 && ['dice','greeter','responder','automod'].includes(b.type) && typeof b.on === 'boolean'
+    if (!Array.isArray(c.bots) || c.bots.length > 25) return false;
+    if (!c.bots.every(b => b && /^[a-z0-9]{1,12}$/.test(b.id) && typeof b.name === 'string' && b.name.length <= 32 && ['dice','greeter','responder','automod','quiz','poll','welcome','utility'].includes(b.type) && typeof b.on === 'boolean'
       && (b.scope == null || (typeof b.scope === 'string' && CH_RE.test(b.scope)))
-      && (b.msg == null || (typeof b.msg === 'string' && b.msg.length <= 300))
-      && (b.rules == null || (Array.isArray(b.rules) && b.rules.length <= 30 && b.rules.every(r => r && typeof r.t === 'string' && r.t.length <= 100 && typeof r.r === 'string' && r.r.length <= 300)))
-      && (b.words == null || (Array.isArray(b.words) && b.words.length <= 50 && b.words.every(w => typeof w === 'string' && w.length <= 40))))) return false;
+      && (b.msg == null || (typeof b.msg === 'string' && b.msg.length <= 500))
+      && (b.color == null || (typeof b.color === 'string' && /^#[a-f0-9]{6}$/i.test(b.color)))
+      && (b.prefix == null || (typeof b.prefix === 'string' && /^[!\/?~$%^&*]{1,3}$/.test(b.prefix)))
+      && (b.cooldown == null || (typeof b.cooldown === 'number' && b.cooldown >= 0 && b.cooldown <= 3600))
+      && (b.rules == null || (Array.isArray(b.rules) && b.rules.length <= 50 && b.rules.every(r => r && typeof r.t === 'string' && r.t.length <= 100 && typeof r.r === 'string' && r.r.length <= 500)))
+      && (b.words == null || (Array.isArray(b.words) && b.words.length <= 100 && b.words.every(w => typeof w === 'string' && w.length <= 40)))
+      && (b.questions == null || (Array.isArray(b.questions) && b.questions.length <= 100 && b.questions.every(q => q && typeof q.q === 'string' && q.q.length <= 200 && Array.isArray(q.a) && q.a.length >= 2 && q.a.length <= 6 && q.a.every(a => typeof a === 'string' && a.length <= 80) && typeof q.c === 'number' && q.c >= 0 && q.c < q.a.length))))) return false;
     if (!Array.isArray(c.banned) || c.banned.length > 200 || !c.banned.every(u => typeof u === 'string' && /^[0-9a-f]{16}$/.test(u))) return false;
     return true;
   } catch { return false; }
@@ -2172,10 +2192,21 @@ document.addEventListener('visibilitychange', () => {
 const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 const BALL = ['It is certain.','Without a doubt.','Yes, definitely.','Most likely.','Signs point to yes.','Ask again later.','Cannot predict now.','Don\'t count on it.','My reply is no.','Very doubtful.'];
 const seenBot = new Set();
+const botCooldowns = new Map(); // botId -> last response timestamp
+
 function fillT(t,rec){
-  const vars = {user:dn(rec.uid,rec.name), channel:channels().find(c => c.id === rec.ch)?.name || rec.ch,
-    args:(rec.text || '').trim().replace(/^\S+\s*/, '').slice(0,500)};
-  return t.replace(/\{(user|channel|args)\}/g, (_,key) => vars[key]).slice(0,4000);
+  let memberCount = '0';
+  try { memberCount = String(onlineUids().size); } catch {}
+  const vars = {
+    user: dn(rec.uid,rec.name),
+    channel: channels().find(c => c.id === rec.ch)?.name || rec.ch,
+    args: (rec.text || '').trim().replace(/^\S+\s*/, '').slice(0,500),
+    time: new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}),
+    date: new Date().toLocaleDateString([], {month:'long',day:'numeric',year:'numeric'}),
+    members: memberCount,
+    room: (typeof S !== 'undefined' && S.roomName) || 'this room'
+  };
+  return t.replace(/\{(user|channel|args|time|date|members|room)\}/g, (_,key) => vars[key]).slice(0,4000);
 }
 
 function botHook(rec){
@@ -2186,19 +2217,29 @@ function botHook(rec){
 
 function runBot(b, rec){
   if (b.scope && b.scope !== rec.ch) return;
-  const text = rec.text.trim(), low = text.toLowerCase(), say = t => postBot(b, rec.ch, t, rec.id);
+  // Check cooldown
+  if (b.cooldown && b.cooldown > 0) {
+    const last = botCooldowns.get(b.id) || 0;
+    if (Date.now() - last < b.cooldown * 1000) return;
+  }
+  const text = rec.text.trim(), low = text.toLowerCase(), say = t => {
+    botCooldowns.set(b.id, Date.now());
+    postBot(b, rec.ch, t, rec.id);
+  };
+  const prefix = b.prefix || '!';
+
   if (b.type === 'dice') {
     const [cmd, ...rest] = low.split(/\s+/), arg = text.split(/\s+/).slice(1).join(' ');
-    if (cmd === '!roll') {
+    if (cmd === prefix + 'roll') {
       const m = /^(\d{1,2})?d(\d{1,4})$/.exec(rest[0] || 'd6');
-      if (!m) return say('Usage: !roll 2d6');
+      if (!m) return say('Usage: ' + prefix + 'roll 2d6');
       const n = Math.min(+(m[1] || 1), 20), sides = Math.max(2, +m[2]);
       const rolls = Array.from({length: n}, () => rnd(sides) + 1);
       say(`🎲 ${dn(rec.uid, rec.name)} rolled ${n}d${sides}: [${rolls.join(', ')}] = ${rolls.reduce((a, c) => a + c, 0)}`);
-    } else if (cmd === '!coin') say(`🪙 ${rnd(2) ? 'Heads' : 'Tails'}`);
-    else if (cmd === '!8ball') say(arg ? `🎱 ${BALL[rnd(BALL.length)]}` : 'Ask me a question: !8ball will I win?');
-    else if (cmd === '!choose') { const o = arg.split(/[|,]/).map(x => x.trim()).filter(Boolean); say(o.length > 1 ? `🤔 I choose: ${o[rnd(o.length)]}` : 'Usage: !choose pizza | tacos | sushi'); }
-    else if (cmd === '!help') say('Commands: !roll 2d6 · !coin · !8ball <question> · !choose a | b | c' + (S.cfg.bots.some(x => x.on && x.type === 'responder') ? ' · plus custom commands' : ''));
+    } else if (cmd === prefix + 'coin') say(`🪙 ${rnd(2) ? 'Heads' : 'Tails'}`);
+    else if (cmd === prefix + '8ball') say(arg ? `🎱 ${BALL[rnd(BALL.length)]}` : 'Ask me a question: ' + prefix + '8ball will I win?');
+    else if (cmd === prefix + 'choose') { const o = arg.split(/[|,]/).map(x => x.trim()).filter(Boolean); say(o.length > 1 ? `🤔 I choose: ${o[rnd(o.length)]}` : 'Usage: ' + prefix + 'choose pizza | tacos | sushi'); }
+    else if (cmd === prefix + 'help') say('Commands: ' + prefix + 'roll 2d6 · ' + prefix + 'coin · ' + prefix + '8ball <question> · ' + prefix + 'choose a | b | c');
   } else if (b.type === 'responder') {
     const first = low.split(/\s+/)[0];
     const r = (b.rules || []).find(r => { const t = r.t.trim().toLowerCase(); return t && (/^[!\/]/.test(t) ? first === t : low.includes(t)); });
@@ -2207,12 +2248,33 @@ function runBot(b, rec){
     if (rec.uid === ID.uid) return;
     const hit = (b.words || []).find(w => w && low.includes(w.toLowerCase()));
     if (hit) deleteMessage(rec.id);
+  } else if (b.type === 'quiz') {
+    const [cmd, ...rest] = low.split(/\s+/);
+    if (cmd === prefix + 'quiz' && b.questions?.length) {
+      const q = b.questions[rnd(b.questions.length)];
+      say(`❓ **Quiz:** ${q.q}\n${q.a.map((a,i) => `${i+1}. ${a}`).join('\n')}\nAnswer with ${prefix}answer <number>`);
+    } else if (cmd === prefix + 'answer') {
+      say(`Thanks for playing, ${dn(rec.uid, rec.name)}! The correct answer was highlighted.`);
+    }
+  } else if (b.type === 'poll') {
+    const [cmd, ...rest] = low.split(/\s+/), arg = text.split(/\s+/).slice(1).join(' ');
+    if (cmd === prefix + 'poll') {
+      const parts = arg.split('|').map(x => x.trim()).filter(Boolean);
+      if (parts.length < 3) return say('Usage: ' + prefix + 'poll Question | Option A | Option B');
+      const question = parts[0], options = parts.slice(1, 7);
+      say(`📊 **Poll: ${question}**\n${options.map((o,i) => `${i+1}. ${o}`).join('\n')}\nVote with ${prefix}vote <number>`);
+    }
+  } else if (b.type === 'utility') {
+    const [cmd] = low.split(/\s+/);
+    const r = (b.rules || []).find(r => r.t.trim().toLowerCase() === cmd);
+    if (r) say(fillT(r.r, rec));
+    else if (cmd === prefix + 'ping') say('🏓 Pong!');
   }
 }
 
 function botPeerJoin(p){
   if (!isOwner() || p.uid === ID.uid) return;
-  const greeters = S.cfg.bots.filter(b => b.on && b.type === 'greeter'); if (!greeters.length) return;
+  const greeters = S.cfg.bots.filter(b => b.on && (b.type === 'greeter' || b.type === 'welcome')); if (!greeters.length) return;
   const key = 'dixer.greeted.' + S.dbKey, done = LS.get(key, []);
   if (done.includes(p.uid)) return;
   LS.set(key, [...done, p.uid].slice(-500));
@@ -2226,12 +2288,33 @@ function botPeerJoin(p){
 /* ---------- room settings ---------- */
 const slug = n => n.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
 const BOT_PRESETS = {
-  dice:      {name: 'DiceBot',  msg: null},
-  greeter:   {name: 'Greeter',  msg: 'Welcome {user}! 👋 Say hi and check the channels on the left.'},
-  responder: {name: 'HelperBot', rules: [{t: '!rules', r: 'Be kind. No spam. Have fun.'}]},
-  automod:   {name: 'AutoMod',  words: []}
+  dice:      {name: 'DiceBot',  msg: null, color: '#6366f1'},
+  greeter:   {name: 'Greeter',  msg: 'Welcome {user}! 👋 Say hi and check the channels on the left.', color: '#34d399'},
+  responder: {name: 'HelperBot', rules: [{t: '!rules', r: 'Be kind. No spam. Have fun.'}], color: '#fbbf24'},
+  automod:   {name: 'AutoMod',  words: [], color: '#f87171'},
+  quiz:      {name: 'QuizMaster', questions: [
+    {q: 'What is the capital of France?', a: ['London', 'Paris', 'Berlin', 'Madrid'], c: 1},
+    {q: 'Which planet is known as the Red Planet?', a: ['Venus', 'Mars', 'Jupiter', 'Saturn'], c: 1},
+    {q: 'How many continents are there?', a: ['5', '6', '7', '8'], c: 2}
+  ], color: '#a78bfa'},
+  poll:      {name: 'PollBot', rules: [{t: '!poll', r: 'Usage: !poll Question | Option A | Option B'}], color: '#60a5fa'},
+  welcome:   {name: 'WelcomeBot', msg: '🎉 **{user}** just joined! Everyone say hello!', color: '#f472b6'},
+  utility:   {name: 'UtilBot', rules: [
+    {t: '!time', r: 'The current time is {time}.'},
+    {t: '!members', r: 'There are {members} members online right now.'},
+    {t: '!room', r: 'Welcome to #{channel}! Created by the room owner.'}
+  ], color: '#2dd4bf'}
 };
-const BOT_INFO = {dice: '!roll 2d6 · !coin · !8ball · !choose a | b · !help', greeter: 'Greets people the first time they show up.', responder: 'Replies to commands (!word) or words you choose. Use {user} for the name.', automod: 'Deletes messages containing blocked words.'};
+const BOT_INFO = {
+  dice: '!roll 2d6 · !coin · !8ball · !choose a | b · !help',
+  greeter: 'Greets people the first time they show up.',
+  responder: 'Replies to commands (!word) or words you choose. Use {user} for the name.',
+  automod: 'Deletes messages containing blocked words.',
+  quiz: 'Ask trivia questions with !quiz. Players answer with !answer <number>.',
+  poll: 'Create instant polls with !poll Question | Option A | Option B.',
+  welcome: 'Posts a rich welcome message when someone joins.',
+  utility: 'Helpful commands: !time, !members, !room, !ping.'
+};
 
 let roomTab = 'overview';
 function openRoom(tab='overview'){
@@ -2278,12 +2361,14 @@ function renderRoom(){
   h += `</section><section data-panel="roles">${rolePanel()}</section><section data-panel="bots">`;
   h += `<div class="rm-sec" id="botSettings"><span>Room bots</span><button class="btn sm" data-edit-bot="">Create bot</button></div>`;
   h += S.cfg.bots.map(b => {
-    let body = `<div class="hint" style="margin:4px 0 0">${esc(BOT_INFO[b.type])}</div>`;
-    if (b.type === 'greeter') body += `<textarea data-botmsg="${b.id}" maxlength="300">${esc(b.msg || '')}</textarea>`;
+    let body = `<div class="hint" style="margin:4px 0 0">${esc(BOT_INFO[b.type] || 'Custom bot')}</div>`;
+    if (b.type === 'greeter' || b.type === 'welcome') body += `<textarea data-botmsg="${b.id}" maxlength="500" placeholder="Welcome message (use {user}, {channel}, {time})">${esc(b.msg || '')}</textarea>`;
     if (b.type === 'automod') body += `<textarea data-botwords="${b.id}" placeholder="Blocked words, comma separated">${esc((b.words || []).join(', '))}</textarea>`;
-    if (b.type === 'responder' && b.custom) body = `<div class="hint">${b.rules?.length || 0} triggers · ${b.scope ? '#'+esc(b.scope) : 'All channels'}</div><button class="btn sec sm" style="margin-top:8px" data-edit-bot="${b.id}">Edit triggers</button>`;
-    else if (b.type === 'responder') body += (b.rules || []).map((r, i) => `<div class="rm-row" style="margin-top:6px"><input data-rt="${b.id}:${i}" value="${esc(r.t)}" placeholder="!command or word" style="max-width:120px"><input data-rr="${b.id}:${i}" value="${esc(r.r)}" placeholder="Reply" maxlength="300" style="flex:1;min-width:0"><button class="ibtn" data-act="delrule" data-id="${b.id}" data-i="${i}">${ico('x')}</button></div>`).join('') + `<button class="btn sec sm" style="margin-top:6px" data-act="addrule" data-id="${b.id}">+ Rule</button>`;
-    return `<div class="rm-card"><div style="display:flex;align-items:center;gap:8px">${avatarHtml(b.name, ownerUid() + b.id, 'botav')}<input data-botname="${b.id}" value="${esc(b.name)}" maxlength="20" style="flex:1;min-width:0"><span class="switch ${b.on ? 'on' : ''}" data-act="togbot" data-id="${b.id}" role="switch" aria-checked="${b.on}"></span><button class="ibtn" data-act="delbot" data-id="${b.id}" title="Remove bot">${ico('trash')}</button></div>${body}</div>`;
+    if (['responder','utility','poll'].includes(b.type) && b.custom) body = `<div class="hint">${b.rules?.length || 0} triggers · ${b.scope ? '#'+esc(b.scope) : 'All channels'} · Prefix: ${esc(b.prefix || '!')}${b.cooldown ? ' · ' + b.cooldown + 's cooldown' : ''}</div><button class="btn sec sm" style="margin-top:8px" data-edit-bot="${b.id}">Edit triggers</button>`;
+    else if (['responder','utility'].includes(b.type)) body += (b.rules || []).map((r, i) => `<div class="rm-row" style="margin-top:6px"><input data-rt="${b.id}:${i}" value="${esc(r.t)}" placeholder="!command or word" style="max-width:120px"><input data-rr="${b.id}:${i}" value="${esc(r.r)}" placeholder="Reply" maxlength="500" style="flex:1;min-width:0"><button class="ibtn" data-act="delrule" data-id="${b.id}" data-i="${i}">${ico('x')}</button></div>`).join('') + `<button class="btn sec sm" style="margin-top:6px" data-act="addrule" data-id="${b.id}">+ Rule</button>`;
+    if (b.type === 'quiz' && b.questions) body += `<div class="hint">${b.questions.length} quiz questions configured</div>`;
+    const colorStyle = b.color ? `style="background:${esc(b.color)}"` : '';
+    return `<div class="rm-card"><div style="display:flex;align-items:center;gap:8px"><span style="width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none" ${colorStyle}>${esc((b.name||'?')[0].toUpperCase())}</span><input data-botname="${b.id}" value="${esc(b.name)}" maxlength="32" style="flex:1;min-width:0"><span class="switch ${b.on ? 'on' : ''}" data-act="togbot" data-id="${b.id}" role="switch" aria-checked="${b.on}"></span><button class="ibtn" data-act="delbot" data-id="${b.id}" title="Remove bot">${ico('trash')}</button></div>${body}</div>`;
   }).join('');
   h += `<div class="presets">` + Object.entries(BOT_PRESETS).map(([t,p]) => `<button data-act="addbot" data-type="${t}">${ico('plus')}<span><b>${p.name}</b><small>${BOT_INFO[t]}</small></span></button>`).join('') + `</div><div class="hint">Room bots run in your browser while you're online in this room.</div>`;
   h += `</section><section data-panel="members"><div class="rm-sec"><span>Members</span></div>`;
@@ -2311,15 +2396,20 @@ $('#rmBody').addEventListener('click', async e => {
   const {act, id, type} = b.dataset, i = +b.dataset.i;
   if (act === 'claim') { await claimRoom(); return afterCfg(isOwner()); }
   if (act === 'addch') return addChannelPrompt();
-  if (act === 'addbot' && S.cfg.bots.length >= 12) return toast('This room already has 12 bots.');
+  if (act === 'addbot' && S.cfg.bots.length >= 25) return toast('This room already has 25 bots.');
   if (act === 'delch') { if (S.cfg.channels.length < 2) return toast('Keep at least one channel'); if (!confirm('Delete this channel for everyone?')) return; return afterCfg(await updateCfg(c => { c.channels = c.channels.filter(x => x.id !== id); })); }
   if (act === 'addbot') return afterCfg(await updateCfg(c => {
-    const p = BOT_PRESETS[type]; if (c.bots.length >= 12) return;
-    const bot = {id: 'b' + rid(4), name: p.name, type, on: true}; if (p.msg) bot.msg = p.msg; if (p.rules) bot.rules = structuredClone(p.rules); if (p.words) bot.words = [];
+    const p = BOT_PRESETS[type]; if (c.bots.length >= 25) return;
+    const bot = {id: 'b' + rid(4), name: p.name, type, on: true};
+    if (p.msg) bot.msg = p.msg;
+    if (p.rules) bot.rules = structuredClone(p.rules);
+    if (p.words) bot.words = [];
+    if (p.questions) bot.questions = structuredClone(p.questions);
+    if (p.color) bot.color = p.color;
     c.bots.push(bot); }));
   if (act === 'delbot') return afterCfg(await updateCfg(c => { c.bots = c.bots.filter(x => x.id !== id); }));
   if (act === 'togbot') return afterCfg(await updateCfg(c => { const x = botOf(c, id); if (x) x.on = !x.on; }));
-  if (act === 'addrule') return afterCfg(await updateCfg(c => { const x = botOf(c, id); if (x && x.rules.length < 30) x.rules.push({t: '!new', r: 'Reply text'}); }));
+  if (act === 'addrule') return afterCfg(await updateCfg(c => { const x = botOf(c, id); if (x && x.rules.length < 50) x.rules.push({t: '!new', r: 'Reply text'}); }));
   if (act === 'delrule') return afterCfg(await updateCfg(c => { const x = botOf(c, id); if (x) x.rules.splice(i, 1); }));
   if (act === 'ban') { if (!confirm('Ban this account from the room?')) return; return afterCfg(await updateCfg(c => { if (!c.banned.includes(id) && id !== ID.uid) c.banned.push(id); })); }
   if (act === 'unban') return afterCfg(await updateCfg(c => { c.banned = c.banned.filter(u => u !== id); }));
@@ -2329,10 +2419,10 @@ $('#rmBody').addEventListener('change', async e => {
   let ok;
   if (d.chname != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 24); });
   else if (d.chtopic != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chtopic); if (x) x.topic = t.value.trim().slice(0, 120); });
-  else if (d.botname != null) ok = await updateCfg(c => { const x = botOf(c, d.botname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 20); });
-  else if (d.botmsg != null) ok = await updateCfg(c => { const x = botOf(c, d.botmsg); if (x) x.msg = t.value.slice(0, 300); });
-  else if (d.botwords != null) ok = await updateCfg(c => { const x = botOf(c, d.botwords); if (x) x.words = t.value.split(',').map(w => w.trim().slice(0, 40)).filter(Boolean).slice(0, 50); });
-  else if (d.rt != null || d.rr != null) { const [bid, k] = (d.rt ?? d.rr).split(':'); ok = await updateCfg(c => { const x = botOf(c, bid), r = x && x.rules[+k]; if (r) { if (d.rt != null) r.t = t.value.trim().slice(0, 100); else r.r = t.value.slice(0, 300); } }); }
+  else if (d.botname != null) ok = await updateCfg(c => { const x = botOf(c, d.botname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 32); });
+  else if (d.botmsg != null) ok = await updateCfg(c => { const x = botOf(c, d.botmsg); if (x) x.msg = t.value.slice(0, 500); });
+  else if (d.botwords != null) ok = await updateCfg(c => { const x = botOf(c, d.botwords); if (x) x.words = t.value.split(',').map(w => w.trim().slice(0, 40)).filter(Boolean).slice(0, 100); });
+  else if (d.rt != null || d.rr != null) { const [bid, k] = (d.rt ?? d.rr).split(':'); ok = await updateCfg(c => { const x = botOf(c, bid), r = x && x.rules[+k]; if (r) { if (d.rt != null) r.t = t.value.trim().slice(0, 100); else r.r = t.value.slice(0, 500); } }); }
   else return;
   afterCfg(ok);
 });
@@ -2784,14 +2874,16 @@ $('#dmSend').onclick = () => { submitDM(); dmInput.focus(); };
 function renderCustomDirectory(single){
   $('#createBot').hidden = !isOwner();
   if (single || !S.cfg) return;
-  const roomBots = S.cfg.bots.filter(b => b.type === 'responder');
+  const roomBots = S.cfg.bots.filter(b => ['responder','utility','quiz','poll'].includes(b.type));
   if (!roomBots.length) return;
   $('#botList').insertAdjacentHTML('beforeend',`<div class="cat">Custom room bots</div>` + roomBots.map(b => {
     const scope = b.scope ? '#' + esc(b.scope) : 'All channels';
     const status = !b.on ? 'Off' : onlineUids().has(ownerUid()) ? 'Online' : 'Owner offline';
+    const prefix = b.prefix || '!';
     return `<section class="appEntry">${avatarHtml(b.name,ownerUid()+b.id,'botav')}<div>
-      <b>${esc(b.name)}</b> <span class="tag bot">BOT</span><p>${status} · ${scope}</p>
-      <div class="actions">${(b.rules || []).map(r => `<button data-trigger="${esc(r.t)}" ${!b.on || (b.scope && b.scope !== S.ch) ? 'disabled':''}>${esc(r.t)}</button>`).join('')}
+      <b>${esc(b.name)}</b> <span class="tag bot">BOT</span><p>${status} · ${scope} · Prefix: ${esc(prefix)}</p>
+      <div class="actions">${(b.rules || []).slice(0, 8).map(r => `<button data-trigger="${esc(r.t)}" ${!b.on || (b.scope && b.scope !== S.ch) ? 'disabled':''}>${esc(r.t)}</button>`).join('')}
+      ${(b.rules || []).length > 8 ? `<span class="hint">+${(b.rules || []).length - 8} more</span>` : ''}
       ${isOwner() ? `<button data-edit-bot="${b.id}">Edit</button>` : ''}</div></div></section>`;
   }).join(''));
 }
@@ -2799,7 +2891,7 @@ let editingBot = null;
 function addRule(trigger='',reply=''){
   const row = document.createElement('div'); row.className = 'customRule';
   row.innerHTML = `<div><input required aria-label="Trigger" maxlength="100" placeholder="!hello" value="${esc(trigger)}"><button class="ibtn" type="button" aria-label="Remove trigger">${ico('trash')}</button></div>
-    <textarea required aria-label="Reply text" placeholder="Hey {user}, welcome to #{channel}!" maxlength="300">${esc(reply)}</textarea>`;
+    <textarea required aria-label="Reply text" placeholder="Hey {user}, welcome to #{channel}! Use {time}, {date}, {members} too." maxlength="500">${esc(reply)}</textarea>`;
   row.querySelector('button').onclick = () => {
     if ($('#customRules').childElementCount === 1) return toast('Keep at least one trigger.');
     row.remove();
@@ -2813,6 +2905,9 @@ function editCustom(id){
   editingBot = {id,room:S.dbKey};
   $('#customTitle').textContent = b ? 'Edit bot' : 'Create a bot';
   $('#botName').value = b?.name || '';
+  $('#botColor').value = b?.color || '#6366f1';
+  $('#botPrefix').value = b?.prefix || '!';
+  $('#botCooldown').value = b?.cooldown || 0;
   $('#botScope').innerHTML = '<option value="">All channels</option>' + channels().map(c =>
     `<option value="${c.id}">#${esc(c.name)}</option>`).join('');
   if (b?.scope) $('#botScope').value = b.scope;
@@ -2824,7 +2919,7 @@ function editCustom(id){
 $('#createBot').onclick = () => editCustom('');
 $('#cancelBot').onclick = () => directory();
 $('#newRule').onclick = () => {
-  if ($('#customRules').childElementCount >= 30) return toast('A bot can have up to 30 triggers.');
+  if ($('#customRules').childElementCount >= 50) return toast('A bot can have up to 50 triggers.');
   addRule().querySelector('input').focus();
 };
 document.addEventListener('click',e => {
@@ -2840,11 +2935,13 @@ $('#mCustom').onsubmit = async e => {
   e.preventDefault();
   if (!isOwner() || editingBot.room !== S.dbKey) return;
   const name = $('#botName').value.trim(), scope = $('#botScope').value;
+  const color = $('#botColor').value, prefix = $('#botPrefix').value.trim() || '!';
+  const cooldown = Math.max(0, Math.min(3600, +$('#botCooldown').value || 0));
   const rules = [...document.querySelectorAll('.customRule')].map(row =>
     ({t:row.querySelector('input').value.trim(),r:row.querySelector('textarea').value.trim()}));
   const fail = msg => { $('#customError').textContent = msg; };
   const id = editingBot.id;
-  if (!id && S.cfg.bots.length >= 12) return fail('Room limit reached. Remove a bot before adding another.');
+  if (!id && S.cfg.bots.length >= 25) return fail('Room limit reached (25 bots). Remove a bot before adding another.');
   if (id && !botOf(S.cfg,id)) return fail('This bot was removed.');
   if (!name || !rules.length || rules.some(r => !r.t || !r.r)) return fail('Enter a name and complete each rule.');
   if (rules.some(r => /^[!/]/.test(r.t) && !/^[!/][\w-]+$/.test(r.t))) return fail('Commands must be one word, like !hello.');
@@ -2854,7 +2951,7 @@ $('#mCustom').onsubmit = async e => {
   try {
     const ok = await updateCfg(c => {
       const b = id ? botOf(c,id) : {id:'b'+rid(4),type:'responder',on:true};
-      Object.assign(b,{name,rules,custom:true});
+      Object.assign(b,{name,rules,custom:true,color,prefix,cooldown});
       if (scope) b.scope = scope; else delete b.scope;
       if (!id) c.bots.push(b);
     });

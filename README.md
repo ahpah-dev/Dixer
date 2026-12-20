@@ -1,8 +1,24 @@
 # Dixer
 
-[Open Dixer](https://dixer.pages.dev/) · [Download the single HTML file](https://github.com/ahpah-dev/Dixer/raw/main/Dixer.html)
+[Open Dixer](https://dixer.pages.dev/) · [Launch App](https://dixer.pages.dev/app) · [Download the single HTML file](https://github.com/ahpah-dev/Dixer/raw/main/Dixer.html)
 
-Dixer is a peer-to-peer chat app for the browser. Join Dixer Commons, or use **+** to create a room with your own channels, bots, and optional password. Share the room name with friends and send the password separately.
+Dixer is a **private, peer-to-peer chat app** for the browser — a free speech alternative to Discord. No servers store your messages. No algorithms decide what you can say. No corporate terms-of-service purges. Just you and your people, connected directly.
+
+Join Dixer Commons, or use **+** to create a room with your own channels, bots, roles, and optional password. Share the room name with friends and send the password separately.
+
+## Why Dixer?
+
+| Feature | Dixer | Discord |
+|---------|-------|---------|
+| Message storage | Your browser only | Corporate servers |
+| End-to-end encryption | ✓ Optional (password rooms) | ✗ Not available |
+| Data mining & ads | ✓ None, ever | ✗ Extensive tracking |
+| Censorship | ✓ Community-moderated | ✗ Corporate ToS enforcement |
+| Custom bots per room | ✓ 25 bots, 50 triggers each | ✗ Limited, requires hosting |
+| Account required | ✓ No email, no phone | ✗ Email required |
+| Cost | ✓ Free forever | Free tier + Nitro upsells |
+| Open source | ✓ The Unlicense | ✗ Proprietary |
+| Works if the company disappears | ✓ Yes — P2P | ✗ No — server-dependent |
 
 ## Chat
 
@@ -22,11 +38,33 @@ The owner signs role changes. Moderators can delete posts or ban members below t
 
 ## Make a bot
 
-In a room you own, open **Bot Directory → Create bot**. Choose all channels or a single channel, give the bot a name and add triggers. Each trigger can be a keyword, a phrase or a command beginning with `!` or `/`. The first matching rule replies.
+Dixer supports **8 bot types** with up to **25 bots per room** and **50 triggers per bot**:
 
-For example, use `!play` with the reply `{user} picked {args} in #{channel}.` When Sam types `!play chess` in general, the bot replies “Sam picked chess in #general.”
+| Bot Type | Description |
+|----------|-------------|
+| **DiceBot** | `!roll 2d6` · `!coin` · `!8ball` · `!choose a \| b` · `!help` |
+| **Greeter** | Greets people the first time they show up |
+| **HelperBot** | Custom trigger-reply pairs with template variables |
+| **AutoMod** | Deletes messages containing blocked words |
+| **QuizMaster** | Trivia games with up to 100 custom questions |
+| **PollBot** | Instant polls with `!poll Question \| Option A \| Option B` |
+| **WelcomeBot** | Rich welcome messages when someone joins |
+| **UtilBot** | Utility commands: `!time`, `!members`, `!room`, `!ping` |
 
-Edit rules in the directory. Use **Room Settings** to disable or remove bots, configure welcome messages and set moderation rules. Room bots run while the owner has the room open. Room members receive the bot configuration, so never put secrets in it. Bots do not receive DMs.
+In a room you own, open **Bot Directory → Create bot** or **Room Settings → Bots**. Each bot can be customized with:
+
+- **Name** (up to 32 characters)
+- **Avatar color** (any hex color)
+- **Command prefix** (`!`, `/`, `?`, `~`, etc.)
+- **Channel scope** (all channels or a single channel)
+- **Cooldown** (0–3600 seconds between responses)
+- **Triggers and replies** (up to 50 per bot)
+
+Template variables available in replies: `{user}`, `{channel}`, `{args}`, `{time}`, `{date}`, `{members}`, `{room}`.
+
+For example, use `!play` with the reply `{user} picked {args} in #{channel} at {time}.` When Sam types `!play chess` in general, the bot replies "Sam picked chess in #general at 3:42 PM."
+
+Room bots run while the owner has the room open. Room members receive the bot configuration, so never put secrets in it. Bots do not receive DMs.
 
 ## How data moves
 
@@ -46,9 +84,55 @@ sh build.sh
 node --test tests/*.test.mjs
 ```
 
-The build checks the combined JavaScript module and writes `Dixer.html` from `src/`. Open that file in a modern browser or serve it from localhost or HTTPS. An internet connection is needed to load Trystero and discover peers. To test messaging, open two different browser profiles and join a unique test room in both.
+The build checks the combined JavaScript module, writes `Dixer.html` from `src/`, and creates a `dist/` directory ready for static hosting:
 
-For static hosting, copy only `Dixer.html` to the deployment directory as `index.html`.
+```
+dist/
+├── index.html    ← Landing page
+├── app.html      ← Dixer chat app
+├── Dixer.html    ← Same as app.html (for direct download)
+├── _headers      ← Security headers for Cloudflare Pages
+└── _redirects    ← URL redirects
+```
+
+Open `Dixer.html` in a modern browser or serve it from localhost or HTTPS. An internet connection is needed to load Trystero and discover peers. To test messaging, open two different browser profiles and join a unique test room in both.
+
+## Deploy to Cloudflare Pages
+
+### Option A: Git-based deployment (recommended)
+
+1. Push this repository to GitHub
+2. Go to [Cloudflare Dashboard → Pages](https://dash.cloudflare.com/?to=/:account/pages)
+3. Click **Create a project** → **Connect to Git**
+4. Select the `Dixer` repository
+5. Configure:
+   - **Build command:** `sh build.sh`
+   - **Build output directory:** `dist`
+6. Click **Save and Deploy**
+7. Set your custom domain to `dixer.pages.dev` in **Custom domains**
+
+### Option B: Direct upload with Wrangler
+
+```sh
+# Install Wrangler
+npm install -g wrangler
+
+# Login to Cloudflare
+wrangler login
+
+# Build and deploy
+sh deploy.sh dixer
+```
+
+### Option C: Manual upload
+
+1. Run `sh build.sh`
+2. Go to [Cloudflare Dashboard → Pages](https://dash.cloudflare.com/?to=/:account/pages)
+3. Click **Create a project** → **Upload assets**
+4. Drag the `dist/` folder
+5. Set project name to `dixer`
+
+Your site will be live at `https://dixer.pages.dev` with the landing page at `/` and the app at `/app`.
 
 ## License
 

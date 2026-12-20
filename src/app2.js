@@ -101,12 +101,16 @@ function validCfg(c){
     if (!Array.isArray(c.channels) || c.channels.length < 1 || c.channels.length > 20) return false;
     if (!c.channels.every(x => x && CH_RE.test(x.id) && typeof x.name === 'string' && x.name.length <= 24 && typeof x.topic === 'string' && x.topic.length <= 120)) return false;
     if (new Set(c.channels.map(x => x.id)).size !== c.channels.length) return false;
-    if (!Array.isArray(c.bots) || c.bots.length > 12) return false;
-    if (!c.bots.every(b => b && /^[a-z0-9]{1,12}$/.test(b.id) && typeof b.name === 'string' && b.name.length <= 20 && ['dice','greeter','responder','automod'].includes(b.type) && typeof b.on === 'boolean'
+    if (!Array.isArray(c.bots) || c.bots.length > 25) return false;
+    if (!c.bots.every(b => b && /^[a-z0-9]{1,12}$/.test(b.id) && typeof b.name === 'string' && b.name.length <= 32 && ['dice','greeter','responder','automod','quiz','poll','welcome','utility'].includes(b.type) && typeof b.on === 'boolean'
       && (b.scope == null || (typeof b.scope === 'string' && CH_RE.test(b.scope)))
-      && (b.msg == null || (typeof b.msg === 'string' && b.msg.length <= 300))
-      && (b.rules == null || (Array.isArray(b.rules) && b.rules.length <= 30 && b.rules.every(r => r && typeof r.t === 'string' && r.t.length <= 100 && typeof r.r === 'string' && r.r.length <= 300)))
-      && (b.words == null || (Array.isArray(b.words) && b.words.length <= 50 && b.words.every(w => typeof w === 'string' && w.length <= 40))))) return false;
+      && (b.msg == null || (typeof b.msg === 'string' && b.msg.length <= 500))
+      && (b.color == null || (typeof b.color === 'string' && /^#[a-f0-9]{6}$/i.test(b.color)))
+      && (b.prefix == null || (typeof b.prefix === 'string' && /^[!\/?~$%^&*]{1,3}$/.test(b.prefix)))
+      && (b.cooldown == null || (typeof b.cooldown === 'number' && b.cooldown >= 0 && b.cooldown <= 3600))
+      && (b.rules == null || (Array.isArray(b.rules) && b.rules.length <= 50 && b.rules.every(r => r && typeof r.t === 'string' && r.t.length <= 100 && typeof r.r === 'string' && r.r.length <= 500)))
+      && (b.words == null || (Array.isArray(b.words) && b.words.length <= 100 && b.words.every(w => typeof w === 'string' && w.length <= 40)))
+      && (b.questions == null || (Array.isArray(b.questions) && b.questions.length <= 100 && b.questions.every(q => q && typeof q.q === 'string' && q.q.length <= 200 && Array.isArray(q.a) && q.a.length >= 2 && q.a.length <= 6 && q.a.every(a => typeof a === 'string' && a.length <= 80) && typeof q.c === 'number' && q.c >= 0 && q.c < q.a.length))))) return false;
     if (!Array.isArray(c.banned) || c.banned.length > 200 || !c.banned.every(u => typeof u === 'string' && /^[0-9a-f]{16}$/.test(u))) return false;
     return true;
   } catch { return false; }

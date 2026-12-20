@@ -1,0 +1,2 @@
+# Cloudflare Pages automatically serves .html files without the extension.
+# No custom redirects needed - /app serves app.html automatically.

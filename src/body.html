@@ -133,10 +133,17 @@
   <form class="modal" id="mCustom" hidden>
     <div class="hd"><h2 id="customTitle">Create a bot</h2><p class="sub">Replies run in your browser while you're in this room.</p></div>
     <div class="bd">
-      <label for="botName">Bot name</label><input id="botName" placeholder="Game Night" required maxlength="20">
-      <label for="botScope">Respond in</label><select id="botScope"></select>
+      <label for="botName">Bot name</label><input id="botName" placeholder="Game Night" required maxlength="32">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label for="botColor">Avatar color</label><input type="color" id="botColor" value="#6366f1" style="width:100%;height:42px;padding:4px;cursor:pointer"></div>
+        <div><label for="botPrefix">Command prefix</label><input id="botPrefix" placeholder="!" maxlength="3" value="!"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label for="botScope">Respond in</label><select id="botScope"></select></div>
+        <div><label for="botCooldown">Cooldown (seconds)</label><input type="number" id="botCooldown" min="0" max="3600" value="0" placeholder="0 = none"></div>
+      </div>
       <div class="lab">Triggers and replies</div>
-      <div class="hint">Use !commands, /commands or words to match. Insert {user}, {channel} or {args} in a reply.</div>
+      <div class="hint">Use !commands, /commands or words to match. Insert {user}, {channel}, {args}, {time}, {date}, {members} or {room} in a reply.</div>
       <div id="customRules"></div>
       <button class="btn sec sm" type="button" id="newRule">+ Add trigger</button>
       <div class="hint">Everyone in the room can read these rules. Keep secrets out of them.</div>

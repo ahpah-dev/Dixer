@@ -3,14 +3,16 @@
 function renderCustomDirectory(single){
   $('#createBot').hidden = !isOwner();
   if (single || !S.cfg) return;
-  const roomBots = S.cfg.bots.filter(b => b.type === 'responder');
+  const roomBots = S.cfg.bots.filter(b => ['responder','utility','quiz','poll'].includes(b.type));
   if (!roomBots.length) return;
   $('#botList').insertAdjacentHTML('beforeend',`<div class="cat">Custom room bots</div>` + roomBots.map(b => {
     const scope = b.scope ? '#' + esc(b.scope) : 'All channels';
     const status = !b.on ? 'Off' : onlineUids().has(ownerUid()) ? 'Online' : 'Owner offline';
+    const prefix = b.prefix || '!';
     return `<section class="appEntry">${avatarHtml(b.name,ownerUid()+b.id,'botav')}<div>
-      <b>${esc(b.name)}</b> <span class="tag bot">BOT</span><p>${status} · ${scope}</p>
-      <div class="actions">${(b.rules || []).map(r => `<button data-trigger="${esc(r.t)}" ${!b.on || (b.scope && b.scope !== S.ch) ? 'disabled':''}>${esc(r.t)}</button>`).join('')}
+      <b>${esc(b.name)}</b> <span class="tag bot">BOT</span><p>${status} · ${scope} · Prefix: ${esc(prefix)}</p>
+      <div class="actions">${(b.rules || []).slice(0, 8).map(r => `<button data-trigger="${esc(r.t)}" ${!b.on || (b.scope && b.scope !== S.ch) ? 'disabled':''}>${esc(r.t)}</button>`).join('')}
+      ${(b.rules || []).length > 8 ? `<span class="hint">+${(b.rules || []).length - 8} more</span>` : ''}
       ${isOwner() ? `<button data-edit-bot="${b.id}">Edit</button>` : ''}</div></div></section>`;
   }).join(''));
 }
@@ -18,7 +20,7 @@ let editingBot = null;
 function addRule(trigger='',reply=''){
   const row = document.createElement('div'); row.className = 'customRule';
   row.innerHTML = `<div><input required aria-label="Trigger" maxlength="100" placeholder="!hello" value="${esc(trigger)}"><button class="ibtn" type="button" aria-label="Remove trigger">${ico('trash')}</button></div>
-    <textarea required aria-label="Reply text" placeholder="Hey {user}, welcome to #{channel}!" maxlength="300">${esc(reply)}</textarea>`;
+    <textarea required aria-label="Reply text" placeholder="Hey {user}, welcome to #{channel}! Use {time}, {date}, {members} too." maxlength="500">${esc(reply)}</textarea>`;
   row.querySelector('button').onclick = () => {
     if ($('#customRules').childElementCount === 1) return toast('Keep at least one trigger.');
     row.remove();
@@ -32,6 +34,9 @@ function editCustom(id){
   editingBot = {id,room:S.dbKey};
   $('#customTitle').textContent = b ? 'Edit bot' : 'Create a bot';
   $('#botName').value = b?.name || '';
+  $('#botColor').value = b?.color || '#6366f1';
+  $('#botPrefix').value = b?.prefix || '!';
+  $('#botCooldown').value = b?.cooldown || 0;
   $('#botScope').innerHTML = '<option value="">All channels</option>' + channels().map(c =>
     `<option value="${c.id}">#${esc(c.name)}</option>`).join('');
   if (b?.scope) $('#botScope').value = b.scope;
@@ -43,7 +48,7 @@ function editCustom(id){
 $('#createBot').onclick = () => editCustom('');
 $('#cancelBot').onclick = () => directory();
 $('#newRule').onclick = () => {
-  if ($('#customRules').childElementCount >= 30) return toast('A bot can have up to 30 triggers.');
+  if ($('#customRules').childElementCount >= 50) return toast('A bot can have up to 50 triggers.');
   addRule().querySelector('input').focus();
 };
 document.addEventListener('click',e => {
@@ -59,11 +64,13 @@ $('#mCustom').onsubmit = async e => {
   e.preventDefault();
   if (!isOwner() || editingBot.room !== S.dbKey) return;
   const name = $('#botName').value.trim(), scope = $('#botScope').value;
+  const color = $('#botColor').value, prefix = $('#botPrefix').value.trim() || '!';
+  const cooldown = Math.max(0, Math.min(3600, +$('#botCooldown').value || 0));
   const rules = [...document.querySelectorAll('.customRule')].map(row =>
     ({t:row.querySelector('input').value.trim(),r:row.querySelector('textarea').value.trim()}));
   const fail = msg => { $('#customError').textContent = msg; };
   const id = editingBot.id;
-  if (!id && S.cfg.bots.length >= 12) return fail('Room limit reached. Remove a bot before adding another.');
+  if (!id && S.cfg.bots.length >= 25) return fail('Room limit reached (25 bots). Remove a bot before adding another.');
   if (id && !botOf(S.cfg,id)) return fail('This bot was removed.');
   if (!name || !rules.length || rules.some(r => !r.t || !r.r)) return fail('Enter a name and complete each rule.');
   if (rules.some(r => /^[!/]/.test(r.t) && !/^[!/][\w-]+$/.test(r.t))) return fail('Commands must be one word, like !hello.');
@@ -73,7 +80,7 @@ $('#mCustom').onsubmit = async e => {
   try {
     const ok = await updateCfg(c => {
       const b = id ? botOf(c,id) : {id:'b'+rid(4),type:'responder',on:true};
-      Object.assign(b,{name,rules,custom:true});
+      Object.assign(b,{name,rules,custom:true,color,prefix,cooldown});
       if (scope) b.scope = scope; else delete b.scope;
       if (!id) c.bots.push(b);
     });

@@ -1,26 +1,26 @@
 /* Dialog hierarchy and shared controls */
 #scrim{height:var(--vh);bottom:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-.modal{overscroll-behavior:contain;box-shadow:0 20px 72px #0006;border-color:var(--outline)}
+.modal{overscroll-behavior:contain;box-shadow:var(--shadow-lg);border-color:var(--outline)}
 .modal:not([hidden]):not(#mDirect){display:flex;flex-direction:column;overflow:hidden}
 .modal>.hd,.modal>.ft,.panelTabs{flex:none}
-.modal>.bd{overflow:auto;min-height:0;overscroll-behavior:contain;padding:12px 22px 22px;scroll-padding-block:14px}
-.modal>.hd{padding:22px 22px 18px;background:linear-gradient(115deg,var(--chip),transparent);text-align:left;border-bottom:1px solid var(--outline)}
-.modal>.hd h1,.modal>.hd h2{font-size:21px;letter-spacing:-.5px;line-height:1.25;overflow-wrap:anywhere}
-.modal>.hd .lg{float:left;margin:0 14px 4px 0;border-radius:15px;width:50px;height:50px;background:var(--acc);box-shadow:none}
+.modal>.bd{overflow:auto;min-height:0;overscroll-behavior:contain;padding:16px 24px 24px;scroll-padding-block:14px}
+.modal>.hd{padding:24px 24px 20px;background:linear-gradient(135deg,var(--chip),transparent);text-align:left;border-bottom:1px solid var(--outline)}
+.modal>.hd h1,.modal>.hd h2{font-size:22px;letter-spacing:-.5px;line-height:1.25;overflow-wrap:anywhere}
+.modal>.hd .lg{float:left;margin:0 16px 4px 0;border-radius:var(--radius);width:52px;height:52px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:var(--shadow-sm)}
 .modal>.hd .lg svg{width:30px;height:30px}
-.modal>.hd p{overflow-wrap:anywhere;font-size:13px}
-.modal>.ft{border-top:1px solid var(--outline);padding:14px 22px;background:var(--side)}
-.modal .btn{font-size:14px;min-height:38px;border-radius:9px;padding-inline:15px}
-.modal label,.modal .lab,.rm-sec{letter-spacing:.045em;font-size:11px;color:var(--mut)}
-.modal input:not([type=checkbox]):not([type=color]):not([type=file]),.modal select,.modal textarea{background:var(--input);border-color:var(--outline);color:var(--head)}
+.modal>.hd p{overflow-wrap:anywhere;font-size:14px;line-height:1.5}
+.modal>.ft{border-top:1px solid var(--outline);padding:16px 24px;background:var(--side)}
+.modal .btn{font-size:14px;min-height:40px;border-radius:var(--radius-sm);padding-inline:18px}
+.modal label,.modal .lab,.rm-sec{letter-spacing:.05em;font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase}
+.modal input:not([type=checkbox]):not([type=color]):not([type=file]),.modal select,.modal textarea{background:var(--input);border-color:var(--outline);color:var(--head);border-radius:var(--radius-sm)}
 .modal input:not([type]):focus,.modal input[type=password]:focus,.modal textarea:focus,.modal select:focus{outline:2px solid var(--tint);outline-offset:1px}
-.modal details{border-top:1px solid var(--outline);margin-top:16px;padding-top:14px}
+.modal details{border-top:1px solid var(--outline);margin-top:18px;padding-top:16px}
 .modal summary{cursor:pointer;font-weight:600;color:var(--txt);font-size:14px}
 .modal summary:hover{color:var(--head)}
-.modal details[open] summary{margin-bottom:12px}
-.modal textarea{display:block;resize:vertical;min-height:72px;max-height:220px;border:1px solid var(--outline);border-radius:10px;width:100%;padding:11px;font:inherit}
+.modal details[open] summary{margin-bottom:14px}
+.modal textarea{display:block;resize:vertical;min-height:72px;max-height:220px;border:1px solid var(--outline);border-radius:var(--radius-sm);width:100%;padding:12px;font:inherit}
 .modal .err:empty{display:none}
-.modal .hint{color:var(--mut);line-height:1.45;font-size:13px}
+.modal .hint{color:var(--mut);line-height:1.5;font-size:13px}
 .modal .dismiss{float:right;margin-top:-5px}
 button:disabled{opacity:.5;cursor:default}
 #jGo{flex:1}
