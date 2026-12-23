@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236366f1'/%3E%3Ctext x='32' y='46' font-size='40' font-weight='800' text-anchor='middle' fill='white' font-family='Arial'%3ED%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0a0a0f;--bg2:#0f0f16;--bg3:#14141d;--card:#16161f;--card2:#1c1c28;--card3:#22222f;
@@ -20,6 +20,7 @@
   --tint:#a5b4fc;--purple:#a855f7;--pink:#ec4899;--cyan:#22d3ee;
   --radius:20px;--radius-sm:12px;--radius-lg:28px;
   --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -27,8 +28,17 @@ body{background:var(--bg);color:var(--txt);font:16px/1.6 var(--font);overflow-x:
 a{color:var(--tint);text-decoration:none}
 .container{max-width:1200px;margin:0 auto;padding:0 24px}
 
+/* ===== Noise/grain texture overlay ===== */
+.noise-overlay{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ===== Scroll progress bar ===== */
+.scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--acc),var(--purple),var(--pink));z-index:1000;width:0%;transition:width .1s ease-out;box-shadow:0 0 10px var(--acc),0 0 20px var(--purple)}
+
+/* ===== Particle constellation canvas ===== */
+#particles{position:fixed;inset:0;z-index:-1;pointer-events:none}
+
 /* ===== Animated mesh gradient background ===== */
-.mesh-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.mesh-bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
 .mesh-bg::before,.mesh-bg::after{content:"";position:absolute;border-radius:50%;filter:blur(120px);opacity:.15;animation:float 20s ease-in-out infinite}
 .mesh-bg::before{width:600px;height:600px;background:var(--acc);top:-200px;left:-100px;animation-delay:0s}
 .mesh-bg::after{width:500px;height:500px;background:var(--purple);bottom:-150px;right:-100px;animation-delay:-10s}
@@ -78,14 +88,21 @@ nav .links a:not(.btn):hover::after{width:100%}
 .hero p{font-size:clamp(17px,2.5vw,21px);color:var(--mut);max-width:680px;margin:0 auto 48px;line-height:1.7;animation:fadeUp .6s ease-out .2s both}
 .hero-cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;animation:fadeUp .6s ease-out .3s both}
 
+/* ===== Typing animation ===== */
+.typing-wrap{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:clamp(14px,2vw,18px);color:var(--tint);margin-top:24px;padding:12px 24px;background:var(--card);border:1px solid var(--line2);border-radius:12px;animation:fadeUp .6s ease-out .35s both}
+.typing-text{color:var(--ok)}
+.typing-cursor{display:inline-block;width:2px;height:1.2em;background:var(--acc3);animation:blink 1s step-end infinite;vertical-align:text-bottom}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
 /* ===== App Preview Mockup ===== */
 .app-preview{margin-top:80px;position:relative;animation:fadeUp .8s ease-out .4s both;perspective:1000px}
-.app-window{max-width:960px;margin:0 auto;background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.05);transform:rotateX(5deg);transition:transform .5s cubic-bezier(.4,0,.2,1)}
-.app-window:hover{transform:rotateX(0deg) translateY(-8px)}
+.app-window{max-width:960px;margin:0 auto;background:var(--card);border:1px solid var(--line2);border-radius:var(--radius-lg);overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.05),0 0 80px rgba(99,102,241,.1);transform:rotateX(5deg);transition:transform .5s cubic-bezier(.4,0,.2,1);animation:floatWindow 6s ease-in-out infinite}
+@keyframes floatWindow{0%,100%{transform:rotateX(5deg) translateY(0)}50%{transform:rotateX(5deg) translateY(-10px)}}
+.app-window:hover{transform:rotateX(0deg) translateY(-8px);animation-play-state:paused}
 .app-titlebar{display:flex;align-items:center;gap:8px;padding:14px 18px;background:var(--card2);border-bottom:1px solid var(--line)}
 .app-dot{width:12px;height:12px;border-radius:50%}
 .app-dot:nth-child(1){background:#ff5f57}.app-dot:nth-child(2){background:#febc2e}.app-dot:nth-child(3){background:#28c840}
-.app-url{flex:1;text-align:center;font-size:13px;color:var(--mut2);background:var(--bg3);border-radius:8px;padding:6px 16px;max-width:300px;margin:0 auto;font-family:ui-monospace,monospace}
+.app-url{flex:1;text-align:center;font-size:13px;color:var(--mut2);background:var(--bg3);border-radius:8px;padding:6px 16px;max-width:300px;margin:0 auto;font-family:var(--mono)}
 .app-body{display:grid;grid-template-columns:72px 240px 1fr 220px;min-height:480px;background:var(--bg2)}
 .app-rail{background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:12px;border-right:1px solid var(--line)}
 .app-rail-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;transition:all .2s;cursor:pointer}
@@ -120,6 +137,25 @@ nav .links a:not(.btn):hover::after{width:100%}
 .app-member .status.offline{background:var(--mut2);box-shadow:none}
 .app-member-avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
 
+/* ===== Typing indicator in mockup ===== */
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:8px 0}
+.typing-indicator span{width:6px;height:6px;border-radius:50%;background:var(--mut2);animation:typingBounce 1.4s infinite}
+.typing-indicator span:nth-child(2){animation-delay:.2s}
+.typing-indicator span:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+
+/* ===== Marquee ticker ===== */
+.marquee{overflow:hidden;white-space:nowrap;position:relative;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none}
+.marquee::before{left:0;background:linear-gradient(90deg,var(--bg2),transparent)}
+.marquee::after{right:0;background:linear-gradient(-90deg,var(--bg2),transparent)}
+.marquee-track{display:inline-flex;animation:marquee 30s linear infinite;gap:48px;padding:0 24px}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee-item{display:inline-flex;align-items:center;gap:12px;font-size:15px;color:var(--mut);font-weight:500;white-space:nowrap}
+.marquee-item .icon{font-size:20px}
+.marquee-item b{color:var(--head);font-weight:700}
+
 /* ===== Stats Bar ===== */
 .hero-stats{display:flex;gap:0;justify-content:center;margin-top:80px;flex-wrap:wrap;animation:fadeUp .6s ease-out .5s both}
 .stat{padding:0 48px;text-align:center;position:relative}
@@ -135,20 +171,22 @@ nav .links a:not(.btn):hover::after{width:100%}
 .section-title h2{font-size:clamp(32px,5vw,52px);font-weight:900;letter-spacing:-2px;color:var(--head);margin-bottom:20px;line-height:1.1}
 .section-title p{font-size:19px;color:var(--mut);max-width:640px;margin:0 auto;line-height:1.7}
 
-/* ===== Features Grid ===== */
+/* ===== Features Grid with cursor spotlight ===== */
 .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
 .feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:36px;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
-.feature::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 5%,transparent),transparent);opacity:0;transition:opacity .3s;pointer-events:none}
-.feature:hover{border-color:var(--line2);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.feature::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 8%,transparent),transparent 50%);opacity:0;transition:opacity .3s;pointer-events:none}
+.feature:hover{border-color:var(--line2);transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 40px rgba(99,102,241,.08)}
 .feature:hover::before{opacity:1}
-.feature-icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;margin-bottom:24px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 20%,transparent);position:relative;z-index:1}
+.feature-icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;margin-bottom:24px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 20%,transparent);position:relative;z-index:1;transition:transform .3s}
+.feature:hover .feature-icon{transform:scale(1.1) rotate(-5deg)}
 .feature h3{font-size:21px;font-weight:700;color:var(--head);margin-bottom:12px;letter-spacing:-.5px;position:relative;z-index:1}
 .feature p{color:var(--mut);font-size:15px;line-height:1.7;position:relative;z-index:1}
 
 /* ===== How It Works ===== */
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;max-width:1000px;margin:0 auto}
 .step{text-align:center;position:relative}
-.step-number{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--purple));display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;margin:0 auto 24px;box-shadow:0 8px 30px rgba(99,102,241,.4);position:relative;z-index:1}
+.step-number{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--purple));display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;margin:0 auto 24px;box-shadow:0 8px 30px rgba(99,102,241,.4);position:relative;z-index:1;transition:transform .3s}
+.step:hover .step-number{transform:scale(1.15)}
 .step:not(:last-child)::after{content:"";position:absolute;top:32px;left:calc(50% + 40px);width:calc(100% - 80px);height:2px;background:linear-gradient(90deg,var(--acc),transparent);display:none}
 @media(min-width:900px){.step:not(:last-child)::after{display:block}}
 .step h3{font-size:20px;font-weight:700;color:var(--head);margin-bottom:12px}
@@ -158,14 +196,15 @@ nav .links a:not(.btn):hover::after{width:100%}
 .bots-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .bot-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;gap:18px;align-items:flex-start;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
 .bot-card::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--bot-color,var(--acc));opacity:0;transition:opacity .3s}
-.bot-card:hover{border-color:var(--line2);transform:translateY(-4px);box-shadow:0 16px 50px rgba(0,0,0,.35)}
+.bot-card:hover{border-color:var(--line2);transform:translateY(-4px);box-shadow:0 16px 50px rgba(0,0,0,.35),0 0 30px color-mix(in srgb,var(--bot-color,var(--acc)) 15%,transparent)}
 .bot-card:hover::after{opacity:1}
-.bot-avatar{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;flex:none;box-shadow:0 4px 16px rgba(0,0,0,.3);position:relative}
+.bot-avatar{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:24px;flex:none;box-shadow:0 4px 16px rgba(0,0,0,.3);position:relative;transition:transform .3s}
+.bot-card:hover .bot-avatar{transform:scale(1.1) rotate(5deg)}
 .bot-avatar::after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);pointer-events:none}
 .bot-card h4{color:var(--head);font-size:18px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bot-card p{color:var(--mut);font-size:14px;line-height:1.6}
 .bot-card .tag{display:inline-block;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:10px;font-weight:800;padding:3px 10px;border-radius:6px;letter-spacing:.05em;text-transform:uppercase}
-.bot-card .cmd{display:inline-block;font-family:ui-monospace,monospace;font-size:12px;background:var(--bg3);color:var(--tint);padding:3px 8px;border-radius:6px;margin-top:8px;border:1px solid var(--line)}
+.bot-card .cmd{display:inline-block;font-family:var(--mono);font-size:12px;background:var(--bg3);color:var(--tint);padding:3px 8px;border-radius:6px;margin-top:8px;border:1px solid var(--line)}
 
 /* ===== Comparison Table ===== */
 .comparison-wrap{max-width:900px;margin:0 auto;position:relative}
@@ -186,7 +225,7 @@ nav .links a:not(.btn):hover::after{width:100%}
 /* ===== CTA Section ===== */
 .cta-section{padding:140px 0;text-align:center;position:relative;overflow:hidden}
 .cta-glow{position:absolute;bottom:-200px;left:50%;transform:translateX(-50%);width:1000px;height:600px;background:radial-gradient(ellipse,color-mix(in srgb,var(--acc) 15%,transparent),transparent 70%);pointer-events:none}
-.cta-box{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--line2);border-radius:var(--radius-lg);padding:80px 48px;max-width:800px;margin:0 auto;position:relative;overflow:hidden;box-shadow:0 30px 100px rgba(0,0,0,.4)}
+.cta-box{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--line2);border-radius:var(--radius-lg);padding:80px 48px;max-width:800px;margin:0 auto;position:relative;overflow:hidden;box-shadow:0 30px 100px rgba(0,0,0,.4),0 0 60px rgba(99,102,241,.1)}
 .cta-box::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--acc3),transparent)}
 .cta-box h2{font-size:clamp(32px,5vw,52px);font-weight:900;letter-spacing:-2px;color:var(--head);margin-bottom:20px;line-height:1.1}
 .cta-box p{font-size:19px;color:var(--mut);max-width:540px;margin:0 auto 40px;line-height:1.7}
@@ -223,7 +262,7 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--bg2
   .section{padding:80px 0}
   .app-body{grid-template-columns:1fr;min-height:400px}
   .app-rail,.app-sidebar,.app-members{display:none}
-  .app-window{transform:none}
+  .app-window{transform:none;animation:none}
   .comparison-row{grid-template-columns:1fr 1fr 1fr;font-size:13px}
   .comparison-row>div{padding:14px 12px}
   .cta-box{padding:48px 24px}
@@ -233,6 +272,16 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--bg2
 </head>
 <body>
 
+<!-- Noise texture overlay -->
+<div class="noise-overlay"></div>
+
+<!-- Scroll progress bar -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Particle constellation canvas -->
+<canvas id="particles"></canvas>
+
+<!-- Mesh gradient background -->
 <div class="mesh-bg"><div class="mesh-orb"></div><div class="mesh-orb"></div></div>
 
 <nav id="nav">
@@ -256,6 +305,11 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--bg2
     <div class="hero-cta">
       <a href="/app" class="btn btn-primary btn-lg"><span>Start Chatting — It's Free</span></a>
       <a href="#how" class="btn btn-secondary btn-lg">See How It Works</a>
+    </div>
+    <div class="typing-wrap">
+      <span style="color:var(--mut2)">$</span>
+      <span class="typing-text" id="typingText"></span>
+      <span class="typing-cursor"></span>
     </div>
 
     <!-- App Preview Mockup -->
@@ -310,6 +364,13 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--bg2
                   <div class="app-msg-text">7pm works for me. This is so much better than Discord fr fr — no lag, no ads, and nobody's reading our messages 👀</div>
                 </div>
               </div>
+              <div class="app-msg" style="animation-delay:1.3s">
+                <div class="app-avatar" style="background:#22d3ee">K</div>
+                <div class="app-msg-content">
+                  <div class="app-msg-header"><span class="app-msg-name" style="color:#22d3ee">Kai</span><span class="app-msg-time">Today at 3:46 PM</span></div>
+                  <div class="typing-indicator"><span></span><span></span><span></span></div>
+                </div>
+              </div>
             </div>
             <div class="app-composer">
               <span>Message #general</span>
@@ -317,27 +378,45 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--bg2
             </div>
           </div>
           <div class="app-members">
-            <div class="app-members-title">Online — 4</div>
+            <div class="app-members-title">Online — 5</div>
             <div class="app-member"><div class="app-member-avatar" style="background:#6366f1">A</div><span>Alex</span><div class="status"></div></div>
             <div class="app-member"><div class="app-member-avatar" style="background:#34d399">S</div><span>Sam</span><div class="status"></div></div>
             <div class="app-member"><div class="app-member-avatar" style="background:#f472b6">J</div><span>Jordan</span><div class="status"></div></div>
+            <div class="app-member"><div class="app-member-avatar" style="background:#22d3ee">K</div><span>Kai</span><div class="status"></div></div>
             <div class="app-member"><div class="app-member-avatar" style="background:linear-gradient(135deg,#6366f1,#a855f7)">🤖</div><span>GameBot</span><div class="status"></div></div>
-            <div class="app-members-title" style="margin-top:16px">Offline — 2</div>
+            <div class="app-members-title" style="margin-top:16px">Offline — 1</div>
             <div class="app-member"><div class="app-member-avatar" style="background:#fbbf24;opacity:.5">M</div><span style="opacity:.5">Mike</span><div class="status offline"></div></div>
-            <div class="app-member"><div class="app-member-avatar" style="background:#22d3ee;opacity:.5">K</div><span style="opacity:.5">Kai</span><div class="status offline"></div></div>
           </div>
         </div>
       </div>
     </div>
 
     <div class="hero-stats">
-      <div class="stat"><b>0</b><span>Servers</span></div>
-      <div class="stat"><b>0</b><span>Trackers</span></div>
-      <div class="stat"><b>25</b><span>Bots per room</span></div>
+      <div class="stat"><b data-count="0">0</b><span>Servers</span></div>
+      <div class="stat"><b data-count="0">0</b><span>Trackers</span></div>
+      <div class="stat"><b data-count="25">0</b><span>Bots per room</span></div>
       <div class="stat"><b>∞</b><span>Free speech</span></div>
     </div>
   </div>
 </header>
+
+<!-- Marquee ticker -->
+<div class="marquee">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item"><span class="icon">🔒</span><b>End-to-End Encrypted</b></span>
+    <span class="marquee-item"><span class="icon">🌐</span><b>Peer-to-Peer</b></span>
+    <span class="marquee-item"><span class="icon">🗣️</span><b>Free Speech</b></span>
+    <span class="marquee-item"><span class="icon">🤖</span><b>25 Custom Bots</b></span>
+    <span class="marquee-item"><span class="icon">👥</span><b>Roles & Permissions</b></span>
+    <span class="marquee-item"><span class="icon">💾</span><b>Own Your Data</b></span>
+    <span class="marquee-item"><span class="icon">📱</span><b>Works Everywhere</b></span>
+    <span class="marquee-item"><span class="icon">⚡</span><b>Lightning Fast</b></span>
+    <span class="marquee-item"><span class="icon">🔓</span><b>Open Source</b></span>
+    <span class="marquee-item"><span class="icon">🚫</span><b>No Tracking</b></span>
+    <span class="marquee-item"><span class="icon">💰</span><b>Free Forever</b></span>
+    <span class="marquee-item"><span class="icon">🎭</span><b>No Account Needed</b></span>
+  </div>
+</div>
 
 <!-- How It Works -->
 <section class="section section-alt" id="how">
@@ -585,13 +664,21 @@ footer{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--bg2
 </footer>
 
 <script>
-// Nav scroll effect
+// ===== Scroll progress bar =====
+const scrollProgress = document.getElementById('scrollProgress');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight);
+  scrollProgress.style.width = (scrolled * 100) + '%';
+}, {passive:true});
+
+// ===== Nav scroll effect =====
 const nav = document.getElementById('nav');
 addEventListener('scroll', () => {
   nav.classList.toggle('scrolled', scrollY > 20);
 }, {passive:true});
 
-// Reveal on scroll
+// ===== Reveal on scroll =====
 const observer = new IntersectionObserver(entries => {
   for (const e of entries) {
     if (e.isIntersecting) {
@@ -601,6 +688,158 @@ const observer = new IntersectionObserver(entries => {
   }
 }, {threshold:.1, rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ===== Particle constellation background =====
+(function() {
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const PARTICLE_COUNT = 60;
+  const CONNECT_DIST = 150;
+  const MOUSE_DIST = 200;
+  let mouse = {x: -9999, y: -9999};
+
+  function resize() {
+    W = canvas.width = innerWidth;
+    H = canvas.height = innerHeight;
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, {passive:true});
+  addEventListener('mouseout', () => { mouse.x = -9999; mouse.y = -9999; }, {passive:true});
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.r = Math.random() * 1.5 + 0.5;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > W) this.vx *= -1;
+      if (this.y < 0 || this.y > H) this.vy *= -1;
+      // Gentle attraction to mouse
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < MOUSE_DIST && dist > 0) {
+        this.x += dx * 0.002;
+        this.y += dy * 0.002;
+      }
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(99,102,241,0.4)';
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of particles) { p.update(); p.draw(); }
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < CONNECT_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(99,102,241,${0.08 * (1 - dist / CONNECT_DIST)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+      // Connect to mouse
+      const dx = particles[i].x - mouse.x;
+      const dy = particles[i].y - mouse.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < MOUSE_DIST) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(mouse.x, mouse.y);
+        ctx.strokeStyle = `rgba(168,85,247,${0.15 * (1 - dist / MOUSE_DIST)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===== Cursor spotlight on feature cards =====
+document.querySelectorAll('.feature').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100) + '%');
+    card.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100) + '%');
+  }, {passive:true});
+});
+
+// ===== Typing animation =====
+(function() {
+  const el = document.getElementById('typingText');
+  const commands = [
+    'connect --peer-to-peer --encrypted',
+    'create-room --private --no-logs',
+    'invite --friends --no-email',
+    'chat --free-speech --unstoppable'
+  ];
+  let cmdIdx = 0, charIdx = 0, deleting = false;
+  function type() {
+    const cmd = commands[cmdIdx];
+    if (!deleting) {
+      charIdx++;
+      el.textContent = cmd.slice(0, charIdx);
+      if (charIdx === cmd.length) { deleting = true; setTimeout(type, 2000); return; }
+      setTimeout(type, 50 + Math.random() * 50);
+    } else {
+      charIdx--;
+      el.textContent = cmd.slice(0, charIdx);
+      if (charIdx === 0) { deleting = false; cmdIdx = (cmdIdx + 1) % commands.length; }
+      setTimeout(type, 30);
+    }
+  }
+  setTimeout(type, 1500);
+})();
+
+// ===== Animated stat counters =====
+(function() {
+  const counters = document.querySelectorAll('[data-count]');
+  const counterObserver = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const el = e.target;
+      const target = parseInt(el.dataset.count);
+      if (target === 0) { el.textContent = '0'; counterObserver.unobserve(el); continue; }
+      let current = 0;
+      const increment = target / 40;
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) { el.textContent = target; clearInterval(timer); }
+        else el.textContent = Math.floor(current);
+      }, 30);
+      counterObserver.unobserve(el);
+    }
+  }, {threshold:.5});
+  counters.forEach(c => counterObserver.observe(c));
+})();
+
+// ===== Duplicate marquee content for seamless loop =====
+(function() {
+  const track = document.getElementById('marqueeTrack');
+  track.innerHTML += track.innerHTML;
+})();
 </script>
 
 </body>
