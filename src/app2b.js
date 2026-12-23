@@ -118,11 +118,19 @@ async function connect({name, room, pass, strat, create}){
     if (!S.cfg) await claimRoom();
     else if (!isOwner()) toast('This room already has an owner — joined as a member.');
   }
+  // Start directory announcements if this is a listed public room owned by us
+  if (!S.hasPass && !S.commons && isOwner() && Discovery.isListed(S.roomName)) {
+    Discovery.startAnnouncing(() => {
+      if (!S.roomName || S.hasPass || S.commons || !isOwner()) return null;
+      return {room: S.roomName, desc: Discovery.getDesc(S.roomName)};
+    });
+  }
   setNet(true); renderAll();
 }
 
 async function leaveRoom(silent){
   rememberOnline();
+  Discovery.stopAnnouncing();
   S.people.clear(); S.bio = '';
   setReply(null);
   closeDirect();

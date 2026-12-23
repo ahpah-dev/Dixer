@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-set -- src/app1.js src/app2.js src/direct.js src/app2b.js src/app3.js src/app4.js src/commands.js src/bots.js src/social.js src/custom.js src/profiles.js src/roles.js src/app5.js
+set -- src/app1.js src/app2.js src/direct.js src/discovery.js src/app2b.js src/app3.js src/app4.js src/commands.js src/bots.js src/social.js src/custom.js src/profiles.js src/roles.js src/app5.js
 cat "$@" | node --input-type=module --check
 {
 cat <<'H'

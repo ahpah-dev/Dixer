@@ -165,6 +165,22 @@ function renderRoom(){
   $('#rmTabs').innerHTML = ['Overview','Roles','Bots','Members'].map(t =>
     `<button data-tab="${t.toLowerCase()}">${t}</button>`).join('');
   h = '<section data-panel="overview">' + h;
+  // Directory listing toggle (public rooms only, owner only)
+  if (!S.hasPass && !S.commons) {
+    const listed = Discovery.isListed(S.roomName);
+    const desc = Discovery.getDesc(S.roomName);
+    h += `<div class="rm-sec"><span>Directory listing</span></div>
+      <div class="rm-card">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="flex:1"><b style="color:var(--head);font-size:14px">List in public directory</b>
+          <div class="hint" style="margin:2px 0 0">Let anyone discover this room from the join screen. Only works for rooms without a password.</div></div>
+          <span class="switch ${listed ? 'on' : ''}" data-act="togdisc" role="switch" aria-checked="${listed}"></span>
+        </div>
+        <div id="discDescWrap" style="${listed ? '' : 'display:none'};margin-top:12px">
+          <input data-discdesc placeholder="Short description (shown in directory)" maxlength="120" value="${esc(desc)}" style="width:100%">
+        </div>
+      </div>`;
+  }
   h += `<div class="rm-sec"><span>Channels</span><button class="btn sm" data-act="addch">+ Add</button></div>`;
   h += S.cfg.channels.map(c => `<div class="rm-row"><span style="color:var(--mut)">#</span><input data-chname="${c.id}" value="${esc(c.name)}" maxlength="24" style="max-width:110px"><input data-chtopic="${c.id}" value="${esc(c.topic)}" maxlength="120" placeholder="Topic" style="flex:1;min-width:0"><button class="ibtn" data-act="delch" data-id="${c.id}" title="Delete channel">${ico('trash')}</button></div>`).join('');
   h += `<div class="hint">Deleting a channel hides it for everyone; its messages stay in people's backups.</div>`;
@@ -205,6 +221,22 @@ $('#rmBody').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const {act, id, type} = b.dataset, i = +b.dataset.i;
   if (act === 'claim') { await claimRoom(); return afterCfg(isOwner()); }
+  if (act === 'togdisc') {
+    const on = !Discovery.isListed(S.roomName);
+    Discovery.setListed(S.roomName, on);
+    if (on) {
+      Discovery.startAnnouncing(() => {
+        if (!S.roomName || S.hasPass || S.commons || !isOwner()) return null;
+        return {room: S.roomName, desc: Discovery.getDesc(S.roomName)};
+      });
+      toast('Room listed in the public directory');
+    } else {
+      Discovery.stopAnnouncing();
+      toast('Room removed from the public directory');
+    }
+    renderRoom();
+    return;
+  }
   if (act === 'addch') return addChannelPrompt();
   if (act === 'addbot' && S.cfg.bots.length >= 25) return toast('This room already has 25 bots.');
   if (act === 'delch') { if (S.cfg.channels.length < 2) return toast('Keep at least one channel'); if (!confirm('Delete this channel for everyone?')) return; return afterCfg(await updateCfg(c => { c.channels = c.channels.filter(x => x.id !== id); })); }
@@ -227,6 +259,17 @@ $('#rmBody').addEventListener('click', async e => {
 $('#rmBody').addEventListener('change', async e => {
   const t = e.target, d = t.dataset; if (!isOwner()) return;
   let ok;
+  if (d.discdesc != null) {
+    Discovery.setDesc(S.roomName, t.value.trim());
+    // Re-broadcast immediately with the new description
+    if (Discovery.isListed(S.roomName) && Discovery.announcing) {
+      Discovery.startAnnouncing(() => {
+        if (!S.roomName || S.hasPass || S.commons || !isOwner()) return null;
+        return {room: S.roomName, desc: Discovery.getDesc(S.roomName)};
+      });
+    }
+    return;
+  }
   if (d.chname != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 24); });
   else if (d.chtopic != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chtopic); if (x) x.topic = t.value.trim().slice(0, 120); });
   else if (d.botname != null) ok = await updateCfg(c => { const x = botOf(c, d.botname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 32); });

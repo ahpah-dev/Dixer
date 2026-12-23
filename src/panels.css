@@ -195,3 +195,22 @@ button:disabled{opacity:.5;cursor:default}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* ===== Server discovery directory ===== */
+.discSection{border-top:1px solid var(--line);padding:14px 20px;max-height:260px;overflow-y:auto;flex:none}
+.discHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.discTitle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--acc3)}
+.discTitle .i{width:16px;height:16px}
+#discRefresh{width:30px;height:30px;border-radius:8px}
+#discRefresh:hover{background:var(--card3)}
+.discEmpty{color:var(--mut2);font-size:13px;text-align:center;padding:16px 8px;line-height:1.5}
+.discRoom{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:8px;cursor:pointer;transition:all .15s;text-align:left;font-family:var(--font)}
+.discRoom:hover{border-color:var(--acc);background:var(--card2);transform:translateY(-1px)}
+.discRoom:last-child{margin-bottom:0}
+.discAvatar{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex:none}
+.discInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.discInfo b{color:var(--head);font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discInfo small{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discMeta{color:var(--mut2);font-size:11px;margin-top:2px}
+.discGo{width:16px;height:16px;color:var(--mut2);flex:none;transform:rotate(-90deg)}
+.discRoom:hover .discGo{color:var(--acc3)}

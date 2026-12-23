@@ -674,6 +674,25 @@ button:disabled{opacity:.5;cursor:default}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* ===== Server discovery directory ===== */
+.discSection{border-top:1px solid var(--line);padding:14px 20px;max-height:260px;overflow-y:auto;flex:none}
+.discHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.discTitle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--acc3)}
+.discTitle .i{width:16px;height:16px}
+#discRefresh{width:30px;height:30px;border-radius:8px}
+#discRefresh:hover{background:var(--card3)}
+.discEmpty{color:var(--mut2);font-size:13px;text-align:center;padding:16px 8px;line-height:1.5}
+.discRoom{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin-bottom:8px;cursor:pointer;transition:all .15s;text-align:left;font-family:var(--font)}
+.discRoom:hover{border-color:var(--acc);background:var(--card2);transform:translateY(-1px)}
+.discRoom:last-child{margin-bottom:0}
+.discAvatar{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex:none}
+.discInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.discInfo b{color:var(--head);font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discInfo small{color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discMeta{color:var(--mut2);font-size:11px;margin-top:2px}
+.discGo{width:16px;height:16px;color:var(--mut2);flex:none;transform:rotate(-90deg)}
+.discRoom:hover .discGo{color:var(--acc3)}
 </style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -905,6 +924,10 @@ button:disabled{opacity:.5;cursor:default}
       <div class="hint">A password enables AES-GCM encryption. Use the same connection option as your friends.</div>
       </details>
       <div class="err" id="jErr"></div>
+    </div>
+    <div class="discSection">
+      <div class="discHead"><span class="discTitle"><svg class="i"><use href="#i-planet"/></svg>Discover public rooms</span><button class="ibtn" id="discRefresh" title="Refresh directory"><svg class="i"><use href="#i-swap"/></svg></button></div>
+      <div id="discList"><div class="discEmpty">Scanning the network for public rooms…</div></div>
     </div>
     <div class="ft"><button class="btn sec" id="jCancel" hidden>Cancel</button><button class="btn sec" id="jCommons">Join Dixer Commons</button><button class="btn full" id="jGo">Join room</button></div>
   </div>
@@ -1545,6 +1568,150 @@ async function handleModeration(uid,{moderate,target,version}){
     if (await updateCfg(c => c.banned.push(target))) renderAll();
   }
 }
+/* ---------- server discovery (public room directory) ----------
+   All Dixer clients join a well-known discovery topic via Trystero.
+   Owners of public (passwordless) rooms can opt-in to broadcast signed
+   announcements. Other clients collect these to build a live directory.
+   Announcements are NOT encrypted — the directory is public by design. */
+
+const DISCOVERY_TOPIC = 'dixer-discovery-v1';
+const DISCOVERY_TTL = 2 * 60 * 60 * 1000;       // listings expire after 2 hours
+const ANNOUNCE_INTERVAL = 20 * 60 * 1000;        // re-broadcast every 20 minutes
+const DISCOVERY_MAX_ROOMS = 200;                  // cap stored listings
+
+const Discovery = {
+  room: null,            // Trystero room handle for the discovery topic
+  send: null,            // broadcast function
+  rooms: new Map(),      // roomName -> {room, desc, name, peers, ts, uid}
+  listening: false,
+  announcing: false,
+  announceTimer: null,
+  onUpdate: null,        // callback when the directory changes
+
+  async start() {
+    if (this.listening) return;
+    const kinds = ['nostr', 'torrent'];
+    const joined = [];
+    await Promise.all(kinds.map(async k => {
+      try {
+        const mod = await loadStrategy(k);
+        const cfg = k === 'nostr'
+          ? {appId: APP_ID, relayUrls: RELAYS, relayRedundancy: 6, rtcConfig: RTC}
+          : {appId: APP_ID, trackerUrls: TRACKERS, rtcConfig: RTC};
+        const r = mod.joinRoom(cfg, DISCOVERY_TOPIC);
+        joined.push({k, r, a: r.makeAction('disc')});
+      } catch(e) { console.warn('discovery', k, e); }
+    }));
+    if (!joined.length) return;
+
+    this.room = {leave: () => Promise.all(joined.map(j => j.r.leave()))};
+    this.send = async pkt => {
+      for (const j of joined) { try { await j.a[0](pkt); } catch(e){} }
+    };
+    for (const j of joined) {
+      j.a[1]((pkt, peerId) => this._onAnnounce(pkt, j.k + ':' + peerId));
+    }
+    this.listening = true;
+  },
+
+  async stop() {
+    this.stopAnnouncing();
+    if (this.room) { try { await this.room.leave(); } catch{} }
+    this.room = null; this.send = null; this.listening = false;
+  },
+
+  _onAnnounce(a, peerId) {
+    try {
+      if (!a || typeof a !== 'object' || a.v !== 1) return;
+      if (typeof a.room !== 'string' || !a.room || a.room.length > 48) return;
+      if (a.room === COMMONS.room) return;               // Commons is already built-in
+      if (typeof a.ts !== 'number' || Date.now() - a.ts > DISCOVERY_TTL) return;
+      if (Date.now() - a.ts < -60000) return;             // reject future timestamps
+      if (typeof a.owner !== 'string' || typeof a.sig !== 'string') return;
+      if (typeof a.name !== 'string' || a.name.length > 24) return;
+
+      const payload = JSON.stringify(['disc', a.room, a.desc || '', a.owner, a.ts]);
+      verifyStr(a.owner, a.sig, payload).then(async ok => {
+        if (!ok) return;
+        const uid = await uidOf(a.owner);
+        const existing = this.rooms.get(a.room);
+        if (existing && existing.ts >= a.ts) return;
+        this.rooms.set(a.room, {
+          room: a.room,
+          desc: (typeof a.desc === 'string' ? a.desc : '').slice(0, 120),
+          name: a.name.slice(0, 24),
+          uid,
+          peers: Math.max(0, Math.min(9999, typeof a.peers === 'number' ? a.peers : 0)),
+          ts: a.ts
+        });
+        // Evict oldest if over cap
+        if (this.rooms.size > DISCOVERY_MAX_ROOMS) {
+          const oldest = [...this.rooms.entries()].sort((x, y) => x[1].ts - y[1].ts)[0];
+          if (oldest) this.rooms.delete(oldest[0]);
+        }
+        if (this.onUpdate) this.onUpdate();
+      }).catch(() => {});
+    } catch(e) { console.warn('discovery announce', e); }
+  },
+
+  /* Start broadcasting this room's listing. getInfo() returns
+     {room, desc} or null to skip this round. */
+  startAnnouncing(getInfo) {
+    this.stopAnnouncing();
+    this.announcing = true;
+    const broadcast = async () => {
+      if (!this.announcing || !this.send || !ID) return;
+      let info;
+      try { info = getInfo(); } catch { return; }
+      if (!info || !info.room) return;
+      const ts = Date.now();
+      const payload = JSON.stringify(['disc', info.room, info.desc || '', ID.pk, ts]);
+      try {
+        const sig = await signStr(payload);
+        await this.send({
+          v: 1,
+          room: info.room,
+          desc: (info.desc || '').slice(0, 120),
+          owner: ID.pk,
+          name: (S.name || 'Unknown').slice(0, 24),
+          peers: peerCount(),
+          ts, sig
+        });
+      } catch(e) { console.warn('discovery broadcast', e); }
+    };
+    broadcast();
+    this.announceTimer = setInterval(broadcast, ANNOUNCE_INTERVAL);
+  },
+
+  stopAnnouncing() {
+    this.announcing = false;
+    if (this.announceTimer) { clearInterval(this.announceTimer); this.announceTimer = null; }
+  },
+
+  /* Returns non-expired listings, newest first. */
+  list() {
+    const now = Date.now();
+    for (const [k, v] of this.rooms) if (now - v.ts > DISCOVERY_TTL) this.rooms.delete(k);
+    return [...this.rooms.values()].sort((a, b) => b.ts - a.ts);
+  },
+
+  /* Local preference: is this room opted into the directory? */
+  isListed(room) {
+    if (!room) return false;
+    return !!LS.get('dixer.listed.' + room, false);
+  },
+  setListed(room, on) {
+    if (!room) return;
+    LS.set('dixer.listed.' + room, !!on);
+  },
+  getDesc(room) {
+    return LS.get('dixer.desc.' + room, '') || '';
+  },
+  setDesc(room, desc) {
+    if (!room) return;
+    LS.set('dixer.desc.' + room, (desc || '').slice(0, 120));
+  }
+};
 /* ---------- network ---------- */
 const RELAYS = ['wss://nos.lol','wss://relay.damus.io','wss://relay.primal.net','wss://relay.snort.social','wss://nostr.mom','wss://offchain.pub','wss://nostr.oxtr.dev','wss://relay.nostrplebs.com','wss://relay.orangepill.dev','wss://nostr.wine'];
 const TRACKERS = ['wss://tracker.openwebtorrent.com','wss://tracker.webtorrent.dev'];
@@ -1665,11 +1832,19 @@ async function connect({name, room, pass, strat, create}){
     if (!S.cfg) await claimRoom();
     else if (!isOwner()) toast('This room already has an owner — joined as a member.');
   }
+  // Start directory announcements if this is a listed public room owned by us
+  if (!S.hasPass && !S.commons && isOwner() && Discovery.isListed(S.roomName)) {
+    Discovery.startAnnouncing(() => {
+      if (!S.roomName || S.hasPass || S.commons || !isOwner()) return null;
+      return {room: S.roomName, desc: Discovery.getDesc(S.roomName)};
+    });
+  }
   setNet(true); renderAll();
 }
 
 async function leaveRoom(silent){
   rememberOnline();
+  Discovery.stopAnnouncing();
   S.people.clear(); S.bio = '';
   setReply(null);
   closeDirect();
@@ -1963,9 +2138,46 @@ function openJoin(){
   $('#jStrat').value = S.roomName ? S.strat : (last.strat || 'auto'); $('#jErr').textContent = '';
   $('#jCancel').hidden = !S.roomName; $('#jCreate').checked = false;
   $('#jCreate').onchange();
+  renderDiscovery();
   showModal('mJoin');
   if (innerWidth > 820) setTimeout(() => (!$('#jName').value ? $('#jName') : !$('#jRoom').value ? $('#jRoom') : $('#jPass')).focus(), 50);
 }
+
+/* ---------- public room discovery directory ---------- */
+function renderDiscovery(){
+  const el = $('#discList');
+  if (!el) return;
+  const rooms = Discovery.list().filter(r => r.room !== S.roomName);
+  if (!rooms.length) {
+    el.innerHTML = `<div class="discEmpty">${Discovery.listening ? 'No public rooms found yet. Rooms appear here when their owners list them.' : 'Discovery offline — check your connection.'}</div>`;
+    return;
+  }
+  el.innerHTML = rooms.map(r => `
+    <button class="discRoom" data-disc-room="${esc(r.room)}">
+      <span class="discAvatar" style="background:${color(r.uid || r.room)}">${esc((r.room[0] || '?').toUpperCase())}</span>
+      <span class="discInfo">
+        <b>${esc(r.room)}</b>
+        ${r.desc ? `<small>${esc(r.desc)}</small>` : ''}
+        <span class="discMeta">${esc(r.name)} · ${r.peers} online</span>
+      </span>
+      <svg class="i discGo"><use href="#i-chev"/></svg>
+    </button>`).join('');
+}
+Discovery.onUpdate = () => { if (!$('#mJoin').hidden) renderDiscovery(); };
+
+$('#discList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-disc-room]');
+  if (!btn) return;
+  $('#jRoom').value = btn.dataset.discRoom;
+  $('#jPass').value = '';
+  $('#jCreate').checked = false;
+  $('#jCreate').onchange();
+  toast('Room name filled in — tap Join room');
+});
+$('#discRefresh').onclick = () => {
+  renderDiscovery();
+  toast('Directory refreshed');
+};
 const openBackup = () => { $('#bMsg').textContent = ''; $('#bFile').value = ''; showModal('mBackup'); };
 const openTheme = () => { applyLook(); showModal('mTheme'); };
 scrim.addEventListener('mousedown', e => { if (e.target === scrim && S.roomName) hideModal(); });
@@ -2355,6 +2567,22 @@ function renderRoom(){
   $('#rmTabs').innerHTML = ['Overview','Roles','Bots','Members'].map(t =>
     `<button data-tab="${t.toLowerCase()}">${t}</button>`).join('');
   h = '<section data-panel="overview">' + h;
+  // Directory listing toggle (public rooms only, owner only)
+  if (!S.hasPass && !S.commons) {
+    const listed = Discovery.isListed(S.roomName);
+    const desc = Discovery.getDesc(S.roomName);
+    h += `<div class="rm-sec"><span>Directory listing</span></div>
+      <div class="rm-card">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="flex:1"><b style="color:var(--head);font-size:14px">List in public directory</b>
+          <div class="hint" style="margin:2px 0 0">Let anyone discover this room from the join screen. Only works for rooms without a password.</div></div>
+          <span class="switch ${listed ? 'on' : ''}" data-act="togdisc" role="switch" aria-checked="${listed}"></span>
+        </div>
+        <div id="discDescWrap" style="${listed ? '' : 'display:none'};margin-top:12px">
+          <input data-discdesc placeholder="Short description (shown in directory)" maxlength="120" value="${esc(desc)}" style="width:100%">
+        </div>
+      </div>`;
+  }
   h += `<div class="rm-sec"><span>Channels</span><button class="btn sm" data-act="addch">+ Add</button></div>`;
   h += S.cfg.channels.map(c => `<div class="rm-row"><span style="color:var(--mut)">#</span><input data-chname="${c.id}" value="${esc(c.name)}" maxlength="24" style="max-width:110px"><input data-chtopic="${c.id}" value="${esc(c.topic)}" maxlength="120" placeholder="Topic" style="flex:1;min-width:0"><button class="ibtn" data-act="delch" data-id="${c.id}" title="Delete channel">${ico('trash')}</button></div>`).join('');
   h += `<div class="hint">Deleting a channel hides it for everyone; its messages stay in people's backups.</div>`;
@@ -2395,6 +2623,22 @@ $('#rmBody').addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const {act, id, type} = b.dataset, i = +b.dataset.i;
   if (act === 'claim') { await claimRoom(); return afterCfg(isOwner()); }
+  if (act === 'togdisc') {
+    const on = !Discovery.isListed(S.roomName);
+    Discovery.setListed(S.roomName, on);
+    if (on) {
+      Discovery.startAnnouncing(() => {
+        if (!S.roomName || S.hasPass || S.commons || !isOwner()) return null;
+        return {room: S.roomName, desc: Discovery.getDesc(S.roomName)};
+      });
+      toast('Room listed in the public directory');
+    } else {
+      Discovery.stopAnnouncing();
+      toast('Room removed from the public directory');
+    }
+    renderRoom();
+    return;
+  }
   if (act === 'addch') return addChannelPrompt();
   if (act === 'addbot' && S.cfg.bots.length >= 25) return toast('This room already has 25 bots.');
   if (act === 'delch') { if (S.cfg.channels.length < 2) return toast('Keep at least one channel'); if (!confirm('Delete this channel for everyone?')) return; return afterCfg(await updateCfg(c => { c.channels = c.channels.filter(x => x.id !== id); })); }
@@ -2417,6 +2661,17 @@ $('#rmBody').addEventListener('click', async e => {
 $('#rmBody').addEventListener('change', async e => {
   const t = e.target, d = t.dataset; if (!isOwner()) return;
   let ok;
+  if (d.discdesc != null) {
+    Discovery.setDesc(S.roomName, t.value.trim());
+    // Re-broadcast immediately with the new description
+    if (Discovery.isListed(S.roomName) && Discovery.announcing) {
+      Discovery.startAnnouncing(() => {
+        if (!S.roomName || S.hasPass || S.commons || !isOwner()) return null;
+        return {room: S.roomName, desc: Discovery.getDesc(S.roomName)};
+      });
+    }
+    return;
+  }
   if (d.chname != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 24); });
   else if (d.chtopic != null) ok = await updateCfg(c => { const x = c.channels.find(x => x.id === d.chtopic); if (x) x.topic = t.value.trim().slice(0, 120); });
   else if (d.botname != null) ok = await updateCfg(c => { const x = botOf(c, d.botname); if (x && t.value.trim()) x.name = t.value.trim().slice(0, 32); });
@@ -3217,6 +3472,8 @@ roleForm.onsubmit = async e=>{
   try { if (await loadIdentity() === 'locked') await askUnlock(); }
   catch(e){ console.error(e); toast('Could not load your account key'); return; }
   renderAll();
+  // Start the public room discovery listener in the background
+  Discovery.start().catch(e => console.warn('discovery', e));
   const last = LS.get('dixer.last', null);
   const first = !S.name;
   if (first) { S.name = guestName(); LS.set('dixer.name', S.name); }

@@ -226,9 +226,46 @@ function openJoin(){
   $('#jStrat').value = S.roomName ? S.strat : (last.strat || 'auto'); $('#jErr').textContent = '';
   $('#jCancel').hidden = !S.roomName; $('#jCreate').checked = false;
   $('#jCreate').onchange();
+  renderDiscovery();
   showModal('mJoin');
   if (innerWidth > 820) setTimeout(() => (!$('#jName').value ? $('#jName') : !$('#jRoom').value ? $('#jRoom') : $('#jPass')).focus(), 50);
 }
+
+/* ---------- public room discovery directory ---------- */
+function renderDiscovery(){
+  const el = $('#discList');
+  if (!el) return;
+  const rooms = Discovery.list().filter(r => r.room !== S.roomName);
+  if (!rooms.length) {
+    el.innerHTML = `<div class="discEmpty">${Discovery.listening ? 'No public rooms found yet. Rooms appear here when their owners list them.' : 'Discovery offline — check your connection.'}</div>`;
+    return;
+  }
+  el.innerHTML = rooms.map(r => `
+    <button class="discRoom" data-disc-room="${esc(r.room)}">
+      <span class="discAvatar" style="background:${color(r.uid || r.room)}">${esc((r.room[0] || '?').toUpperCase())}</span>
+      <span class="discInfo">
+        <b>${esc(r.room)}</b>
+        ${r.desc ? `<small>${esc(r.desc)}</small>` : ''}
+        <span class="discMeta">${esc(r.name)} · ${r.peers} online</span>
+      </span>
+      <svg class="i discGo"><use href="#i-chev"/></svg>
+    </button>`).join('');
+}
+Discovery.onUpdate = () => { if (!$('#mJoin').hidden) renderDiscovery(); };
+
+$('#discList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-disc-room]');
+  if (!btn) return;
+  $('#jRoom').value = btn.dataset.discRoom;
+  $('#jPass').value = '';
+  $('#jCreate').checked = false;
+  $('#jCreate').onchange();
+  toast('Room name filled in — tap Join room');
+});
+$('#discRefresh').onclick = () => {
+  renderDiscovery();
+  toast('Directory refreshed');
+};
 const openBackup = () => { $('#bMsg').textContent = ''; $('#bFile').value = ''; showModal('mBackup'); };
 const openTheme = () => { applyLook(); showModal('mTheme'); };
 scrim.addEventListener('mousedown', e => { if (e.target === scrim && S.roomName) hideModal(); });

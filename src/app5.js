@@ -6,6 +6,8 @@
   try { if (await loadIdentity() === 'locked') await askUnlock(); }
   catch(e){ console.error(e); toast('Could not load your account key'); return; }
   renderAll();
+  // Start the public room discovery listener in the background
+  Discovery.start().catch(e => console.warn('discovery', e));
   const last = LS.get('dixer.last', null);
   const first = !S.name;
   if (first) { S.name = guestName(); LS.set('dixer.name', S.name); }
